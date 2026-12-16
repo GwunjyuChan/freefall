@@ -2,6 +2,7 @@
 //! (src/freefall/safety/).
 
 pub mod gate;
+pub mod killswitch;
 #[rustfmt::skip]
 pub mod rules;
 pub mod unicode;

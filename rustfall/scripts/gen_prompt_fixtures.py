@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from freefall.brain.prompt import build_context, system_prompt
-from freefall.types import Frame
+from freefall.types import DisplayGeometry, Frame
 
 OUT = Path(__file__).resolve().parent.parent / "crates" / "rustfall-brain" / "tests" / "fixtures"
 
@@ -34,6 +34,38 @@ CONTEXTS = [
         "dry_run": True,
     },
     {"task": "x", "turn": 2, "max_turns": 10, "confirmed": ["press cmd+l"], "space": "pixels", "dry_run": False},
+    {
+        "task": "reply to Ana",
+        "turn": 2,
+        "max_turns": 6,
+        "confirmed": ["click 10 10 (ok)"],
+        "feedback": [f"note {i}" for i in range(8)],
+        "space": "pixels",
+        "dry_run": False,
+        "held": "shift, mouse:left",
+        "t": 12.3456,
+        "width": 1280,
+        "height": 831,
+        "display": [1, 0.0, 0.0, 1512.0, 982.0, 2.0],
+        "transcript": [f"said {i}" for i in range(7)],
+        "tasks_summary": "#1 [active] reply to Ana\n#2 [queued] book flight",
+        "notes": [f"n{i}" for i in range(6)],
+        "cursor": [640, 415],
+        "hints": ["Element under the cursor: button Send", "User most likely means: Send at 1 2"],
+    },
+    {
+        "task": "grid",
+        "turn": 1,
+        "max_turns": 3,
+        "confirmed": [],
+        "space": "norm1000",
+        "dry_run": False,
+        "width": 1000,
+        "height": 600,
+        "display": [2, -1920.0, 0.0, 1919.5, 1080.0, 1.0],
+        "tasks_summary": "none",
+        "cursor": [1, 599],
+    },
 ]
 
 
@@ -46,16 +78,24 @@ def main() -> None:
         )
         prompts.append({**c, "prompt": text})
     contexts = []
-    frame = Frame(jpeg=b"", width=1280, height=800, t=0.0)
     for c in CONTEXTS:
+        display = DisplayGeometry(*c["display"]) if c.get("display") else None
+        frame = Frame(
+            jpeg=b"", width=c.get("width", 1280), height=c.get("height", 800), t=c.get("t", 0.0), display=display
+        )
         text = build_context(
             task=c["task"],
             frame=frame,
             turn=c["turn"],
             max_turns=c["max_turns"],
-            held="none",
+            held=c.get("held", "none"),
             confirmed=c["confirmed"],
-            feedback=[],
+            feedback=c.get("feedback", []),
+            tasks_summary=c.get("tasks_summary", ""),
+            notes=c.get("notes"),
+            transcript=c.get("transcript"),
+            cursor_px=tuple(c["cursor"]) if c.get("cursor") else None,
+            hints=c.get("hints"),
             dry_run=c["dry_run"],
             space=c["space"],
         )

@@ -1,7 +1,13 @@
 //! The Rustfall planner, ported piece by piece from `src/freefall/brain/`.
 
+pub mod act;
+pub mod brain;
+pub mod clock;
 pub mod commands;
 pub mod decide;
 pub mod dryrun;
 pub mod prompt;
 pub mod safety;
+pub mod screen;
+pub mod tasks;
+pub mod telemetry;

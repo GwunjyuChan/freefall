@@ -96,6 +96,13 @@ pub const ELEMENT_VERBS: &[&str] = &["el_press", "el_type", "el_focus"];
 pub const MUTATING: &[&str] = &[
     "click", "double", "drag", "type", "press", "hold", "scroll", "open", "copy", "el_press", "el_type", "el_focus",
 ];
+/// Guide mode shows, it never acts: these lines only answer, point, draw or look.
+pub fn guide_verb(verb: &str) -> bool {
+    matches!(
+        verb,
+        "say" | "done" | "note" | "task" | "wait" | "inspect" | "point_at" | "el_point"
+    ) || draw::ALL_DRAW_VERBS.contains(&verb)
+}
 pub const POINTER: &[&str] = &["move", "click", "double", "drag", "scroll", "inspect"];
 pub const RECT_VERBS: &[&str] = &["inspect", "highlight", "copy"];
 pub const STRING_VERBS: &[&str] = &["type", "say", "done", "note", "point", "open"];
@@ -168,7 +175,7 @@ pub enum Parsed {
 }
 
 /// The accessibility table the model was shown this turn.
-pub trait Elements {
+pub trait Elements: Sync {
     fn get(&self, n: i64) -> Option<&Map<String, Value>>;
     /// The table's id, carried with element commands.
     fn table(&self) -> Value {
@@ -854,6 +861,11 @@ impl<'a> LineParser<'a> {
             out.extend(self.line(&line[..line.len() - 1]));
         }
         out
+    }
+
+    /// Text after the last complete line.
+    pub fn pending(&self) -> &str {
+        &self.buffer
     }
 
     pub fn flush(&mut self) -> Vec<Parsed> {

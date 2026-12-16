@@ -4,12 +4,14 @@
 //! come with the live loop.
 
 pub mod local;
+pub mod remote;
+pub mod structured;
 
 use std::future::Future;
 use std::pin::Pin;
 
 use rustfall_llm::Frame;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -76,6 +78,24 @@ pub enum DecideError {
     Failed { kind: String, message: String },
 }
 
+/// What a decider judges: text, screenshots and structured state.
+#[derive(Clone, Copy, Default)]
+pub struct DecideInput<'a> {
+    pub text: &'a str,
+    pub images: &'a [Frame],
+    pub state: Option<&'a Value>,
+}
+
+impl<'a> DecideInput<'a> {
+    pub fn text(text: &'a str) -> Self {
+        Self {
+            text,
+            images: &[],
+            state: None,
+        }
+    }
+}
+
 pub type DecideFuture<'a> = Pin<Box<dyn Future<Output = Result<Vec<Answer>, DecideError>> + Send + 'a>>;
 
 pub trait Decider: Send + Sync {
@@ -85,7 +105,7 @@ pub trait Decider: Send + Sync {
     fn text_only(&self) -> bool {
         false
     }
-    fn decide<'a>(&'a self, questions: &'a [Question], text: &'a str, images: &'a [Frame]) -> DecideFuture<'a>;
+    fn decide<'a>(&'a self, questions: &'a [Question], input: DecideInput<'a>) -> DecideFuture<'a>;
 }
 
 fn question(name: &str, kind: Kind, instructions: &str) -> Question {
@@ -149,4 +169,151 @@ pub fn needs_replan() -> Question {
         "Given the latest screenshot and the plan in the text, is the plan stale (the screen changed in a way that \
          makes the remaining steps wrong, e.g. a dialog, error, login wall or a different app appeared)?",
     )
+}
+
+/// Scripted answers for tests and offline benchmarks (decide/fake.py):
+/// question name -> probability, choice or score.
+#[derive(Default)]
+pub struct FakeDecider {
+    pub answers: Map<String, Value>,
+    pub delay: std::time::Duration,
+    /// The question names of every call, in order.
+    pub calls: std::sync::Mutex<Vec<Vec<String>>>,
+}
+
+impl FakeDecider {
+    pub fn new(answers: Value) -> Self {
+        Self {
+            answers: answers.as_object().cloned().unwrap_or_default(),
+            ..Default::default()
+        }
+    }
+
+    pub fn calls(&self) -> Vec<Vec<String>> {
+        self.calls.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+}
+
+impl Decider for FakeDecider {
+    fn name(&self) -> &str {
+        "fake"
+    }
+
+    fn decide<'a>(&'a self, questions: &'a [Question], _input: DecideInput<'a>) -> DecideFuture<'a> {
+        self.calls
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(questions.iter().map(|q| q.name.clone()).collect());
+        Box::pin(async move {
+            if !self.delay.is_zero() {
+                tokio::time::sleep(self.delay).await;
+            }
+            Ok(questions
+                .iter()
+                .map(|q| {
+                    let v = self.answers.get(&q.name).filter(|v| !v.is_null());
+                    let mut a = Answer::new(&q.name, q.kind, "fake");
+                    match q.kind {
+                        Kind::Predicate => a.probability = Some(v.and_then(Value::as_f64).unwrap_or(0.5)),
+                        Kind::Choice => {
+                            a.choice = v
+                                .and_then(Value::as_str)
+                                .map(str::to_string)
+                                .or_else(|| q.options.as_ref().and_then(|o| o.first().cloned()))
+                        }
+                        Kind::Score => a.score = Some(serde_json::json!(v.and_then(Value::as_f64).unwrap_or(0.0))),
+                    }
+                    a
+                })
+                .collect())
+        })
+    }
+}
+
+/// Decider kinds by spec prefix (decide/__init__.py DECIDERS).
+pub const DECIDERS: &[(&str, &str)] = &[
+    ("local", "local"),
+    ("heuristic", "local"),
+    ("none", "local"),
+    ("fake", "fake"),
+    ("openai", "openai_decisions"),
+    ("openai-decisions", "openai_decisions"),
+    ("decisions", "openai_decisions"),
+    ("structured", "structured"),
+    ("jev", "jev"),
+    ("typesafe", "jev"),
+    ("nemotron", "nemotron"),
+];
+
+/// The decider for a spec: `local`, `openai:gpt-6-luna`,
+/// `structured:<provider spec>`, `jev[:model]`, `jev:openrouter:<model>`,
+/// `nemotron[:model]`, `fake`.
+pub fn get_decider(
+    spec: &str,
+    cfg: &rustfall_config::Config,
+    env: &dyn rustfall_config::Env,
+) -> Result<std::sync::Arc<dyn Decider>, String> {
+    let (kind, rest) = rustfall_config::split_spec(spec);
+    let Some((_, module)) = DECIDERS.iter().find(|(k, _)| *k == kind) else {
+        let mut known: Vec<&str> = DECIDERS.iter().map(|(k, _)| *k).collect();
+        known.sort();
+        return Err(format!(
+            "unknown decider {}; known: {}",
+            crate::commands::text::py_repr(&kind),
+            known.join(", ")
+        ));
+    };
+    let base = |vendor: &str, default: &str| -> Result<String, String> {
+        let url = cfg.base_url(vendor, env).map_err(|e| e.to_string())?;
+        Ok(if url.is_empty() { default.to_string() } else { url })
+    };
+    Ok(match *module {
+        "local" => std::sync::Arc::new(local::LocalDecider),
+        "fake" => {
+            let answers = env
+                .get("FREEFALL_FAKE_ANSWERS")
+                .and_then(|s| serde_json::from_str::<Map<String, Value>>(&s).ok())
+                .unwrap_or_default();
+            let ms = env
+                .get("FREEFALL_FAKE_DECIDE_MS")
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(0.0);
+            std::sync::Arc::new(FakeDecider {
+                answers,
+                delay: std::time::Duration::from_secs_f64(ms.max(0.0) / 1000.0),
+                ..Default::default()
+            })
+        }
+        "openai_decisions" => {
+            if !rest.is_empty() && rest != "gpt-6-luna" {
+                return Err("Decisions requires gpt-6-luna".into());
+            }
+            std::sync::Arc::new(remote::OpenAIDecisions {
+                api_key: cfg.api_key("openai", env),
+                base_url: base("openai", "https://api.openai.com/v1")?,
+            })
+        }
+        "structured" => {
+            let p = rustfall_llm::registry::get_provider(&rest, cfg, env).map_err(|e| e.to_string())?;
+            std::sync::Arc::new(structured::StructuredDecider::new(p))
+        }
+        "jev" => match rest.strip_prefix("openrouter:") {
+            Some(model) => std::sync::Arc::new(remote::JevDecider::new(
+                model,
+                cfg.api_key("openrouter", env),
+                &base("openrouter", "https://openrouter.ai/api/v1")?,
+                true,
+            )),
+            None => std::sync::Arc::new(remote::JevDecider::new(
+                if rest.is_empty() { "jev-latest" } else { &rest },
+                cfg.api_key("typesafe", env),
+                &base("typesafe", "https://api.typesafe.ai/v1")?,
+                false,
+            )),
+        },
+        _ => std::sync::Arc::new(remote::NemotronDecider::new(
+            if rest.is_empty() { remote::NEMOTRON_MODEL } else { &rest },
+            &base("nemotron", "http://127.0.0.1:8000/v1")?,
+        )),
+    })
 }

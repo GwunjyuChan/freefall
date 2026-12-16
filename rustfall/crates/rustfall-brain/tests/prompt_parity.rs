@@ -2,6 +2,7 @@
 //! Fixtures: `PYTHONPATH=src python3 rustfall/scripts/gen_prompt_fixtures.py`.
 
 use rustfall_brain::prompt::{Platform, PromptOptions, TurnContext, build_context, system_prompt};
+use rustfall_brain::screen::DisplayGeometry;
 use rustfall_llm::CoordinateSpace;
 use serde_json::Value;
 
@@ -32,27 +33,49 @@ fn system_prompts_match_python() {
     }
 }
 
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .map(|a| a.iter().map(|s| s.as_str().unwrap().to_string()).collect())
+        .unwrap_or_default()
+}
+
 #[test]
 fn turn_contexts_match_python() {
     for case in fixtures()["contexts"].as_array().unwrap() {
-        let confirmed: Vec<String> = case["confirmed"]
+        let (confirmed, feedback) = (strings(&case["confirmed"]), strings(&case["feedback"]));
+        let (notes, transcript, hints) = (
+            strings(&case["notes"]),
+            strings(&case["transcript"]),
+            strings(&case["hints"]),
+        );
+        let display = case["display"].as_array().map(|d| {
+            let n = |i: usize| d[i].as_f64().unwrap();
+            DisplayGeometry::new(d[0].as_i64().unwrap(), n(1), n(2), n(3), n(4), n(5))
+        });
+        let cursor = case["cursor"]
             .as_array()
-            .unwrap()
-            .iter()
-            .map(|v| v.as_str().unwrap().to_string())
-            .collect();
+            .map(|c| (c[0].as_i64().unwrap(), c[1].as_i64().unwrap()));
         let got = build_context(&TurnContext {
-            task: case["task"].as_str().unwrap(),
-            width: 1280,
-            height: 800,
-            t: 0.0,
+            t: case["t"].as_f64().unwrap_or(0.0),
+            display,
+            windows_brain: false,
             turn: case["turn"].as_u64().unwrap() as u32,
             max_turns: case["max_turns"].as_u64().unwrap() as u32,
-            held: "none",
+            held: case["held"].as_str().unwrap_or("none"),
             confirmed: &confirmed,
-            feedback: &[],
+            feedback: &feedback,
+            tasks_summary: case["tasks_summary"].as_str().unwrap_or(""),
+            notes: &notes,
+            transcript: &transcript,
+            cursor_px: cursor,
+            hints: &hints,
             dry_run: case["dry_run"].as_bool().unwrap(),
-            space: space(case["space"].as_str().unwrap()),
+            ..TurnContext::new(
+                case["task"].as_str().unwrap(),
+                case["width"].as_u64().unwrap_or(1280) as u32,
+                case["height"].as_u64().unwrap_or(800) as u32,
+                space(case["space"].as_str().unwrap()),
+            )
         });
         assert_eq!(got, case["context"].as_str().unwrap(), "case {}", case["task"]);
     }
