@@ -27,12 +27,12 @@ pub(crate) struct Plan {
 
 pub(crate) type Unit<'a> = Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
 
-pub(crate) fn line(text: &str, frame: &ScreenFrame) -> Option<Command> {
+pub(crate) fn line(text: &str, frame: &ScreenFrame, host: KeyHost) -> Option<Command> {
     let bounds = crate::commands::Bounds {
         width: Some(i64::from(frame.width())),
         height: Some(i64::from(frame.height())),
     };
-    match parse_line(text, bounds, 0, None, KeyHost::local()) {
+    match parse_line(text, bounds, 0, None, host) {
         Some(Parsed::Command(c)) => Some(c),
         _ => None,
     }
@@ -295,7 +295,7 @@ impl Brain {
             return;
         }
         let Some(frame) = self.ring.newest() else { return };
-        let Some(release) = line("release mouse", &frame) else {
+        let Some(release) = line("release mouse", &frame, self.cfg.key_host()) else {
             return;
         };
         let now = self.clock.now();
@@ -340,7 +340,7 @@ impl Brain {
     ) -> Unit<'a> {
         Box::pin(async move {
             let Some(at) = self.st().held_at.take() else { return };
-            let Some(back) = line(&format!("move {} {}", at.0, at.1), &frame) else {
+            let Some(back) = line(&format!("move {} {}", at.0, at.1), &frame, self.cfg.key_host()) else {
                 return;
             };
             self.st().pointer_at = Some(at);

@@ -162,9 +162,10 @@ fn known(key: &str) -> bool {
     KEY_CODES.iter().any(|(k, _)| *k == key)
 }
 
-/// How the brain reads key names. A client only talks to a brain on its own
-/// machine, so this follows the brain's OS: on Windows the literal Delete key
-/// is forward delete (keys.py reads `sys.platform`).
+/// How the brain reads key names: on Windows the literal Delete key is
+/// forward delete (keys.py reads `sys.platform`). `local()` follows the
+/// brain's OS; a session follows the OS its client named
+/// (`BrainConfig::key_host`), since that is where the keys go down.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct KeyHost {
     pub windows: bool,

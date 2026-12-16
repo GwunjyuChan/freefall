@@ -122,6 +122,14 @@ impl BrainConfig {
     pub fn platform(&self) -> Platform {
         self.platform.unwrap_or_else(Platform::local)
     }
+
+    /// How key names read: on the OS that runs the lines (the client's when
+    /// it named one), where Delete on Windows is forward delete.
+    pub fn key_host(&self) -> crate::commands::keys::KeyHost {
+        crate::commands::keys::KeyHost {
+            windows: self.platform() == Platform::Windows,
+        }
+    }
 }
 
 /// How the planner writes X Y for this provider and setting.

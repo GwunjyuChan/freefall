@@ -312,7 +312,7 @@ impl Brain {
         };
         let mut commands = vec![];
         for l in lines {
-            match super::dispatch::line(l, &frame) {
+            match super::dispatch::line(l, &frame, self.cfg.key_host()) {
                 Some(c) if !l.contains('\n') && !l.contains('\r') => commands.push(c),
                 _ => return Err("invalid command batch".into()),
             }

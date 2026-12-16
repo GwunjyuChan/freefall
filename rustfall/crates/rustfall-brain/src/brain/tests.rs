@@ -978,3 +978,22 @@ fn helpers_match_python() {
     assert!(same_app("Chrome", "Google Chrome") && same_app("Docs", "Finder") && !same_app("Mail", "Safari"));
     assert!(same_app("Safari.app ", "safari"));
 }
+
+#[test]
+fn keys_read_as_on_the_client_os() {
+    use crate::commands::keys::{KeyHost, normalize_key};
+    let mac = BrainConfig {
+        platform: Some(Platform::Macos),
+        ..BrainConfig::default()
+    };
+    let win = BrainConfig {
+        platform: Some(Platform::Windows),
+        ..BrainConfig::default()
+    };
+    assert_eq!(normalize_key("delete", mac.key_host()).as_deref(), Some("delete"));
+    assert_eq!(
+        normalize_key("delete", win.key_host()).as_deref(),
+        Some("forwarddelete")
+    );
+    assert_eq!(BrainConfig::default().key_host(), KeyHost::local());
+}
