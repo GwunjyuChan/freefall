@@ -19,6 +19,7 @@ help:
 	@echo "make test-all    brain, macOS, Windows and Linux clients, protocol (clients/MONOREPO.md)"
 	@echo "make check-windows  type-check the real Windows backends from any OS (rustup target add x86_64-pc-windows-msvc)"
 	@echo "make check-linux type-check the Linux client for x86_64 Linux from any OS (rustup target)"
+	@echo "make test-rustfall  Rustfall, the brain in Rust (rustfall/README.md)"
 	@echo "make ci          the merge gate: lint, schema, tests with coverage, Rust, Swift, security (what CI runs)"
 	@echo "make fmt         format Python (ruff) and Rust (cargo fmt), and apply safe lint fixes"
 	@echo "make clean       remove .venv and build output"
@@ -136,6 +137,20 @@ test-macos:
 build-clients:
 	cargo build --locked --release --manifest-path $(CLIENTS)
 
+# Rustfall: the brain in Rust (rustfall/README.md). Every test runs offline.
+RUSTFALL := rustfall/Cargo.toml
+.PHONY: test-rustfall build-rustfall rustfall-fixtures
+
+test-rustfall:
+	cargo test --locked --manifest-path $(RUSTFALL)
+
+build-rustfall:
+	cargo build --locked --release --manifest-path $(RUSTFALL)
+
+# Rewrite the prompt fixtures from the Python brain (after editing brain/prompt.py).
+rustfall-fixtures: venv
+	$(PY) rustfall/scripts/gen_prompt_fixtures.py
+
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
 # Each CI job runs one of the ci-* targets below (Windows jobs run the same
@@ -176,12 +191,14 @@ fmt: tools
 	$(TPY)/ruff check --fix .
 	$(TPY)/ruff format .
 	$(CARGO) fmt --manifest-path $(CLIENTS) --all
+	$(CARGO) fmt --manifest-path $(RUSTFALL) --all
 
 # Lint: ruff (rules in pyproject.toml), ruff format, cargo fmt; mypy reports only.
 ci-lint: tools venv
 	$(TPY)/ruff check .
 	$(TPY)/ruff format --check .
 	$(CARGO) fmt --manifest-path $(CLIENTS) --all --check
+	$(CARGO) fmt --manifest-path $(RUSTFALL) --all --check
 	@$(MAKE) --no-print-directory ci-types
 
 ci-types: tools venv
@@ -207,6 +224,11 @@ ci-rust: venv
 		echo "missing: rustup target add $(WINDOWS_TARGET) --toolchain $(RUST_TOOLCHAIN)"; exit 1; fi
 	$(CARGO) clippy --locked --manifest-path $(CLIENTS) --workspace --all-targets --target $(WINDOWS_TARGET) -- -D warnings
 	FREEFALL_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
+	$(CARGO) clippy --locked --manifest-path $(RUSTFALL) --workspace --all-targets -- -D warnings
+	$(CARGO) test --locked --manifest-path $(RUSTFALL)
+	$(PY) rustfall/scripts/gen_prompt_fixtures.py
+	git diff --exit-code rustfall/crates/rustfall-brain/tests/fixtures || \
+		(echo "Rustfall prompt fixtures are out of date: run make rustfall-fixtures"; exit 1)
 
 # A bare @State attribute fails to build with the macOS 27 SDK under Command
 # Line Tools (it is a macro there whose plugin ships only with Xcode, #386).

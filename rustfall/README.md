@@ -1,0 +1,110 @@
+# Rustfall: the Freefall brain in Rust
+
+Rustfall is the planned replacement for the Python brain in `src/freefall/`,
+and later for the Swift macOS app in `app/`. It reads the same config file,
+the same environment variables and the same keys, and keeps protocol v1
+(`protocol/`), so the Windows and Linux clients in `clients/` and the macOS
+app work with either brain.
+
+This is milestone **M0**: the model layer and a dry-run planner on the
+command line. Nothing in Rustfall captures the screen or posts input yet.
+
+```
+make test-rustfall                                   # every test, offline
+cargo run --manifest-path rustfall/Cargo.toml -- run --provider fake:demo --text hi
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `rustfall run --provider SPEC --frame shot.png --text "..."` | Plans the task on a screenshot, turn after turn, and prints every command. Nothing is executed. |
+| `rustfall models --provider ollama` | Lists the models the server actually has; for Ollama, which ones read images. |
+| `rustfall providers` | Lists every provider, built in and from config, with its format and base URL. |
+| `rustfall doctor --provider SPEC` | Config files, key source, base URL, then one small request: does the model answer, does it read images, how fast. `--offline` sends nothing. |
+
+`run` options: `--platform macos|windows|linux` (default: this OS),
+`--language zh` (ISO 639-1), `--max-turns`, `--max-tokens`. `--live` is
+refused until Rustfall can act on the screen.
+
+## Any model, local ones included
+
+Every provider is one of four wire formats plus a base URL, an optional key
+and a coordinate convention. There is no list of allowed models: the model
+name after the colon goes to the server as written.
+
+| Format | Built-in vendors |
+|---|---|
+| `openai-chat` | `ollama`, `lmstudio`, `vllm`, `openai-compatible`, `openrouter`, `deepseek`, `vercel` |
+| `openai-responses` | `openai` |
+| `anthropic` | `anthropic` |
+| `gemini` | `gemini` |
+
+Move a built-in vendor with `FREEFALL_<VENDOR>_BASE_URL` or `[base_urls]`,
+as with the Python brain. Add any other server (llama.cpp server, SGLang, a
+second Ollama, a gateway) in `~/.config/freefall/config.toml`:
+
+```toml
+[providers.mybox]
+format = "openai-chat"            # openai-chat | openai-responses | anthropic | gemini
+base_url = "http://127.0.0.1:8080/v1"
+api_key_env = "MYBOX_API_KEY"     # optional; no key is sent when unset
+vision = true                     # optional; false sends no screenshots
+coordinate_space = "auto"         # optional: auto | pixels | norm1000
+```
+
+Then `rustfall run --provider mybox:any-model-name ...`. The Python brain
+ignores `[providers]`, so one file serves both.
+
+The safety rules for endpoints are the Python brain's: no credentials in a
+base URL, and no cleartext `http://` to a host other than this machine unless
+`FREEFALL_ALLOW_CLEARTEXT_BASE_URL=1` (use an SSH tunnel to a local port
+instead). A `./freefall.toml` in the working directory cannot set providers,
+base URLs or keys. Local servers are reached without a proxy and get no key.
+Ollama's thinking is off by default (`[ollama] think` turns it on), as in the
+Python brain.
+
+## Layout
+
+```
+crates/rustfall-config   config.toml, environment, base URL checks (config.py)
+crates/rustfall-llm      Provider trait, SSE, the four formats, fake, model lists, doctor probe (providers/)
+crates/rustfall-brain    prompt and turn context, command lines, the dry-run loop (brain/, commands.py)
+crates/rustfall          the `rustfall` binary (cli.py)
+scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
+```
+
+The planner prompt and turn context are the Python brain's byte for byte:
+`tests/prompt_parity.rs` compares them with fixtures written from the Python
+code, and `make ci-rust` fails when the fixtures are out of date
+(`make rustfall-fixtures` rewrites them). Dependencies are pinned exactly and
+locked, as in `clients/`.
+
+## Try it on a Mac
+
+```
+curl --proto "=https" -sSf https://sh.rustup.rs | sh   # once: Rust
+ollama pull qwen2.5vl:7b                          # any vision model
+cargo run --manifest-path rustfall/Cargo.toml -- models --provider ollama
+cargo run --manifest-path rustfall/Cargo.toml -- doctor --provider ollama:qwen2.5vl:7b
+screencapture -x /tmp/shot.png
+cargo run --manifest-path rustfall/Cargo.toml -- run --provider ollama:qwen2.5vl:7b \
+  --frame /tmp/shot.png --text "open System Settings"
+```
+
+LM Studio: start its server, then use `lmstudio:<model id from rustfall models --provider lmstudio>`.
+
+## Milestones
+
+| | Scope |
+|---|---|
+| M0 (this) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
+| M1 | Full command parser, coordinate grids, safety gate, deciders, redaction, tasks; differential tests against the Python brain |
+| M2 | `serve`: protocol v1 over WebSocket; the macOS app and the Rust clients run on Rustfall |
+| M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
+| M4 | Installers ship Rustfall instead of the bundled Python |
+| M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |
+| M6 | The macOS app in Rust: menu bar, settings (any local model), permissions, voice shortcut, overlay, signing |
+
+Not in M0: Guide mode, the pointer lane, element tables, per-app notes,
+the ChatGPT plan (Codex CLI), realtime and Live providers, tool calls.

@@ -1,0 +1,17 @@
+[package]
+name = "rustfall-config"
+description = "Rustfall configuration: the same config.toml, environment variables and safety rules as the Python brain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
