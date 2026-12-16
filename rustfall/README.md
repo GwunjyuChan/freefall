@@ -111,6 +111,8 @@ crates/rustfall-live    Live mode: the always-on agent and its tools (act, find,
                          choice question, grounder), the realtime providers (Gemini Live,
                          OpenAI Realtime, Qwen Omni) through the system proxy, the scripted
                          backend (live/)
+crates/rustfall-update  `rustfall update check|download`: signed releases from GitHub (Ed25519
+                         manifest, SHA-256 and size of the installer) (update.py)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
@@ -129,6 +131,8 @@ scripts/gen_live_fixtures.py     the Python Live target matching, choice questio
                                  helpers, prompt and tools
 scripts/gen_realtime_fixtures.py the Python Gemini Live, OpenAI Realtime and Qwen Omni messages: URLs,
                                  setup, session updates, usage, events, image items
+scripts/gen_update_fixtures.py   the Python updater: versions, allowed hosts, keys, signatures, the
+                                 manifest schema, and whole check/download runs on a fake GitHub
 scripts/fake_brain.sh            Rustfall in place of clients/scripts/fake_brain.py for the client tests
 scripts/gen_unicode_tables.py    casefold and letter scripts from Python's unicodedata
 ```
@@ -189,8 +193,10 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | M3b (done) | Per-app notes (`rustfall notes`, the same ~/.freefall/app-notes.json as Freefall; sent only for the target or frontmost app) and the MCP server (`rustfall mcp`, stdio or `--http 127.0.0.1:PORT` with FREEFALL_MCP_TOKEN). MCP needs a running brain with a connected app: unlike `freefall mcp` it cannot capture the screen itself yet |
 | i18n (done) | English and Simplified Chinese for app errors and notices (`ui_language` in `session.create`) and command output (`--lang`, `ui_language`, `FREEFALL_UI_LANGUAGE`); the Rust macOS app (M6) adds an English/中文 switch in Settings |
 | M3c-1 (done) | Live mode's core: `live.start` / `live.stop`, the agent and its tools, frame pacing, target resolution (accessibility tree, choice question, any vision grounder), the scripted `fake:fixture` backend end to end |
-| M3c-2 (this) | Live mode's realtime providers: Gemini Live (`gemini-live:gemini-4-live`, video at 1 fps, context compression, session resumption across `goAway` and dropped sockets), OpenAI Realtime (`openai-realtime:gpt-realtime-2.1`, still images with small changes sent as crops, old images deleted) and Qwen Omni (`qwen:qwen3.8-omni-flash-realtime`, experimental as in Freefall); remote hosts through the system or env proxy (HTTP CONNECT or SOCKS5), never a loopback host |
-| Later in M3 | On-device speech models (Parakeet, Canary, Whisper via ONNX); until then use `whisper-local` |
+| M3c-2 (done) | Live mode's realtime providers: Gemini Live (`gemini-live:gemini-4-live`, video at 1 fps, context compression, session resumption across `goAway` and dropped sockets), OpenAI Realtime (`openai-realtime:gpt-realtime-2.1`, still images with small changes sent as crops, old images deleted) and Qwen Omni (`qwen:qwen3.8-omni-flash-realtime`, experimental as in Freefall); remote hosts through the system or env proxy (HTTP CONNECT or SOCKS5), never a loopback host |
+| M3d (this) | `rustfall update check` and `download` for the app's "Check for Updates...": the same signed feed, keys file, strict manifest, size cap and SHA-256 as `freefall update`; GitHub requests go through the system proxy when one is set |
+| M3e | `speech-model`: on-device speech models (Parakeet, Canary, Whisper via ONNX) for Settings > Voice |
+| M3f | The rest before M4: the `gemini-computer-use` grounder, realtime models as the planner, the ChatGPT plan (Codex CLI) and signed-in agent CLIs, OpenRouter/Vercel model catalogs, `bench` / `replay` |
 | M4 | Installers ship Rustfall instead of the bundled Python |
 | M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |
 | M6 | The macOS app in Rust: menu bar, settings (any local model), permissions, voice shortcut, overlay, signing |

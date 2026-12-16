@@ -1213,6 +1213,7 @@ dependencies = [
  "rustfall-mcp",
  "rustfall-point",
  "rustfall-server",
+ "rustfall-update",
  "rustfall-voice",
  "serde_json",
  "tempfile",
@@ -1329,6 +1330,20 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-tungstenite",
+]
+
+[[package]]
+name = "rustfall-update"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "reqwest",
+ "ring",
+ "rustfall-brain",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "url",
 ]
 
 [[package]]
