@@ -21,6 +21,7 @@ use rustfall_brain::commands::{MUTATING, describe_command};
 use rustfall_brain::dryrun::{self, DryRunOptions, Event, Status};
 use rustfall_brain::prompt::{Platform, normalize_language};
 use rustfall_brain::safety::gate::Action;
+use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env, ProcessEnv, load_config, split_spec};
 use rustfall_llm::registry::{VENDORS, resolve_vendor};
 use rustfall_llm::{Frame, Provider, get_provider};
@@ -35,6 +36,9 @@ struct Cli {
     /// Config file to read instead of ~/.config/freefall/config.toml and ./freefall.toml.
     #[arg(long, global = true)]
     config: Option<PathBuf>,
+    /// Language of the output: en or zh (default: config `ui_language`, else the system locale).
+    #[arg(long, global = true, value_parser = parse_lang)]
+    lang: Option<Lang>,
     #[command(subcommand)]
     cmd: Cmd,
 }
@@ -123,6 +127,15 @@ enum Cmd {
     },
 }
 
+fn parse_lang(s: &str) -> Result<Lang, String> {
+    Lang::parse(s).ok_or_else(|| format!("{s:?} is not a language here: use en or zh"))
+}
+
+/// "error: ..." in the output language.
+fn print_error(lang: Lang, e: &str) {
+    eprintln!("{}{}", lang.pick("error: ", "错误："), lang.tr(e));
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let env = ProcessEnv;
@@ -133,10 +146,12 @@ fn main() -> ExitCode {
             if let Cmd::Notes { json: true, .. } = cli.cmd {
                 return notes::config_error_json(&e);
             }
-            eprintln!("error: {e}");
+            let lang = cli.lang.or_else(|| Lang::from_locale(&env)).unwrap_or_default();
+            print_error(lang, &e.to_string());
             return ExitCode::from(2);
         }
     };
+    let lang = cli.lang.unwrap_or_else(|| cfg.ui_lang(&env));
     for w in &loaded.warnings {
         eprintln!("{w}");
     }
@@ -158,13 +173,13 @@ fn main() -> ExitCode {
                 max_tokens,
             } => {
                 run(
-                    &cfg, &env, provider, text, frame, live, platform, language, max_turns, max_tokens,
+                    &cfg, &env, lang, provider, text, frame, live, platform, language, max_turns, max_tokens,
                 )
                 .await
             }
-            Cmd::Models { provider } => models(&cfg, &env, provider).await,
+            Cmd::Models { provider } => models(&cfg, &env, lang, provider).await,
             Cmd::Providers => providers(&cfg, &env),
-            Cmd::Doctor { provider, offline } => doctor(&cfg, &env, &loaded, provider, offline).await,
+            Cmd::Doctor { provider, offline } => doctor(&cfg, &env, lang, &loaded, provider, offline).await,
             Cmd::Serve {
                 host,
                 port,
@@ -182,14 +197,14 @@ fn main() -> ExitCode {
                 let with_app = env.get("FREEFALL_EXIT_WITH_APP").as_deref() == Some("1");
                 serve(cfg, &host, port, exit_with_stdin || with_app).await
             }
-            Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, cmd, json)),
+            Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, lang, cmd, json)),
             Cmd::Mcp { http } => mcp::run(http).await,
         }
     });
     match result {
         Ok(code) => code,
         Err(e) => {
-            eprintln!("error: {e}");
+            print_error(lang, &e);
             ExitCode::FAILURE
         }
     }
@@ -287,6 +302,7 @@ fn ms(d: Duration) -> String {
 async fn run(
     cfg: &Config,
     env: &dyn Env,
+    lang: Lang,
     provider: Option<String>,
     text: String,
     frame: Option<PathBuf>,
@@ -328,16 +344,27 @@ async fn run(
         max_turns: max_turns.unwrap_or_else(|| cfg.turns_for("dry-run")),
         max_tokens: max_tokens.unwrap_or(cfg.max_tokens),
     };
-    println!(
-        "dry run: {} ({}), screenshot {}x{}, coordinates in {}; nothing is executed",
+    let (name, format, space) = (
         p.name(),
         p.format().map_or("scripted", |f| f.as_str()),
-        o.frame.width,
-        o.frame.height,
-        p.coordinate_space().as_str()
+        p.coordinate_space().as_str(),
+    );
+    let (w, h) = (o.frame.width, o.frame.height);
+    println!(
+        "{}",
+        lang.pick(
+            format!("dry run: {name} ({format}), screenshot {w}x{h}, coordinates in {space}; nothing is executed"),
+            format!("演练：{name}（{format}），截图 {w}x{h}，坐标系 {space}；不会执行任何操作"),
+        )
     );
     let outcome = dryrun::run(p.as_ref(), &o, |ev| match ev {
-        Event::Turn { turn, max_turns } => println!("turn {turn} of {max_turns}"),
+        Event::Turn { turn, max_turns } => println!(
+            "{}",
+            lang.pick(
+                format!("turn {turn} of {max_turns}"),
+                format!("第 {turn} 轮，共 {max_turns} 轮")
+            )
+        ),
         Event::Command(c, v) => {
             let tag = match v.action {
                 Action::Deny => "refused",
@@ -368,50 +395,70 @@ async fn run(
                 (Some(i), Some(o)) => format!(", {i} in / {o} out tokens"),
                 _ => String::new(),
             };
-            println!("  first token {first}, turn {}{toks}", ms(total));
+            let total = ms(total);
+            println!(
+                "{}",
+                lang.pick(
+                    format!("  first token {first}, turn {total}{toks}"),
+                    format!("  首个词元 {first}，本轮 {total}{toks}"),
+                )
+            );
         }
     })
     .await
     .map_err(|e| e.to_string())?;
     match outcome.status {
         Status::Done(summary) => {
+            let (t, n) = (outcome.turns, outcome.commands.len());
             println!(
-                "result: done after {} turn(s), {} command(s): {summary}",
-                outcome.turns,
-                outcome.commands.len()
+                "{}",
+                lang.pick(
+                    format!("result: done after {t} turn(s), {n} command(s): {summary}"),
+                    format!("结果：{t} 轮后完成，共 {n} 条命令：{summary}"),
+                )
             );
             Ok(ExitCode::SUCCESS)
         }
         Status::NoCommands => {
-            println!("result: the model wrote no command lines in turn {}", outcome.turns);
+            let t = outcome.turns;
+            println!(
+                "{}",
+                lang.pick(
+                    format!("result: the model wrote no command lines in turn {t}"),
+                    format!("结果：模型在第 {t} 轮没有写出命令行"),
+                )
+            );
             Ok(ExitCode::FAILURE)
         }
         Status::OutOfTurns => {
+            let (t, n) = (outcome.turns, outcome.commands.len());
             println!(
-                "result: unfinished after {} turn(s), {} command(s)",
-                outcome.turns,
-                outcome.commands.len()
+                "{}",
+                lang.pick(
+                    format!("result: unfinished after {t} turn(s), {n} command(s)"),
+                    format!("结果：{t} 轮后仍未完成，共 {n} 条命令"),
+                )
             );
             Ok(ExitCode::FAILURE)
         }
     }
 }
 
-async fn models(cfg: &Config, env: &dyn Env, provider: Option<String>) -> Res {
+async fn models(cfg: &Config, env: &dyn Env, lang: Lang, provider: Option<String>) -> Res {
     let spec = provider.unwrap_or_else(|| cfg.provider.clone());
     let (vendor, _) = split_spec(&spec);
     let list = rustfall_llm::models::list_models(&vendor, cfg, env)
         .await
         .map_err(|e| e.to_string())?;
     if list.is_empty() {
-        println!("{vendor}: no models");
+        println!("{vendor}: {}", lang.pick("no models", "没有模型"));
         return Ok(ExitCode::SUCCESS);
     }
     for m in &list {
         let tag = match m.vision {
-            Some(true) => "  (reads images)",
-            Some(false) => "  (text only)",
-            None => "",
+            Some(true) => lang.pick("  (reads images)", "  （能看图）"),
+            Some(false) => lang.pick("  (text only)", "  （只能读文字）"),
+            None => String::new(),
         };
         println!("{vendor}:{}{tag}", m.id);
     }
@@ -444,32 +491,41 @@ fn providers(cfg: &Config, env: &dyn Env) -> Res {
 async fn doctor(
     cfg: &Config,
     env: &dyn Env,
+    lang: Lang,
     loaded: &rustfall_config::Loaded,
     provider: Option<String>,
     offline: bool,
 ) -> Res {
+    let t = |en: &str, zh: &str| lang.pick(en, zh);
     if loaded.files.is_empty() {
-        println!("config: defaults (no config file)");
+        println!(
+            "{}",
+            t("config: defaults (no config file)", "配置：默认值（没有配置文件）")
+        );
     }
     for f in &loaded.files {
-        println!("config: {}", f.display());
+        println!("{}{}", t("config: ", "配置："), f.display());
     }
     let spec = provider.unwrap_or_else(|| cfg.provider.clone());
     let p: Box<dyn Provider> = match get_provider(&spec, cfg, env) {
         Ok(p) => p,
         Err(e) => {
-            println!("provider {spec}: FAIL {e}");
+            println!(
+                "{}",
+                lang.pick(format!("provider {spec}: FAIL {e}"), format!("模型 {spec}：失败 {e}"))
+            );
             return Ok(ExitCode::FAILURE);
         }
     };
     let (vendor, _) = split_spec(&spec);
     println!(
-        "provider: {} ({})",
+        "{}{} ({})",
+        t("provider: ", "模型："),
         p.name(),
         p.format().map_or("scripted", |f| f.as_str())
     );
     if !p.base_url().is_empty() {
-        println!("base URL: {}", p.base_url());
+        println!("{}{}", t("base URL: ", "接口地址："), p.base_url());
     }
     if let Some((_, base_vendor)) = resolve_vendor(&vendor, cfg) {
         let key_vendor = if cfg.key_envs.contains_key(&base_vendor) {
@@ -478,45 +534,74 @@ async fn doctor(
             "openai-compatible".into()
         };
         match cfg.api_key_source(&key_vendor, env) {
-            Some(name) => println!("key: from {name}"),
-            None if rustfall_llm::http::is_loopback_url(p.base_url()) => println!("key: none (local server)"),
-            None => println!(
-                "key: none set ({})",
-                cfg.key_envs.get(&key_vendor).map_or(String::new(), |e| e.join(" or "))
+            Some(name) => println!(
+                "{}",
+                lang.pick(format!("key: from {name}"), format!("密钥：来自 {name}"))
             ),
+            None if rustfall_llm::http::is_loopback_url(p.base_url()) => {
+                println!("{}", t("key: none (local server)", "密钥：无（本地服务器）"))
+            }
+            None => {
+                let envs = cfg.key_envs.get(&key_vendor).map_or(String::new(), |e| e.join(" or "));
+                println!(
+                    "{}",
+                    lang.pick(format!("key: none set ({envs})"), format!("密钥：未设置（{envs}）"))
+                )
+            }
         }
     }
-    println!("coordinates: {}", p.coordinate_space().as_str());
+    println!("{}{}", t("coordinates: ", "坐标系："), p.coordinate_space().as_str());
     if offline {
         return Ok(ExitCode::SUCCESS);
     }
     let r = rustfall_llm::probe::probe(p.as_ref()).await;
     if let Some(err) = r.error {
-        println!("model: FAIL {err}");
+        println!("{}{err}", t("model: FAIL ", "模型：失败 "));
         return Ok(ExitCode::FAILURE);
     }
     let first = r.first_token.map_or("-".into(), ms);
+    let (reply, total) = (r.reply.trim(), ms(r.total));
     println!(
-        "model: answers ({:?}), first token {first}, total {}",
-        r.reply.trim(),
-        ms(r.total)
+        "{}",
+        lang.pick(
+            format!("model: answers ({reply:?}), first token {first}, total {total}"),
+            format!("模型：有回答（{reply:?}），首个词元 {first}，总计 {total}"),
+        )
     );
     if !p.supports_images() {
-        println!("images: not sent (vision = false in config)");
+        println!(
+            "{}",
+            t(
+                "images: not sent (vision = false in config)",
+                "图片：不发送（配置里 vision = false）"
+            )
+        );
     } else if r.sees_images {
-        println!("images: OK, the model named the colour of a test image");
+        println!(
+            "{}",
+            t(
+                "images: OK, the model named the colour of a test image",
+                "图片：正常，模型说出了测试图片的颜色"
+            )
+        );
     } else {
-        println!("images: WARN, the model did not name the colour of a test image; it may not read screenshots");
+        println!(
+            "{}",
+            t(
+                "images: WARN, the model did not name the colour of a test image; it may not read screenshots",
+                "图片：警告，模型没说出测试图片的颜色；它可能看不懂截图"
+            )
+        );
     }
     let (line, fix) = rustfall_point::check(cfg, env).await;
-    println!("pointer lane: {line}");
+    println!("{}{line}", t("pointer lane: ", "指点通道："));
     if let Some(fix) = fix {
-        println!("  fix: {fix}");
+        println!("{}{fix}", t("  fix: ", "  修复："));
     }
     let (line, fix) = rustfall_voice::check(cfg, env).await;
-    println!("voice (speech-to-text): {line}");
+    println!("{}{line}", t("voice (speech-to-text): ", "语音（语音转文字）："));
     if let Some(fix) = fix {
-        println!("  fix: {fix}");
+        println!("{}{fix}", t("  fix: ", "  修复："));
     }
     Ok(ExitCode::SUCCESS)
 }

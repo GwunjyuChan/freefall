@@ -28,6 +28,22 @@ cargo run --manifest-path rustfall/Cargo.toml -- run --provider fake:demo --text
 `--language zh` (ISO 639-1), `--max-turns`, `--max-tokens`. `--live` is
 refused until Rustfall can act on the screen.
 
+### English or Chinese
+
+Rustfall's messages come in English or Simplified Chinese (中文).
+
+- Command output: `--lang zh` (or `en`) on any command, or `ui_language = "zh"`
+  in config.toml, or `FREEFALL_UI_LANGUAGE=zh`. Default: the system locale
+  (`LC_ALL`, `LC_MESSAGES`, `LANG`), else English.
+- App sessions: the app sends `ui_language` in `session.create` (e.g.
+  `"zh-Hans"`) and gets error and notice texts in that language; without it
+  the brain's own setting applies. `session.created` says which one is used.
+  Error codes and the status labels ("Listening", "Thinking", ...) stay
+  English on the wire: apps compare them and translate them for display.
+- Translations live in one table, `crates/rustfall-config/src/i18n.rs`;
+  text that is not in it (a model's or a provider's words) is shown as is.
+  `notes --json` stays English for the app to read.
+
 ## Any model, local ones included
 
 Every provider is one of four wire formats plus a base URL, an optional key
@@ -161,7 +177,8 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | M2c (done) | Guide mode (answer, point and draw; never acts), routines (a finished task's element steps recorded, named routines replayed on the live element table without a model, then handed to the planner), the MCP control channel (`~/.freefall/control-PORT.sock`, a token file on Windows) |
 | M2d (done) | The pointer lane: `point "..."` lines go to a dexter-server (protocol 106, msgpack over WebSocket), which streams back mouse steps that run as ordinary gated lines; `--pointer`, `FREEFALL_POINTER`, the doctor's probe |
 | M3a (done) | Push to talk: cloud speech to text (OpenAI, Groq, Gemini, DeepSeek, any OpenAI-compatible server) or a Whisper server on 127.0.0.1 (audio stays on the machine), silence skipped, noise tags dropped, spoken stop words; the doctor's voice line |
-| M3b (this) | Per-app notes (`rustfall notes`, the same ~/.freefall/app-notes.json as Freefall; sent only for the target or frontmost app) and the MCP server (`rustfall mcp`, stdio or `--http 127.0.0.1:PORT` with FREEFALL_MCP_TOKEN). MCP needs a running brain with a connected app: unlike `freefall mcp` it cannot capture the screen itself yet |
+| M3b (done) | Per-app notes (`rustfall notes`, the same ~/.freefall/app-notes.json as Freefall; sent only for the target or frontmost app) and the MCP server (`rustfall mcp`, stdio or `--http 127.0.0.1:PORT` with FREEFALL_MCP_TOKEN). MCP needs a running brain with a connected app: unlike `freefall mcp` it cannot capture the screen itself yet |
+| i18n (this) | English and Simplified Chinese for app errors and notices (`ui_language` in `session.create`) and command output (`--lang`, `ui_language`, `FREEFALL_UI_LANGUAGE`); the Rust macOS app (M6) adds an English/中文 switch in Settings |
 | M3c | Live mode |
 | Later in M3 | On-device speech models (Parakeet, Canary, Whisper via ONNX); until then use `whisper-local` |
 | M4 | Installers ship Rustfall instead of the bundled Python |

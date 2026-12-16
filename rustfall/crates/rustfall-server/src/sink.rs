@@ -126,7 +126,7 @@ impl WireSink {
         }
         if cmd.verb == "copy" && mode != "dry-run" && !self.clipboard_said.swap(true, Ordering::SeqCst) {
             // The picture replaced whatever the user had copied: say so, once per task.
-            s.emit("say", json!({"text": CLIPBOARD_NOTICE}));
+            s.emit("say", json!({"text": s.lang().tr(CLIPBOARD_NOTICE)}));
         }
         if cmd.verb == "scroll" {
             // "again" / "a little more" repeat it (instant commands).

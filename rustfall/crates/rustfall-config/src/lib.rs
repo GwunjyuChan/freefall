@@ -18,6 +18,8 @@ use std::path::{Path, PathBuf};
 
 use toml::{Table, Value};
 
+pub mod i18n;
+
 /// vendor -> env var names tried in order (config.py DEFAULT_KEY_ENVS).
 pub const DEFAULT_KEY_ENVS: &[(&str, &[&str])] = &[
     ("openai", &["OPENAI_API_KEY"]),
@@ -201,6 +203,9 @@ pub struct Config {
     /// Per-app notes (data_dir/app-notes.json, `rustfall notes`) go to the
     /// model; a client can turn them off per session.
     pub app_notes: bool,
+    /// Language of user-facing texts: "auto" (the system locale) or a tag
+    /// such as "en" or "zh" ([`i18n`]). New in Rustfall.
+    pub ui_language: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -252,6 +257,7 @@ impl Default for Config {
             dexter_allow_cleartext: false,
             data_dir: "~/.freefall".into(),
             app_notes: true,
+            ui_language: "auto".into(),
         }
     }
 }
@@ -612,6 +618,7 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "dexter_allow_cleartext" => cfg.dexter_allow_cleartext = as_bool(&key, value)?,
             "data_dir" => cfg.data_dir = as_str(&key, value)?,
             "app_notes" => cfg.app_notes = as_bool(&key, value)?,
+            "ui_language" => cfg.ui_language = checked_language(&key, as_str(&key, value)?)?,
             // Every other key belongs to a part of the Python brain that is
             // not ported yet; accepted so one file serves both brains.
             _ => {}
@@ -667,6 +674,14 @@ fn untrusted(mut data: Table, warn: &mut Vec<String>) -> Table {
 }
 
 impl Config {
+    /// The language for user-facing texts: the `ui_language` setting, else
+    /// the system locale, else English.
+    pub fn ui_lang(&self, env: &dyn Env) -> i18n::Lang {
+        i18n::Lang::parse(&self.ui_language)
+            .or_else(|| i18n::Lang::from_locale(env))
+            .unwrap_or_default()
+    }
+
     /// `data_dir` with a leading `~` replaced by the home folder.
     pub fn data_path(&self, env: &dyn Env) -> PathBuf {
         let home = env
@@ -831,6 +846,9 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     if let Some(v) = env.get("FREEFALL_APP_NOTES") {
         cfg.app_notes = flag(&v);
     }
+    if let Some(v) = env.get("FREEFALL_UI_LANGUAGE").filter(|v| !v.trim().is_empty()) {
+        cfg.ui_language = checked_language("FREEFALL_UI_LANGUAGE", v)?;
+    }
     // The pointer lane's variables count only when set to something.
     let set = |name: &str| env.get(name).filter(|v| !v.is_empty());
     if let Some(v) = set("FREEFALL_POINTER") {
@@ -846,6 +864,14 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
         cfg.dexter_allow_cleartext = flag(&v);
     }
     Ok(())
+}
+
+fn checked_language(key: &str, s: String) -> Result<String, ConfigError> {
+    if s.trim().eq_ignore_ascii_case("auto") || i18n::Lang::parse(&s).is_some() {
+        Ok(s)
+    } else {
+        Err(invalid(format!("{key} must be \"auto\", \"en\" or \"zh\", got {s:?}")))
+    }
 }
 
 fn checked_risk_check(key: &str, s: String) -> Result<String, ConfigError> {
@@ -1001,6 +1027,30 @@ mod tests {
         let (cfg, _) = load_config(None, None, &env(&[])).unwrap();
         assert_eq!(cfg.turns_for("drive"), 10);
         assert_eq!(cfg.turns_for("guide"), 6);
+    }
+
+    #[test]
+    fn ui_language_comes_from_the_setting_then_the_locale() {
+        use i18n::Lang;
+        let (cfg, _) = load_config(None, None, &env(&[])).unwrap();
+        assert_eq!(cfg.ui_language, "auto");
+        assert_eq!(cfg.ui_lang(&env(&[])), Lang::En);
+        assert_eq!(cfg.ui_lang(&env(&[("LANG", "zh_CN.UTF-8")])), Lang::Zh);
+        let e = env(&[("FREEFALL_UI_LANGUAGE", "zh-Hans"), ("LANG", "en_US.UTF-8")]);
+        let (cfg, _) = load_config(None, None, &e).unwrap();
+        assert_eq!(cfg.ui_lang(&e), Lang::Zh);
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("config.toml");
+        std::fs::write(&p, "ui_language = \"en\"\n").unwrap();
+        let e = env(&[("LANG", "zh_CN.UTF-8")]);
+        let (cfg, _) = load_config(Some(&p), None, &e).unwrap();
+        assert_eq!(cfg.ui_lang(&e), Lang::En, "the setting beats the locale");
+        for bad in ["klingon", "fr"] {
+            let err = load_config(None, None, &env(&[("FREEFALL_UI_LANGUAGE", bad)]))
+                .unwrap_err()
+                .to_string();
+            assert!(err.contains("FREEFALL_UI_LANGUAGE"), "{err}");
+        }
     }
 
     #[test]

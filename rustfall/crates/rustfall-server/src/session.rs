@@ -22,6 +22,7 @@ use rustfall_brain::routines::{Recording, Routine};
 use rustfall_brain::safety::gate::{GateOptions, Keys, MODIFIER_KEYS, SafetyGate, Verdict};
 use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
 use rustfall_brain::tasks::{Task, TaskStore};
+use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env, split_spec};
 use rustfall_llm::{CoordinateSpace, Provider};
 use serde_json::{Map, Value, json};
@@ -261,6 +262,8 @@ struct St {
     confirmations: bool,
     /// Per-app notes go to the model (config, unless session.create turns them off).
     app_notes: bool,
+    /// The language of error and notice texts ([`Lang::tr`]).
+    lang: Lang,
     platform: Option<Platform>,
     capabilities: BTreeSet<String>,
     /// Push-to-talk PCM16 at 24 kHz since the last input.audio.end.
@@ -424,6 +427,7 @@ impl Session {
             capture_mode: "screen".into(),
             confirmations: cfg.cfg.confirmations,
             app_notes: cfg.cfg.app_notes,
+            lang: cfg.cfg.ui_lang(cfg.env.as_ref()),
             ..St::default()
         };
         Arc::new(Self {
@@ -456,8 +460,16 @@ impl Session {
             .send(Out::Text(envelope(kind, &self.id, self.clock.now(), data)));
     }
 
+    /// An error for the user: the code stays as it is, the message is
+    /// written in the session's language.
     pub fn emit_error(&self, code: &str, message: &str) {
+        let message = self.lang().tr(message);
         self.emit("error", json!({"code": code, "message": message}));
+    }
+
+    /// The language of this session's error and notice texts.
+    pub fn lang(&self) -> Lang {
+        self.st().lang
     }
 
     pub fn label(&self, value: &str) {
@@ -719,6 +731,10 @@ impl Session {
         if d.get("app_notes") == Some(&Value::Bool(false)) {
             st.app_notes = false;
         }
+        // The app's display language; absent or unknown keeps the brain's.
+        if let Some(lang) = d.get("ui_language").and_then(Value::as_str).and_then(Lang::parse) {
+            st.lang = lang;
+        }
         st.platform = platform;
         let status = st.status.clone();
         drop(st);
@@ -731,6 +747,7 @@ impl Session {
             // Speech to text runs on this machine: the app says "your
             // voice stays on this Mac" only when its brain reports this.
             "voice_local": voice_stays_local(cfg),
+            "ui_language": self.lang().code(),
         });
         if self.st().capabilities.contains("routines") {
             created["routines"] = json!(true);
@@ -1969,6 +1986,45 @@ impl Wire for SessionWire {
     fn publish_tasks(&self) {
         if let Some(s) = self.0.upgrade() {
             s.publish_tasks();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rustfall_brain::commands::links::{INVALID, REFUSED};
+    use rustfall_voice::stt::Transport;
+
+    /// Every fixed text the session shows the user has a Chinese version.
+    #[test]
+    fn fixed_texts_have_a_translation() {
+        let mut texts: Vec<String> = [
+            DRY_RUN_ONLY,
+            hints::CLIPBOARD_NOTICE,
+            REFUSED,
+            INVALID,
+            &SessionError::Bad(String::new()).message(),
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        texts.extend(INSTANT_ERRORS.iter().map(|(_, v)| v.to_string()));
+        for e in [
+            SttError::Transport(Transport::Timeout),
+            SttError::Transport(Transport::Connect),
+            SttError::Transport(Transport::Network),
+            SttError::Http {
+                status: 500,
+                text: String::new(),
+                local: false,
+            },
+            SttError::Other("x".into()),
+        ] {
+            texts.push(transcription_error("openai:gpt-4o-mini-transcribe", &e));
+        }
+        for t in texts {
+            assert_ne!(Lang::Zh.tr(&t), t, "no Chinese for {t:?}");
         }
     }
 }
