@@ -125,6 +125,73 @@ enum Cmd {
         #[arg(long, value_name = "127.0.0.1:8766")]
         http: Option<String>,
     },
+    /// Check GitHub for a signed newer release, or download and verify it.
+    Update {
+        #[command(subcommand)]
+        cmd: UpdateCmd,
+    },
+}
+
+#[derive(clap::Args)]
+struct UpdateOpts {
+    /// Print one JSON object.
+    #[arg(long)]
+    json: bool,
+    /// The installed version (default: this brain's).
+    #[arg(long)]
+    current: Option<String>,
+    /// Default: this computer.
+    #[arg(long, value_parser = clap::builder::PossibleValuesParser::new(rustfall_update::PLATFORMS))]
+    platform: Option<String>,
+}
+
+#[derive(Subcommand)]
+enum UpdateCmd {
+    /// Say whether a verified newer release exists (one GET).
+    Check {
+        #[command(flatten)]
+        opts: UpdateOpts,
+    },
+    /// Download the installer and verify it; prints its path.
+    Download {
+        #[command(flatten)]
+        opts: UpdateOpts,
+        /// Folder for the verified file (created 0700).
+        #[arg(long, value_name = "DIR")]
+        to: PathBuf,
+        /// JSON progress lines on stderr.
+        #[arg(long)]
+        progress: bool,
+    },
+}
+
+/// `update check|download`: one JSON object (or a sentence) on stdout; exit
+/// 0 for an answer (any status), 1 for a refusal or failure. Needs no config.
+fn update(cmd: UpdateCmd) -> ExitCode {
+    let (name, opts, to, progress) = match cmd {
+        UpdateCmd::Check { opts } => ("check", opts, None, false),
+        UpdateCmd::Download { opts, to, progress } => ("download", opts, Some(to), progress),
+    };
+    let args = rustfall_update::Args {
+        cmd: name.into(),
+        json: opts.json,
+        current: opts.current,
+        platform: opts.platform,
+        to,
+        progress,
+    };
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime");
+    let feed = rustfall_update::Feed::from_env(|k| std::env::var(k).ok());
+    let out = rt.block_on(rustfall_update::run(&args, feed, env!("CARGO_PKG_VERSION")));
+    println!("{}", rustfall_update::render(&out, args.json));
+    if rustfall_update::failed(&out) {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }
 
 fn parse_lang(s: &str) -> Result<Lang, String> {
@@ -138,6 +205,9 @@ fn print_error(lang: Lang, e: &str) {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    if let Cmd::Update { cmd } = cli.cmd {
+        return update(cmd);
+    }
     let env = ProcessEnv;
     let cwd = std::env::current_dir().ok();
     let (cfg, loaded) = match load_config(cli.config.as_deref(), cwd.as_deref(), &env) {
@@ -199,6 +269,7 @@ fn main() -> ExitCode {
             }
             Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, lang, cmd, json)),
             Cmd::Mcp { http } => mcp::run(http).await,
+            Cmd::Update { .. } => unreachable!("handled before the config is read"),
         }
     });
     match result {

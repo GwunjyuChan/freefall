@@ -1,6 +1,6 @@
 [package]
 name = "rustfall"
-description = "Rustfall command line: run (dry-run), models, providers, doctor, serve"
+description = "Rustfall command line: run (dry-run), models, providers, doctor, serve, notes, mcp, update"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,6 +19,7 @@ rustfall-server.workspace = true
 rustfall-point.workspace = true
 rustfall-voice.workspace = true
 rustfall-mcp.workspace = true
+rustfall-update.workspace = true
 clap.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
