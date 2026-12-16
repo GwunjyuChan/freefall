@@ -176,6 +176,26 @@ pub async fn post_json(
     finish_json(url, req, secrets).await
 }
 
+/// POST JSON and return the status and body as they are, for callers that
+/// tell error statuses apart. Transport errors (connect, timeout) are Err.
+pub async fn post_json_raw(
+    url: &str,
+    headers: &[(String, String)],
+    payload: &Value,
+    secrets: &[String],
+    timeout: Duration,
+) -> Result<(u16, Vec<u8>), ProviderError> {
+    let host = host_of(url);
+    let mut req = client_for(url).post(url).json(payload).timeout(timeout);
+    for (k, v) in headers {
+        req = req.header(k.as_str(), v.as_str());
+    }
+    let resp = req.send().await.map_err(|e| transport_error(&host, e, secrets))?;
+    let status = resp.status().as_u16();
+    let body = resp.bytes().await.map_err(|e| transport_error(&host, e, secrets))?;
+    Ok((status, body.to_vec()))
+}
+
 async fn finish_json(url: &str, req: reqwest::RequestBuilder, secrets: &[String]) -> Result<Value, ProviderError> {
     let host = host_of(url);
     let resp = req.send().await.map_err(|e| transport_error(&host, e, secrets))?;

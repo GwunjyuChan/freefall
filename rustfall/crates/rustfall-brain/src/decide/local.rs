@@ -7,11 +7,10 @@
 use std::sync::LazyLock;
 use std::time::Instant;
 
-use rustfall_llm::Frame;
 use rustfall_llm::pyre::PyRegex;
 use serde_json::json;
 
-use super::{Answer, DecideFuture, Decider, Kind, Question};
+use super::{Answer, DecideFuture, DecideInput, Decider, Kind, Question};
 use crate::safety::rules;
 use crate::safety::unicode::{casefold, is_mn, nfc, nfd, nfkc};
 
@@ -179,8 +178,8 @@ impl Decider for LocalDecider {
         "local"
     }
 
-    fn decide<'a>(&'a self, questions: &'a [Question], text: &'a str, _images: &'a [Frame]) -> DecideFuture<'a> {
-        Box::pin(async move { Ok(answer(questions, text)) })
+    fn decide<'a>(&'a self, questions: &'a [Question], input: DecideInput<'a>) -> DecideFuture<'a> {
+        Box::pin(async move { Ok(answer(questions, input.text)) })
     }
 }
 

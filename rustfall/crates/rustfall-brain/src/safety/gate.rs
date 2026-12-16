@@ -630,7 +630,19 @@ impl SafetyGate {
         let mut score = None;
         if let Some(d) = &self.decider {
             let qs = [question.clone()];
-            match tokio::time::timeout(self.timeout, d.decide(&qs, &text, &images)).await {
+            match tokio::time::timeout(
+                self.timeout,
+                d.decide(
+                    &qs,
+                    crate::decide::DecideInput {
+                        text: &text,
+                        images: &images,
+                        state: None,
+                    },
+                ),
+            )
+            .await
+            {
                 Ok(Ok(a)) => {
                     answers = Some(a);
                     backend = d.name().to_string();

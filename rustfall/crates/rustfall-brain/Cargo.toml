@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 rustfall-llm.workspace = true
+rustfall-config.workspace = true
 futures-util.workspace = true
 regex.workspace = true
 unicode-normalization.workspace = true

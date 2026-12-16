@@ -10,7 +10,6 @@ use rustfall_brain::prompt::Platform;
 use rustfall_brain::safety::gate::{
     self, GateOptions, SafetyGate, Verdict, fast_name_ok, leaves_field_at, normalize_for_deny, plain_line,
 };
-use rustfall_llm::Frame;
 use rustfall_llm::redact::redact;
 use serde_json::{Map, Value, json};
 
@@ -141,7 +140,7 @@ impl Decider for Scripted {
     fn text_only(&self) -> bool {
         self.0["text_only"].as_bool().unwrap_or(false)
     }
-    fn decide<'a>(&'a self, questions: &'a [decide::Question], _t: &'a str, _i: &'a [Frame]) -> DecideFuture<'a> {
+    fn decide<'a>(&'a self, questions: &'a [decide::Question], _input: decide::DecideInput<'a>) -> DecideFuture<'a> {
         Box::pin(async move {
             match self.0["kind"].as_str().unwrap() {
                 "malformed" => Err(DecideError::Malformed("bad".into())),
