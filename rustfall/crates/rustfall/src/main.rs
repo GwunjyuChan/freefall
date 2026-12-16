@@ -15,6 +15,7 @@ use std::time::Duration;
 
 mod mcp;
 mod notes;
+mod speech;
 
 use clap::{Parser, Subcommand};
 use rustfall_brain::commands::{MUTATING, describe_command};
@@ -125,6 +126,14 @@ enum Cmd {
         #[arg(long, value_name = "127.0.0.1:8766")]
         http: Option<String>,
     },
+    /// On-device speech to text: download, check or remove a model.
+    #[command(name = "speech-model")]
+    SpeechModel {
+        action: speech::Action,
+        /// Default: parakeet:v3.
+        #[arg(value_parser = clap::builder::PossibleValuesParser::new(speech::specs()))]
+        model: Option<String>,
+    },
     /// Check GitHub for a signed newer release, or download and verify it.
     Update {
         #[command(subcommand)]
@@ -208,6 +217,16 @@ fn main() -> ExitCode {
     if let Cmd::Update { cmd } = cli.cmd {
         return update(cmd);
     }
+    if let Cmd::SpeechModel { action, model } = cli.cmd {
+        // Needs no config, like Python's: the app runs it with any config.
+        let env = ProcessEnv;
+        let lang = cli
+            .lang
+            .or_else(|| env.get("FREEFALL_UI_LANGUAGE").and_then(|l| Lang::parse(&l)))
+            .or_else(|| Lang::from_locale(&env))
+            .unwrap_or_default();
+        return speech::run(action, model, &env, lang);
+    }
     let env = ProcessEnv;
     let cwd = std::env::current_dir().ok();
     let (cfg, loaded) = match load_config(cli.config.as_deref(), cwd.as_deref(), &env) {
@@ -269,7 +288,7 @@ fn main() -> ExitCode {
             }
             Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, lang, cmd, json)),
             Cmd::Mcp { http } => mcp::run(http).await,
-            Cmd::Update { .. } => unreachable!("handled before the config is read"),
+            Cmd::Update { .. } | Cmd::SpeechModel { .. } => unreachable!("handled before the config is read"),
         }
     });
     match result {

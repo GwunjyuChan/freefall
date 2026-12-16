@@ -123,6 +123,26 @@ pub const CATALOG: &[(&str, &str)] = &[
     ("Speech service connection failed.", "语音服务连接失败。"),
     ("Transcription failed. Try typing.", "转写失败。请试试打字。"),
     ("Transcription failed ({reason}).", "转写失败（{reason}）。"),
+    // speech-model
+    (
+        "Cannot create the speech model folder: {why}",
+        "无法创建语音模型文件夹：{why}",
+    ),
+    (
+        "Download failed ({name}). Check your connection and try again.",
+        "下载失败（{name}）。请检查网络连接后重试。",
+    ),
+    (
+        "The downloaded file {name} is not the expected one. Try again.",
+        "下载的文件 {name} 与预期不符。请重试。",
+    ),
+    ("Cannot save the speech model: {why}", "无法保存语音模型：{why}"),
+    ("Cannot remove the speech model: {why}", "无法删除语音模型：{why}"),
+    (
+        "On-device speech cannot run in Rustfall yet. Speech models can be downloaded now; Rustfall uses them \
+         once it can.",
+        "Rustfall 暂时还不能在本机运行语音识别。现在可以先下载语音模型，等支持后 Rustfall 会直接使用。",
+    ),
     // tasks
     ("Task exceeded its time limit", "任务超出了时间限制"),
     ("Task failed", "任务失败"),
