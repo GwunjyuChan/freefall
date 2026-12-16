@@ -11,6 +11,7 @@ Run from the repo root after changing src/freefall/mcp/:
 """
 
 import asyncio
+import inspect
 import json
 from pathlib import Path
 
@@ -110,6 +111,10 @@ async def main():
         return dump(await handlers[types.CallToolRequest](req))
 
     tools = dump(await handlers[types.ListToolsRequest](types.ListToolsRequest(method="tools/list")))["tools"]
+    # Python 3.13 strips docstring indentation at compile time, older ones do
+    # not: cleandoc gives every version the 3.13 text.
+    for tool in tools:
+        tool["description"] = inspect.cleandoc(tool["description"])
     (CRATE / "src" / "tools.json").write_text(json.dumps(tools, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     cases = []
