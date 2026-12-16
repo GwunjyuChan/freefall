@@ -2,7 +2,7 @@
 //! (`server/session.py` helpers).
 
 use rustfall_brain::brain::{RunResult, RunStatus};
-use rustfall_brain::commands::text::{char_printable, py_repr, py_strip, squash, take_chars};
+use rustfall_brain::commands::text::{py_repr, py_strip, squash, take_chars};
 use rustfall_brain::safety::unicode::{is_cc, is_cf};
 
 pub const MAX_MEMORY_CHARS: usize = 2000;
@@ -87,19 +87,7 @@ pub fn insert_text(text: &str) -> String {
         .join(" ")
 }
 
-/// One line of printable app text, capped at 200 characters; None when empty
-/// or not a string. Format characters are dropped rather than spaced, so
-/// "Se\u{200b}nd" reads as Send for the safety gate (`elements._clean_text`).
-pub fn clean_text(v: Option<&serde_json::Value>) -> Option<String> {
-    let s = v?.as_str()?;
-    let kept: String = s
-        .chars()
-        .filter(|&c| !is_cf(c))
-        .map(|c| if char_printable(c) { c } else { ' ' })
-        .collect();
-    let s = take_chars(&squash(&kept), 200);
-    (!s.is_empty()).then_some(s)
-}
+pub use rustfall_brain::elements::clean_text;
 
 /// What the user sees when a planned task ends without `done`: the status
 /// in plain words, plus the error when there is one (keys scrubbed).

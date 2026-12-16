@@ -75,11 +75,13 @@ crates/rustfall-brain    prompt and turn context, the line parser with keys, lin
                          0-1000 grid, the safety gate, every decider (offline, OpenAI Decisions,
                          structured output on any model, Jev, Nemotron), the task store, the
                          dry-run loop, and the live planner loop with its input events,
-                         display mapping, executor, clocks, kill switch and run log
-                         (brain/, commands.py, draw.py, act/, safety/, decide/, tasks/,
-                         clock.py, telemetry.py, capture/ring.py)
+                         display mapping, executor, clocks, kill switch and run log, element
+                         tables, the instant-command grammar (brain/, elements.py, instant.py,
+                         commands.py, draw.py, act/, safety/, decide/, tasks/, clock.py,
+                         telemetry.py, capture/ring.py)
 crates/rustfall-server  `serve`: WebSocket sessions, frames, task events, lines sent to the client
-                         and acknowledged, confirmations, clocks (server/)
+                         and acknowledged, confirmations, clocks; runs instant commands and
+                         takes element tables (server/)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
@@ -87,6 +89,9 @@ scripts/gen_safety_rules.py      the safety, decider and redaction patterns, as 
 scripts/gen_safety_fixtures.py   the Python gate's, decider's and redaction's results on a corpus
 scripts/gen_decider_fixtures.py  the Python remote deciders' requests and reply parsing
 scripts/gen_act_fixtures.py      the Python input events and display mapping on every parsed command
+scripts/gen_element_fixtures.py  the Python element-table parsing and prompt lines
+scripts/gen_instant_fixtures.py  the Python instant-command grammar and plans on a phrase corpus
+scripts/fake_brain.sh            Rustfall in place of clients/scripts/fake_brain.py for the client tests
 scripts/gen_unicode_tables.py    casefold and letter scripts from Python's unicodedata
 ```
 
@@ -138,13 +143,13 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | M0 (done) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
 | M1 (done) | Full command parser (keys, links, drawings), coordinate grids, safety gate, offline decider, redaction; differential tests against the Python brain |
 | M1c, M1d (done) | Remote deciders (any structured-output model, local ones included), the task store; the planner loop: streaming plan, gate, ordered dispatch, settle, verify done; input events and the executor |
-| M2a (this) | `serve`: protocol v1 sessions over WebSocket, typed tasks, Insert, the client's acknowledgements, confirmations, held keys and focus the client reports, task events, clocks |
-| M2b | Instant commands and element tables, then the Rust clients' end-to-end tests run against Rustfall in CI |
+| M2a (done) | `serve`: protocol v1 sessions over WebSocket, typed tasks, Insert, the client's acknowledgements, confirmations, held keys and focus the client reports, task events, clocks |
+| M2b (this) | Instant commands ("scroll down", "next tab", "click": no model call) and accessibility element tables (`press #N`, `point` snapping to elements, app state for the done check); the Rust clients' end-to-end tests run against Rustfall in CI (`make e2e-rustfall`) |
 | M2c | Guide mode, the pointer lane, routines, the MCP control channel |
 | M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
 | M4 | Installers ship Rustfall instead of the bundled Python |
 | M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |
 | M6 | The macOS app in Rust: menu bar, settings (any local model), permissions, voice shortcut, overlay, signing |
 
-Not in M0: Guide mode, the pointer lane, element tables, per-app notes,
+Not yet: Guide mode, the pointer lane, per-app notes,
 the ChatGPT plan (Codex CLI), realtime and Live providers, tool calls.

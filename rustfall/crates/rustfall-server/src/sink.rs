@@ -128,6 +128,10 @@ impl WireSink {
             // The picture replaced whatever the user had copied: say so, once per task.
             s.emit("say", json!({"text": CLIPBOARD_NOTICE}));
         }
+        if cmd.verb == "scroll" {
+            // "again" / "a little more" repeat it (instant commands).
+            s.note_scroll(cmd.int("dx"), cmd.int("dy"));
+        }
         let at = reply.as_ref().and_then(|r| r.get("at"));
         let client_t = match at {
             Some(Value::Number(n)) => n.as_f64().filter(|x| x.is_finite()),

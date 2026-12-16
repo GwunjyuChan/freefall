@@ -72,6 +72,7 @@ pub async fn run(
         language: o.language.clone(),
         app_client: false,
         draw: true,
+        elements: false,
     })
     .map_err(ProviderError::Config)?;
     let mut confirmed: Vec<String> = Vec::new();

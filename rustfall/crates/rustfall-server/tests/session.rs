@@ -431,7 +431,12 @@ async fn a_planner_without_its_key_says_which_key() {
         ..config()
     };
     let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({})).await;
-    send(&mut c.ws, "input.text.append", json!({"text": "open notes"})).await;
+    send(
+        &mut c.ws,
+        "input.text.append",
+        json!({"text": "open notes and write hi"}),
+    )
+    .await;
     let e = until(&mut c.ws, "error", json!({"code": "missing_key"})).await;
     assert_eq!(
         e["message"],
@@ -442,7 +447,12 @@ async fn a_planner_without_its_key_says_which_key() {
 #[tokio::test]
 async fn the_scripted_demo_never_acts_outside_dry_run() {
     let mut c = client("background", json!({}), None).await;
-    send(&mut c.ws, "input.text.append", json!({"text": "open notes"})).await;
+    send(
+        &mut c.ws,
+        "input.text.append",
+        json!({"text": "open notes and write hi"}),
+    )
+    .await;
     let e = until(&mut c.ws, "error", json!({"code": "dry_run_only"})).await;
     assert!(e["message"].as_str().unwrap().starts_with("The Demo model is scripted"));
 }
@@ -580,4 +590,104 @@ async fn a_line_is_stale_only_when_its_region_changed_and_time_passed() {
     let red = s.ring.newest().unwrap();
     assert!(!stale(&cmd, &old, Some(&red), old.t + 1.0));
     assert!(stale(&cmd, &old, Some(&red), old.t + 2.0));
+}
+
+#[tokio::test]
+async fn instant_commands_run_without_a_model_or_its_key() {
+    // No key for this planner: an instant command never calls it.
+    let cfg = Config {
+        provider: "openrouter:google/gemini-3.1-flash-lite".into(),
+        ..config()
+    };
+    // A Mac client: zoom is cmd there (ctrl on Windows and Linux).
+    let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({"platform": "macos"})).await;
+    for (text, line) in [
+        ("scroll down", "scroll 64 48 0 360"),
+        ("again", "scroll 64 48 0 360"),
+        ("a little more", "scroll 64 48 0 180"),
+        ("zoom in", "press cmd+="),
+    ] {
+        send(&mut c.ws, "input.text.append", json!({"text": text})).await;
+        until(&mut c.ws, "task.updated", json!({"title": text})).await;
+        let cmd = command(&mut c.ws).await;
+        assert_eq!(cmd["line"], line, "{text}");
+        ack(&mut c.ws, &cmd, true).await;
+        until(&mut c.ws, "task.updated", json!({"title": text, "state": "done"})).await;
+        until(&mut c.ws, "computer.label.updated", json!({"label": "Listening"})).await;
+    }
+}
+
+#[tokio::test]
+async fn an_instant_click_needs_the_pointer_over_the_frame() {
+    let mut c = client("dry-run", json!({}), None).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "click"})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "instant"})).await;
+    assert!(e["message"].as_str().unwrap().starts_with("Point at what to click"));
+}
+
+#[tokio::test]
+async fn an_instant_command_the_client_refuses_says_why() {
+    let mut c = client("dry-run", json!({}), None).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "next tab"})).await;
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(cmd["line"], "press control+tab");
+    ack(&mut c.ws, &cmd, false).await;
+    // A stale target waits for the next frame before the run ends.
+    c.ws.send(Message::binary(frame(18, RED))).await.unwrap();
+    let e = until(&mut c.ws, "error", json!({"code": "instant"})).await;
+    assert_eq!(e["message"], "“next tab” did not run: the screen changed; try again");
+}
+
+fn table() -> Value {
+    json!({"table": "t1", "frame_seq": 17, "frame": [128, 96], "elements": [
+        {"n": 1, "role": "AXCheckBox", "x": 10, "y": 10, "w": 20, "h": 10, "title": "Bold"},
+    ]})
+}
+
+#[tokio::test]
+async fn element_tables_come_only_from_a_target_app_client() {
+    let mut c = client("dry-run", json!({}), None).await;
+    send(&mut c.ws, "ax.elements", table()).await;
+    until(&mut c.ws, "error", json!({"code": "bad_event"})).await;
+    assert!(c.s.elements.latest().is_none());
+}
+
+#[tokio::test]
+async fn element_commands_run_on_the_latest_table() {
+    let mut c = client("dry-run", json!({"target_app": "Notes"}), None).await;
+    send(&mut c.ws, "ax.elements", table()).await;
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while c.s.elements.latest().is_none() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    let run = act(&c.s, &["press #1"]);
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(cmd["line"], "press #1");
+    ack(&mut c.ws, &cmd, true).await;
+    assert_eq!(run.await.unwrap(), ["press #1 (ok)"]);
+}
+
+#[test]
+fn the_pointer_maps_into_the_frame_or_nowhere() {
+    use rustfall_server::session::pointer_in_frame;
+    let image = rustfall_llm::Frame {
+        jpeg: Arc::new(vec![]),
+        width: 128,
+        height: 96,
+    };
+    let mut f = rustfall_brain::screen::ScreenFrame::new(image, 0.0);
+    let displays = BTreeMap::from([(
+        7,
+        json!({"id": 7, "origin": [100, 0], "width_pt": 256, "height_pt": 192}),
+    )]);
+    f.meta.insert("display".into(), json!(7));
+    assert_eq!(pointer_in_frame(228.0, 96.0, &f, &displays), Some((64, 48)));
+    assert_eq!(pointer_in_frame(99.0, 96.0, &f, &displays), None);
+    assert_eq!(pointer_in_frame(f64::NAN, 96.0, &f, &displays), None);
+    f.meta.insert("region".into(), json!([0, 0, 128, 96]));
+    assert_eq!(pointer_in_frame(127.5, 0.0, &f, &displays), Some((127, 0)));
+    assert_eq!(pointer_in_frame(128.0, 0.0, &f, &displays), None);
 }
