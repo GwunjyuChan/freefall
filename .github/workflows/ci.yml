@@ -108,10 +108,10 @@ jobs:
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy --no-self-update
           rustup target add x86_64-pc-windows-msvc --toolchain "$RUST_TOOLCHAIN"
-      - name: Clippy (warnings are errors) and every client test, end to end with the real brain
+      - name: Clippy (warnings are errors), every client test end to end with the real brain, Rustfall tests
         if: runner.os != 'Windows'
         run: make ci-rust
-      - name: Clippy and client tests (Windows)
+      - name: Clippy, client and Rustfall tests (Windows)
         if: runner.os == 'Windows'
         run: |
           python -m pip install --disable-pip-version-check -e ".[dev]"
@@ -119,6 +119,8 @@ jobs:
           export FREEFALL_PYTHON
           rustup run "$RUST_TOOLCHAIN" cargo clippy --locked --manifest-path clients/Cargo.toml --workspace --all-targets -- -D warnings
           rustup run "$RUST_TOOLCHAIN" cargo test --locked --manifest-path clients/Cargo.toml
+          rustup run "$RUST_TOOLCHAIN" cargo clippy --locked --manifest-path rustfall/Cargo.toml --workspace --all-targets -- -D warnings
+          rustup run "$RUST_TOOLCHAIN" cargo test --locked --manifest-path rustfall/Cargo.toml
       - name: Windows end to end on the runner's desktop (fixture app, UI Automation, capture, hooks)
         if: runner.os == 'Windows'
         env:
