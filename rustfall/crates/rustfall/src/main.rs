@@ -4,6 +4,7 @@
 //! - `rustfall models --provider ollama`
 //! - `rustfall providers`
 //! - `rustfall doctor --provider lmstudio:google/gemma-4-12b`
+//! - `rustfall serve --provider ollama:qwen2.5vl:7b` (app sessions on ws://127.0.0.1:8765/v1/session)
 //!
 //! Reads the same config as the Python brain (~/.config/freefall/config.toml,
 //! ./freefall.toml, FREEFALL_* and key env vars).
@@ -81,6 +82,24 @@ enum Cmd {
         #[arg(long)]
         offline: bool,
     },
+    /// Listen for app sessions (protocol v1 over WebSocket), like `freefall serve`.
+    Serve {
+        #[arg(long, default_value = "127.0.0.1")]
+        host: String,
+        /// 0 picks a free port; the first line printed is `PORT <n>`.
+        #[arg(long, default_value_t = 8765)]
+        port: u16,
+        #[arg(long)]
+        provider: Option<String>,
+        #[arg(long)]
+        decider: Option<String>,
+        #[arg(long)]
+        stt: Option<String>,
+        /// Exit when standard input closes (for an app or a test that started
+        /// this brain; FREEFALL_EXIT_WITH_APP=1 does the same).
+        #[arg(long)]
+        exit_with_stdin: bool,
+    },
 }
 
 fn main() -> ExitCode {
@@ -122,6 +141,21 @@ fn main() -> ExitCode {
             Cmd::Models { provider } => models(&cfg, &env, provider).await,
             Cmd::Providers => providers(&cfg, &env),
             Cmd::Doctor { provider, offline } => doctor(&cfg, &env, &loaded, provider, offline).await,
+            Cmd::Serve {
+                host,
+                port,
+                provider,
+                decider,
+                stt,
+                exit_with_stdin,
+            } => {
+                let mut cfg = cfg.clone();
+                cfg.provider = provider.unwrap_or(cfg.provider);
+                cfg.decider = decider.unwrap_or(cfg.decider);
+                cfg.stt = stt.unwrap_or(cfg.stt);
+                let with_app = env.get("FREEFALL_EXIT_WITH_APP").as_deref() == Some("1");
+                serve(cfg, &host, port, exit_with_stdin || with_app).await
+            }
         }
     });
     match result {
@@ -134,6 +168,56 @@ fn main() -> ExitCode {
 }
 
 type Res = Result<ExitCode, String>;
+
+async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res {
+    let listener = match tokio::net::TcpListener::bind((host, port)).await {
+        Ok(l) => l,
+        Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
+            let check = if cfg!(windows) {
+                format!("netstat -ano | findstr :{port}")
+            } else {
+                format!("lsof -i :{port}")
+            };
+            return Err(format!(
+                "port {port} is already in use. Another brain may be running (check with: {check}), or pass --port."
+            ));
+        }
+        Err(e) => return Err(format!("cannot listen on {host}:{port}: {e}")),
+    };
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    // Tests and apps that start the brain on port 0 read this line first.
+    // They may close the pipe after it: later lines must not end the brain.
+    use std::io::Write;
+    let mut out = std::io::stdout();
+    let _ = writeln!(out, "PORT {port}");
+    let _ = writeln!(
+        out,
+        "note: not in Rustfall yet: push to talk, Live, instant commands, element tables, routines, Guide mode \
+         and MCP control (use `freefall serve` for those)"
+    );
+    let _ = writeln!(
+        out,
+        "brain listening on ws://{host}:{port}/v1/session (provider={} decider={})",
+        cfg.provider, cfg.decider
+    );
+    let _ = out.flush();
+    let server = rustfall_server::serve(
+        listener,
+        std::sync::Arc::new(rustfall_server::ServerConfig::new(cfg, Box::new(ProcessEnv))),
+    );
+    if !exit_with_stdin {
+        return server.await.map(|_| ExitCode::SUCCESS).map_err(|e| e.to_string());
+    }
+    let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+    std::thread::spawn(move || {
+        let _ = std::io::copy(&mut std::io::stdin().lock(), &mut std::io::sink());
+        let _ = tx.send(());
+    });
+    tokio::select! {
+        r = server => r.map(|_| ExitCode::SUCCESS).map_err(|e| e.to_string()),
+        _ = rx => Ok(ExitCode::SUCCESS),
+    }
+}
 
 fn ms(d: Duration) -> String {
     format!("{} ms", d.as_millis())

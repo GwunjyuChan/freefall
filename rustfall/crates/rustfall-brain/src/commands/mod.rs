@@ -104,6 +104,10 @@ pub fn guide_verb(verb: &str) -> bool {
     ) || draw::ALL_DRAW_VERBS.contains(&verb)
 }
 pub const POINTER: &[&str] = &["move", "click", "double", "drag", "scroll", "inspect"];
+/// Lines with screenshot coordinates (grid conversion, stale checks).
+pub fn coord_verb(verb: &str) -> bool {
+    POINTER.contains(&verb) || matches!(verb, "point_at" | "circle" | "arrow" | "highlight" | "copy")
+}
 pub const RECT_VERBS: &[&str] = &["inspect", "highlight", "copy"];
 pub const STRING_VERBS: &[&str] = &["type", "say", "done", "note", "point", "open"];
 pub const MAX_WAIT_MS: i64 = 10_000;

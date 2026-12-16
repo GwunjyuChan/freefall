@@ -32,6 +32,12 @@ struct ReadOut {
 impl Brain {
     /// Run one planner turn. Returns (commands, stopped early).
     pub(crate) async fn turn(&self, turn: u32) -> Result<(usize, bool), ProviderError> {
+        let out = self.turn_inner(turn).await;
+        self.report_updates();
+        out
+    }
+
+    async fn turn_inner(&self, turn: u32) -> Result<(usize, bool), ProviderError> {
         let frames = self.ring.latest(self.cfg.frames_per_turn.max(1));
         let Some(frame) = frames.last().cloned() else {
             return Err(ProviderError::Failed("no frame to plan on".into()));

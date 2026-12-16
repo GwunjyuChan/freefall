@@ -27,7 +27,7 @@ pub(crate) struct Plan {
 
 pub(crate) type Unit<'a> = Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
 
-fn line(text: &str, frame: &ScreenFrame) -> Option<Command> {
+pub(crate) fn line(text: &str, frame: &ScreenFrame) -> Option<Command> {
     let bounds = crate::commands::Bounds {
         width: Some(i64::from(frame.width())),
         height: Some(i64::from(frame.height())),
@@ -47,7 +47,7 @@ impl Brain {
 
     /// Background mode refuses global shortcuts and the rest of their turn,
     /// never the move back and release that let go of the mouse.
-    fn refuses(&self, cmd: &Command) -> bool {
+    pub(crate) fn refuses(&self, cmd: &Command) -> bool {
         let st = self.st();
         self.cfg.background && !st.releasing && (st.refused_turn || global_shortcut(cmd, self.cfg.platform()))
     }
@@ -97,7 +97,7 @@ impl Brain {
 
     /// Check a draw line once (capability and limits). Some(timing back) when
     /// it may go on; None when refused here, with feedback for the model.
-    fn refuses_draw(
+    pub(crate) fn refuses_draw(
         &self,
         cmd: &Command,
         mut timing: ActionTiming,
@@ -159,9 +159,9 @@ impl Brain {
         None
     }
 
-    /// The focused element as the client last reported it; none here.
+    /// The focused element as the client last reported it.
     pub fn client_focus(&self) -> Option<Map<String, Value>> {
-        None
+        self.wire.as_ref().and_then(|w| w.client_focus())
     }
 
     /// What Space or Return would press: the planned focus and, unless a
@@ -277,6 +277,7 @@ impl Brain {
     }
 
     async fn finalize(&self, cmd: &Command, v: Verdict) -> Verdict {
+        self.wire_verdict(cmd, &v);
         let confirm = self.confirm.clone();
         self.gate
             .finalize(
@@ -315,11 +316,17 @@ impl Brain {
     /// error or a cancel.
     pub async fn let_go_bounded(&self, why: &str) {
         let _ = tokio::time::timeout(super::LET_GO_TIMEOUT, self.let_go_before_exit(why)).await;
-        let mut st = self.st();
-        st.releasing = false;
-        // Commands run in this process here: a stalled move back has nothing
-        // left to send (a client sink releases on its own stop).
-        st.moving_back = false;
+        let stalled = {
+            let mut st = self.st();
+            st.releasing = false;
+            std::mem::take(&mut st.moving_back)
+        };
+        // When the move back stalls (a slow client), the release still goes
+        // out after it: the client runs lines in order. Commands that run in
+        // this process cannot stall: nothing to send then.
+        if stalled {
+            self.release_after_stalled_move();
+        }
     }
 
     /// A refused `release mouse` still leaves the button down: move back to
@@ -501,10 +508,18 @@ impl Brain {
         frame: Arc<ScreenFrame>,
         assessment: Assessment,
     ) -> Unit<'_> {
+        if let Some(w) = &self.wire
+            && cmd.verb != "point"
+            && !self.refuses(&cmd)
+        {
+            // Not for `point`: the pointer lane returns lines, and each one
+            // comes back through here. Refused lines get no command id.
+            return self.wire_dispatch(w.clone(), cmd, timing, frame, assessment);
+        }
         Box::pin(self.dispatch_inner(cmd, timing, frame, assessment))
     }
 
-    async fn dispatch_inner(
+    pub(crate) async fn dispatch_inner(
         &self,
         cmd: Command,
         mut timing: ActionTiming,
@@ -714,6 +729,9 @@ impl Brain {
             let mut st = self.st();
             if moves_focus(&cmd) {
                 st.focus_moved_at = Some(std::time::Instant::now());
+                if let Some(w) = &self.wire {
+                    w.focus_moved();
+                }
             }
             if mouse && res.error.is_none() {
                 st.held_at = if cmd.verb == "hold" { hold_at } else { None };

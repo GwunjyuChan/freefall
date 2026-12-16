@@ -1,0 +1,583 @@
+//! Sessions over real loopback WebSocket frames, as tests/test_server.py
+//! runs the Python brain: scripted planner, fake decider, no network
+//! beyond 127.0.0.1 and no OS input.
+
+use std::collections::BTreeMap;
+use std::io::Cursor;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::Duration;
+
+use futures_util::{SinkExt, StreamExt};
+use rustfall_brain::screen::FrameSource;
+use rustfall_config::Config;
+use rustfall_llm::adapters::fake::FakeProvider;
+use rustfall_server::protocol::{MediaHeader, pack_media};
+use rustfall_server::session::ProviderFactory;
+use rustfall_server::{Hub, Out, ServerConfig, Session, SessionError};
+use serde_json::{Value, json};
+use tokio::net::{TcpListener, TcpStream};
+use tokio_tungstenite::WebSocketStream;
+use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+
+type Ws = WebSocketStream<TcpStream>;
+
+/// A Mac delete shortcut the gate always asks about.
+const DELETE: &str = "press cmd+delete";
+
+fn jpeg(rgb: [u8; 3]) -> Vec<u8> {
+    let img = image::RgbImage::from_pixel(128, 96, image::Rgb(rgb));
+    let mut buf = Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgb8(img)
+        .write_to(&mut buf, image::ImageFormat::Jpeg)
+        .unwrap();
+    buf.into_inner()
+}
+
+const WHITE: [u8; 3] = [255, 255, 255];
+const RED: [u8; 3] = [255, 0, 0];
+
+fn frame(seq: u32, rgb: [u8; 3]) -> Vec<u8> {
+    pack_media(MediaHeader { kind: 1, ts: 0.5, seq }, &jpeg(rgb))
+}
+
+fn config() -> Config {
+    Config {
+        provider: "fake".into(),
+        decider: "fake".into(),
+        stt: "fake:search".into(),
+        ..Config::default()
+    }
+}
+
+fn scripted(scripts: &[&str]) -> Option<ProviderFactory> {
+    let scripts: Vec<String> = scripts.iter().map(|s| s.to_string()).collect();
+    Some(Box::new(move || {
+        Box::new(FakeProvider::scripted(scripts.clone(), 5, Duration::ZERO))
+    }))
+}
+
+fn server_config(cfg: Config, env: &[(&str, &str)], provider: Option<ProviderFactory>) -> Arc<ServerConfig> {
+    let env: BTreeMap<String, String> = env.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    Arc::new(ServerConfig {
+        cfg,
+        env: Box::new(env),
+        provider,
+    })
+}
+
+async fn listen(cfg: Arc<ServerConfig>) -> (Arc<Hub>, SocketAddr) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let hub = Hub::new(cfg);
+    tokio::spawn(hub.clone().serve(listener));
+    (hub, addr)
+}
+
+async fn connect(addr: SocketAddr) -> Ws {
+    let stream = TcpStream::connect(addr).await.unwrap();
+    tokio_tungstenite::client_async(format!("ws://{addr}/v1/session"), stream)
+        .await
+        .unwrap()
+        .0
+}
+
+async fn send(ws: &mut Ws, kind: &str, data: Value) {
+    let text = json!({"type": kind, "data": data}).to_string();
+    ws.send(Message::text(text)).await.unwrap();
+}
+
+/// The next event of `kind` whose data has `fields`. Never skips a command
+/// the client would have to acknowledge.
+async fn until(ws: &mut Ws, kind: &str, fields: Value) -> Value {
+    let want = fields.as_object().cloned().unwrap_or_default();
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let msg = ws.next().await.expect("connection open").expect("a frame");
+            let Message::Text(t) = msg else { continue };
+            let event: Value = serde_json::from_str(t.as_str()).unwrap();
+            assert!(event["session"].is_string() && event["id"].is_string() && event["ts"].as_f64().unwrap() >= 0.0);
+            let data = &event["data"];
+            if event["type"] == kind && want.iter().all(|(k, v)| data.get(k) == Some(v)) {
+                return data.clone();
+            }
+            assert_ne!(event["type"], "computer.commands", "skipped {event}");
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("no {kind} {fields}"))
+}
+
+struct Client {
+    ws: Ws,
+    s: Arc<Session>,
+    _hub: Arc<Hub>,
+}
+
+async fn client_with(cfg: Arc<ServerConfig>, mode: &str, create: Value) -> Client {
+    let (hub, addr) = listen(cfg).await;
+    let mut ws = connect(addr).await;
+    let mut data = json!({"mode": mode, "modes": ["dry-run", "background", "drive"]});
+    if let (Some(d), Some(extra)) = (data.as_object_mut(), create.as_object()) {
+        d.extend(extra.clone());
+    }
+    send(&mut ws, "session.create", data).await;
+    until(&mut ws, "session.created", json!({"brain": "freefall/0.2"})).await;
+    until(&mut ws, "computer.label.updated", json!({"label": "Listening"})).await;
+    ws.send(Message::binary(frame(17, WHITE))).await.unwrap();
+    send(&mut ws, "media.frame.meta", json!({"seq": 17, "display": 7})).await;
+    let s = loop {
+        if let Some(s) = hub.sessions().pop()
+            && s.ring.seq() == Some(17)
+        {
+            break s;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    };
+    Client { ws, s, _hub: hub }
+}
+
+async fn client(mode: &str, create: Value, provider: Option<ProviderFactory>) -> Client {
+    client_with(server_config(config(), &[], provider), mode, create).await
+}
+
+async fn ack(ws: &mut Ws, c: &Value, ok: bool) {
+    let error = if ok { "" } else { "stale_target" };
+    send(
+        ws,
+        "computer.command.results",
+        json!({"results": [{"cmd_id": c["cmd_id"], "at": 1, "ok": ok, "error": error}]}),
+    )
+    .await;
+}
+
+async fn command(ws: &mut Ws) -> Value {
+    until(ws, "computer.commands", json!({})).await["cmds"][0].clone()
+}
+
+/// Direct lines through the session's gate and client (MCP act, Insert).
+fn act(s: &Arc<Session>, lines: &[&str]) -> tokio::task::JoinHandle<Vec<String>> {
+    let b = s.brain(false).unwrap();
+    let lines: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
+    tokio::spawn(async move { b.raw(&lines).await.unwrap() })
+}
+
+#[tokio::test]
+async fn a_typed_task_streams_lines_with_targets_and_clocks() {
+    let mut c = client("dry-run", json!({}), scripted(&["click 4 6\ndone \"ok\"\n"])).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "search"})).await;
+    until(&mut c.ws, "task.updated", json!({"title": "search"})).await;
+    until(&mut c.ws, "computer.safety.started", json!({})).await;
+    until(&mut c.ws, "computer.safety.finished", json!({"outcome": "allow"})).await;
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(cmd["seq"], 17);
+    assert_eq!(cmd["target"], json!({"x": 4, "y": 6, "display": 7}));
+    assert_eq!(cmd["mode"], "dry-run");
+    ack(&mut c.ws, &cmd, true).await;
+    assert!(
+        until(&mut c.ws, "clock.report", json!({})).await["disp"]
+            .as_f64()
+            .unwrap()
+            >= 0.0
+    );
+    let done = command(&mut c.ws).await;
+    assert_eq!(done["line"], "done \"ok\"");
+    ack(&mut c.ws, &done, true).await;
+    until(&mut c.ws, "task.updated", json!({"state": "done", "origin": "user"})).await;
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Listening"})).await;
+}
+
+#[tokio::test]
+async fn a_nack_stops_the_task_and_the_next_one_waits_for_a_fresh_frame() {
+    let mut c = client("dry-run", json!({}), None).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "test"})).await;
+    command(&mut c.ws).await;
+    send(
+        &mut c.ws,
+        "computer.input.nack",
+        json!({"scope": "user-input", "cmd_ids": []}),
+    )
+    .await;
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Paused"})).await;
+    until(&mut c.ws, "task.updated", json!({"state": "stopped"})).await;
+    assert_eq!(c.s.pending_len(), 0);
+    assert!(!c.s.busy());
+    send(&mut c.ws, "input.text.append", json!({"text": "retry"})).await;
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Thinking"})).await;
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    c.ws.send(Message::binary(frame(18, WHITE))).await.unwrap();
+    assert_eq!(command(&mut c.ws).await["seq"], 18);
+}
+
+#[tokio::test]
+async fn a_held_modifier_runs_without_confirmation_but_delete_asks() {
+    let mut c = client("background", json!({"platform": "macos"}), None).await;
+    // Holding keys is not irreversible: no prompt.
+    let lines = ["hold cmd", "press q", "release cmd"];
+    let work = act(&c.s, &lines);
+    for line in lines {
+        let cmd = command(&mut c.ws).await;
+        assert_eq!(cmd["line"], line);
+        assert_eq!(cmd["mode"], "background");
+        ack(&mut c.ws, &cmd, true).await;
+    }
+    let done = work.await.unwrap();
+    assert!(done.iter().all(|r| !r.contains("denied")), "{done:?}");
+    assert!(c.s.held_keys().is_empty());
+    // Deleting still asks, and a no is a no.
+    let work = act(&c.s, &[DELETE]);
+    // The client sees the gate's verdict before the question.
+    until(&mut c.ws, "computer.safety.finished", json!({"outcome": "confirm"})).await;
+    let q = until(&mut c.ws, "confirm.request", json!({})).await;
+    assert_eq!(q["countdown_s"], 60);
+    send(
+        &mut c.ws,
+        "confirm.reply",
+        json!({"confirm_id": q["confirm_id"], "approved": false}),
+    )
+    .await;
+    let done = work.await.unwrap();
+    assert!(done.last().unwrap().contains("denied"), "{done:?}");
+}
+
+#[tokio::test]
+async fn a_key_the_client_reports_held_counts_for_the_gate() {
+    let mut c = client("background", json!({"platform": "macos"}), None).await;
+    // `press delete` under a reported cmd asks like `press cmd+delete`.
+    send(&mut c.ws, "client.state", json!({"held": ["cmd"]})).await;
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let work = act(&c.s, &["press delete"]);
+    let q = until(&mut c.ws, "confirm.request", json!({})).await;
+    send(
+        &mut c.ws,
+        "confirm.reply",
+        json!({"confirm_id": q["confirm_id"], "approved": false}),
+    )
+    .await;
+    assert!(work.await.unwrap()[0].contains("denied"));
+}
+
+#[tokio::test]
+async fn confirmations_off_never_asks() {
+    let mut c = client("background", json!({"platform": "macos", "confirmations": false}), None).await;
+    let work = act(&c.s, &[DELETE]);
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(cmd["line"], DELETE);
+    ack(&mut c.ws, &cmd, true).await;
+    assert_eq!(work.await.unwrap(), vec![format!("{DELETE} (ok)")]);
+}
+
+#[tokio::test]
+async fn an_approved_line_runs_and_task_events_drive_the_list() {
+    let cfg = Config {
+        provider: "openrouter:test/planner".into(),
+        ..config()
+    };
+    // A stand-in planner under a real-looking spec: a task's start checks that a key is set.
+    let stand_in: ProviderFactory = Box::new(|| Box::new(FakeProvider::new("")));
+    let sc = server_config(cfg, &[("OPENROUTER_API_KEY", "test-key")], Some(stand_in));
+    let mut c = client_with(sc, "background", json!({"platform": "macos"})).await;
+    let work = act(&c.s, &[DELETE]);
+    let q = until(&mut c.ws, "confirm.request", json!({})).await;
+    assert!(q["summary"].as_str().unwrap().contains("cmd+delete"), "{q}");
+    send(
+        &mut c.ws,
+        "confirm.reply",
+        json!({"confirm_id": q["confirm_id"], "approved": true}),
+    )
+    .await;
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(
+        (cmd["mode"].as_str(), cmd["frame_seq"].as_u64()),
+        (Some("background"), Some(17))
+    );
+    ack(&mut c.ws, &cmd, true).await;
+    assert_eq!(work.await.unwrap(), vec![format!("{DELETE} (ok)")]);
+    let task = c.s.tasks.lock().unwrap().add("one", false).unwrap();
+    send(&mut c.ws, "task.dismiss", json!({"task_id": task.id})).await;
+    until(
+        &mut c.ws,
+        "task.updated",
+        json!({"task_id": task.id, "state": "stopped"}),
+    )
+    .await;
+    send(&mut c.ws, "task.activate", json!({"task_id": task.id})).await;
+    until(
+        &mut c.ws,
+        "task.updated",
+        json!({"task_id": task.id, "state": "active", "origin": "model"}),
+    )
+    .await;
+    command(&mut c.ws).await;
+    send(&mut c.ws, "task.finish", json!({"task_id": task.id})).await;
+    until(&mut c.ws, "task.updated", json!({"task_id": task.id, "state": "done"})).await;
+}
+
+#[tokio::test]
+async fn a_stale_target_replans_on_the_new_frame() {
+    let mut c = client(
+        "dry-run",
+        json!({}),
+        scripted(&["click 2 3\npress space\n", "done \"new\"\n"]),
+    )
+    .await;
+    send(&mut c.ws, "input.text.append", json!({"text": "test"})).await;
+    let cmd = command(&mut c.ws).await;
+    c.ws.send(Message::binary(frame(18, RED))).await.unwrap();
+    ack(&mut c.ws, &cmd, false).await;
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(
+        (cmd["seq"].as_u64(), cmd["line"].as_str()),
+        (Some(18), Some("done \"new\""))
+    );
+    ack(&mut c.ws, &cmd, true).await;
+    until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+}
+
+#[tokio::test]
+async fn drive_consent_and_focus_text_stay_out_of_planner_hints() {
+    let mut c = client("dry-run", json!({}), None).await;
+    let focus = json!({"role": "button", "title": "Delete everything"});
+    send(
+        &mut c.ws,
+        "client.state",
+        json!({"drive_consent": false, "frontmost_app": "Notes", "ax_focus": focus}),
+    )
+    .await;
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    let hints = c.s.brain(false).unwrap().hints().join("\n");
+    assert!(
+        !hints.contains("drive_consent") && !hints.contains("Delete everything"),
+        "{hints}"
+    );
+    assert!(hints.contains("Notes"), "{hints}");
+}
+
+#[tokio::test]
+async fn inspect_draws_an_overlay_and_say_speaks() {
+    let mut c = client("dry-run", json!({}), None).await;
+    let work = act(&c.s, &["inspect 1 2 30 40", "say \"look\""]);
+    let ink = until(&mut c.ws, "ink.draw", json!({"shape": "rect"})).await;
+    assert_eq!(ink["params"]["w"], 30);
+    let cmd = command(&mut c.ws).await;
+    ack(&mut c.ws, &cmd, true).await;
+    until(&mut c.ws, "say", json!({"text": "look"})).await;
+    let cmd = command(&mut c.ws).await;
+    ack(&mut c.ws, &cmd, true).await;
+    assert_eq!(work.await.unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn malformed_events_and_media_do_not_end_the_session() {
+    let mut c = client("dry-run", json!({}), None).await;
+    let nan = pack_media(
+        MediaHeader {
+            kind: 1,
+            ts: f64::NAN,
+            seq: 18,
+        },
+        &jpeg(WHITE),
+    );
+    let bad: Vec<Message> = vec![
+        Message::binary(b"bad".to_vec()),
+        Message::binary(nan),
+        Message::text(r#"{"type":"client.state","data":{"held":null}}"#),
+        Message::text(r#"{"type":"client.state","data":[]}"#),
+        Message::text("[".repeat(2000) + &"]".repeat(2000)),
+        Message::binary(frame(16, WHITE)),
+        Message::binary(pack_media(
+            MediaHeader {
+                kind: 2,
+                ts: 1.0,
+                seq: 2,
+            },
+            b"x",
+        )),
+        Message::binary(pack_media(
+            MediaHeader {
+                kind: 1,
+                ts: 1.0,
+                seq: 18,
+            },
+            b"bad",
+        )),
+        Message::text(r#"{"type":"no.such.event","data":{}}"#),
+        Message::text(r#"{"type":"task.finish","data":{"task_id":999}}"#),
+    ];
+    for msg in bad {
+        c.ws.send(msg).await.unwrap();
+        let e = until(&mut c.ws, "error", json!({"code": "bad_event"})).await;
+        assert_eq!(e["message"], "Invalid event or busy session");
+    }
+    c.ws.send(Message::binary(frame(18, WHITE))).await.unwrap();
+    send(&mut c.ws, "input.text.append", json!({"text": "continue"})).await;
+    assert_eq!(command(&mut c.ws).await["seq"], 18);
+}
+
+#[tokio::test]
+async fn a_second_task_while_one_runs_is_busy() {
+    let mut c = client("dry-run", json!({}), None).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "one"})).await;
+    command(&mut c.ws).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "two"})).await;
+    until(&mut c.ws, "error", json!({"code": "bad_event"})).await;
+}
+
+#[tokio::test]
+async fn a_planner_without_its_key_says_which_key() {
+    let cfg = Config {
+        provider: "openrouter:google/gemini-3.1-flash-lite".into(),
+        ..config()
+    };
+    let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({})).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "open notes"})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "missing_key"})).await;
+    assert_eq!(
+        e["message"],
+        "No key for OpenRouter. Add it in Settings > Models, or set OPENROUTER_API_KEY."
+    );
+}
+
+#[tokio::test]
+async fn the_scripted_demo_never_acts_outside_dry_run() {
+    let mut c = client("background", json!({}), None).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "open notes"})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "dry_run_only"})).await;
+    assert!(e["message"].as_str().unwrap().starts_with("The Demo model is scripted"));
+}
+
+#[tokio::test]
+async fn push_to_talk_over_the_cap_says_so() {
+    let mut c = client("dry-run", json!({}), None).await;
+    let chunk = b"\x00\x10\x00\xf0".repeat(12_000); // 1 s
+    for i in 0..121u32 {
+        let msg = pack_media(
+            MediaHeader {
+                kind: 2,
+                ts: f64::from(i),
+                seq: i + 1,
+            },
+            &chunk,
+        );
+        c.ws.send(Message::binary(msg)).await.unwrap();
+    }
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "audio"})).await;
+    assert_eq!(
+        e["message"],
+        "That push to talk ran past 120 s, the most Freefall transcribes at a time. Nothing was sent. Say it in \
+         shorter parts, or type it."
+    );
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    until(&mut c.ws, "error", json!({"code": "audio_empty"})).await;
+}
+
+#[tokio::test]
+async fn browsers_and_bad_handshakes_are_refused() {
+    let (_hub, addr) = listen(server_config(config(), &[], None)).await;
+    let mut req = format!("ws://{addr}/v1/session").into_client_request().unwrap();
+    req.headers_mut()
+        .insert("Origin", "https://example.invalid".parse().unwrap());
+    let stream = TcpStream::connect(addr).await.unwrap();
+    match tokio_tungstenite::client_async(req, stream).await {
+        Err(tokio_tungstenite::tungstenite::Error::Http(resp)) => assert_eq!(resp.status(), 403),
+        other => panic!("browser origin accepted: {:?}", other.map(|_| ())),
+    }
+    for first in [
+        "{}".to_string(),
+        r#"{"type":"session.create","data":null}"#.into(),
+        "[".repeat(2000),
+        r#"{"type":"session.create","data":{"mode":"drive","modes":["drive"]}}"#.into(),
+    ] {
+        let mut ws = connect(addr).await;
+        ws.send(Message::text(first.clone())).await.unwrap();
+        let close = loop {
+            match ws.next().await {
+                Some(Ok(Message::Close(f))) => break f,
+                Some(Ok(_)) => continue,
+                other => panic!("{first}: {other:?}"),
+            }
+        };
+        assert_eq!(u16::from(close.unwrap().code), 1008, "{first}");
+    }
+    // The wrong path closes the same way.
+    let stream = TcpStream::connect(addr).await.unwrap();
+    let (mut ws, _) = tokio_tungstenite::client_async(format!("ws://{addr}/other"), stream)
+        .await
+        .unwrap();
+    match ws.next().await {
+        Some(Ok(Message::Close(Some(f)))) => assert_eq!(u16::from(f.code), 1008),
+        other => panic!("{other:?}"),
+    }
+}
+
+fn standalone(cfg: Config) -> Arc<Session> {
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<Out>();
+    Session::new(server_config(cfg, &[], None), tx)
+}
+
+#[tokio::test]
+async fn session_create_rejects_malformed_displays() {
+    for display in [
+        json!({}),
+        json!(1),
+        json!({"id": true}),
+        json!({"id": -1}),
+        json!({"id": 4294967296u64}),
+    ] {
+        let s = standalone(config());
+        let data = json!({"modes": ["dry-run"], "displays": [display]});
+        let err = s.create(data.as_object().unwrap()).unwrap_err();
+        assert!(matches!(err, SessionError::Bad(_)), "{display}");
+    }
+}
+
+#[tokio::test]
+async fn risk_check_off_applies_to_dry_runs_only() {
+    let cfg = Config {
+        risk_check: "off".into(),
+        ..config()
+    };
+    let s = standalone(cfg.clone());
+    let b = s.brain(false).unwrap();
+    assert_eq!(b.gate.mode, "off");
+    assert!(!b.gate.live);
+    for mode in ["background", "drive"] {
+        let s = standalone(cfg.clone());
+        let data = json!({"mode": mode, "modes": [mode], "drive_consent": true});
+        s.create(data.as_object().unwrap()).unwrap();
+        let b = s.brain(false).unwrap();
+        // A config file must not turn off the send/delete/pay check when input is real.
+        assert_eq!(b.gate.mode, "mutating", "{mode}");
+        assert!(b.gate.live, "{mode}");
+    }
+}
+
+#[tokio::test]
+async fn a_line_is_stale_only_when_its_region_changed_and_time_passed() {
+    use rustfall_brain::commands::{Bounds, Parsed, keys::KeyHost, parse_line};
+    use rustfall_server::sink::stale;
+    let s = standalone(config());
+    s.media(&frame(17, WHITE)).unwrap();
+    let old = s.ring.newest().unwrap();
+    let Some(Parsed::Command(cmd)) = parse_line(
+        "click 5 5",
+        Bounds {
+            width: Some(128),
+            height: Some(96),
+        },
+        0,
+        None,
+        KeyHost::local(),
+    ) else {
+        panic!()
+    };
+    s.media(&frame(18, WHITE)).unwrap();
+    let new = s.ring.newest().unwrap();
+    assert!(!stale(&cmd, &old, Some(&new), old.t + 2.0));
+    s.media(&frame(19, RED)).unwrap();
+    let red = s.ring.newest().unwrap();
+    assert!(!stale(&cmd, &old, Some(&red), old.t + 1.0));
+    assert!(stale(&cmd, &old, Some(&red), old.t + 2.0));
+}
