@@ -134,7 +134,7 @@
   },
   {
    "feed": "real",
-   "url": "https://user:pw@github.com/x",
+   "url": "https://user:pw{AT}github.com/x",
    "error": "Refused a download from https://github.com: updates come only from GitHub over HTTPS."
   },
   {

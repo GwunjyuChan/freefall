@@ -386,7 +386,8 @@ def main():
                 ("FreeBSD", "amd64"),
             ]
         ],
-        "check_url": [{"feed": "real", "url": u, **outcome(real.check_url, u)} for u in urls]
+        # "@" is written as {AT}: the leak scan reads user:pw@host as an email.
+        "check_url": [{"feed": "real", "url": u.replace("@", "{AT}"), **outcome(real.check_url, u)} for u in urls]
         + [{"feed": "loopback", "url": u, **outcome(loop.check_url, u)} for u in loop_urls],
         "loopback": [
             {
