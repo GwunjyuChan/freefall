@@ -5,3 +5,4 @@ pub mod decide;
 pub mod dryrun;
 pub mod prompt;
 pub mod safety;
+pub mod tasks;

@@ -8,7 +8,7 @@ members = ["crates/rustfall-config", "crates/rustfall-llm", "crates/rustfall-bra
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "MIT"
 publish = false
 
@@ -26,6 +26,7 @@ reqwest = { version = "=0.13.5", default-features = false, features = ["native-t
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip", "preserve_order"] }
 regex = "=1.13.2"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
 fancy-regex = "=0.21.0"
 unicode-normalization = "=0.1.26"
 thiserror = "=2.0.21"

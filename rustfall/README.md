@@ -71,13 +71,16 @@ crates/rustfall-config   config.toml, environment, base URL checks (config.py)
 crates/rustfall-llm      Provider trait, SSE, the four formats, fake, model lists, doctor probe,
                          redaction, Python-compatible regexes (providers/, redact.py)
 crates/rustfall-brain    prompt and turn context, the line parser with keys, links, drawings and the
-                         0-1000 grid, the safety gate and offline decider, the dry-run loop
-                         (brain/, commands.py, draw.py, act/keys.py, safety/, decide/)
+                         0-1000 grid, the safety gate, every decider (offline, OpenAI Decisions,
+                         structured output on any model, Jev, Nemotron), the task store, the
+                         dry-run loop (brain/, commands.py, draw.py, act/keys.py, safety/,
+                         decide/, tasks/)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
 scripts/gen_safety_rules.py      the safety, decider and redaction patterns, as Rust constants
 scripts/gen_safety_fixtures.py   the Python gate's, decider's and redaction's results on a corpus
+scripts/gen_decider_fixtures.py  the Python remote deciders' requests and reply parsing
 scripts/gen_unicode_tables.py    casefold and letter scripts from Python's unicodedata
 ```
 
@@ -94,7 +97,10 @@ lookalike letters, fullwidth forms, invisible characters and shell
 obfuscation), and 1,400 gate cases with held keys, targets and scripted
 deciders on macOS, Windows and Linux. The rules themselves are generated
 from the Python code, and `rustfall_llm::pyre` keeps Python's meaning of
-`\s`, `\w` and `\b`. `make ci-rust` fails when the fixtures are out of date
+`\s`, `\w` and `\b`. The remote deciders are checked against the requests
+the Python deciders send, captured with their HTTP clients patched out, and
+against 800 replies (`tests/decider_parity.rs`). The task store uses the
+Python schema, so both brains read the same `tasks.sqlite`. `make ci-rust` fails when the fixtures are out of date
 (`make rustfall-fixtures` rewrites them). Dependencies are pinned exactly and
 locked, as in `clients/`.
 
@@ -117,8 +123,9 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | | Scope |
 |---|---|
 | M0 (done) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
-| M1 (this) | Full command parser (keys, links, drawings), coordinate grids, safety gate, offline decider, redaction; differential tests against the Python brain |
-| M1c | Remote deciders, tasks, the live loop (`run --live`) |
+| M1 (done) | Full command parser (keys, links, drawings), coordinate grids, safety gate, offline decider, redaction; differential tests against the Python brain |
+| M1c (this) | Remote deciders (any structured-output model, local ones included), the task store |
+| M1d | The live loop: streaming plan, gate, ordered dispatch, settle, verify done (`run --live`) |
 | M2 | `serve`: protocol v1 over WebSocket; the macOS app and the Rust clients run on Rustfall |
 | M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
 | M4 | Installers ship Rustfall instead of the bundled Python |
