@@ -49,7 +49,7 @@ rusqlite = { version = "=0.44.0", features = ["bundled"] }
 fancy-regex = "=0.21.0"
 unicode-normalization = "=0.1.26"
 thiserror = "=2.0.21"
-tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "io-std", "sync"] }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "io-std", "sync", "signal"] }
 toml = "=1.2.3"
 getrandom = "=0.4.4"
 hyper-util = { version = "=0.1.22", default-features = false, features = ["client-proxy", "client-proxy-system"] }

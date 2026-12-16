@@ -103,7 +103,8 @@ crates/rustfall-server  `serve`: WebSocket sessions, frames, task events, lines 
 crates/rustfall-point   the pointer lane: dexter-server wire format, gestures to lines, the Dexter
                          client (point/)
 crates/rustfall-voice   push to talk: speech to text (cloud services, a local Whisper server),
-                         silence, transcript cleanup, stop words (audio/)
+                         silence, transcript cleanup, stop words, on-device speech models:
+                         catalog, verified downloads (audio/)
 crates/rustfall-mcp     `rustfall mcp`: the running brain's tools for MCP clients over stdio or
                          HTTP on 127.0.0.1 (mcp/)
 crates/rustfall-live    Live mode: the always-on agent and its tools (act, find, check, say, draw,
@@ -194,8 +195,9 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | i18n (done) | English and Simplified Chinese for app errors and notices (`ui_language` in `session.create`) and command output (`--lang`, `ui_language`, `FREEFALL_UI_LANGUAGE`); the Rust macOS app (M6) adds an English/中文 switch in Settings |
 | M3c-1 (done) | Live mode's core: `live.start` / `live.stop`, the agent and its tools, frame pacing, target resolution (accessibility tree, choice question, any vision grounder), the scripted `fake:fixture` backend end to end |
 | M3c-2 (done) | Live mode's realtime providers: Gemini Live (`gemini-live:gemini-4-live`, video at 1 fps, context compression, session resumption across `goAway` and dropped sockets), OpenAI Realtime (`openai-realtime:gpt-realtime-2.1`, still images with small changes sent as crops, old images deleted) and Qwen Omni (`qwen:qwen3.8-omni-flash-realtime`, experimental as in Freefall); remote hosts through the system or env proxy (HTTP CONNECT or SOCKS5), never a loopback host |
-| M3d (this) | `rustfall update check` and `download` for the app's "Check for Updates...": the same signed feed, keys file, strict manifest, size cap and SHA-256 as `freefall update`; GitHub requests go through the system proxy when one is set |
-| M3e | `speech-model`: on-device speech models (Parakeet, Canary, Whisper via ONNX) for Settings > Voice |
+| M3d (done) | `rustfall update check` and `download` for the app's "Check for Updates...": the same signed feed, keys file, strict manifest, size cap and SHA-256 as `freefall update`; GitHub requests go through the system proxy when one is set |
+| M3e-1 (this) | `rustfall speech-model install\|status\|remove`: the same catalog (generated from the Python brain), pinned revisions, SHA-256 checks, copy reuse and folders as `freefall speech-model`, the same lines for Settings > Voice; Cancel (SIGTERM) deletes the partial file. Until M3e-2, status starts with `needs-runtime` and `ready` means downloaded |
+| M3e-2 | On-device recognition with ONNX Runtime (Parakeet, Canary, Whisper), as `--stt parakeet:v3` etc. |
 | M3f | The rest before M4: the `gemini-computer-use` grounder, realtime models as the planner, the ChatGPT plan (Codex CLI) and signed-in agent CLIs, OpenRouter/Vercel model catalogs, `bench` / `replay` |
 | M4 | Installers ship Rustfall instead of the bundled Python |
 | M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |

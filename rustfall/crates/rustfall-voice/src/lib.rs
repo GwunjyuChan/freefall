@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use rustfall_config::{Config, Env, split_spec};
 
+pub mod speech_models;
 pub mod stt;
 pub mod utterance;
 

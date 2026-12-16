@@ -1,0 +1,164 @@
+{
+  "default": "parakeet:v3",
+  "rate": 16000,
+  "threads": 4,
+  "models": [
+    {
+      "spec": "parakeet:v3",
+      "folder": "parakeet-tdt-0.6b-v3-int8",
+      "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+      "revision": "36f28a2de19134f6ff12d6fe9da639041b92ae7f",
+      "files": [
+        {
+          "name": "config.json",
+          "remote": "config.json",
+          "size": 131,
+          "sha256": "7bca5613d27a6afbd685bc7fed04a216e75370c5e62db1d14dbd97bbdc8b29cd"
+        },
+        {
+          "name": "vocab.txt",
+          "remote": "vocab.txt",
+          "size": 93939,
+          "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+        },
+        {
+          "name": "decoder_joint-model.int8.onnx",
+          "remote": "decoder_joint-model.int8.onnx",
+          "size": 18202004,
+          "sha256": "eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70"
+        },
+        {
+          "name": "encoder-model.int8.onnx",
+          "remote": "encoder-model.int8.onnx",
+          "size": 652183999,
+          "sha256": "6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09"
+        }
+      ],
+      "kind": "nemo-conformer-tdt",
+      "variant": "int8",
+      "languages": []
+    },
+    {
+      "spec": "canary:180m-flash",
+      "folder": "canary-180m-flash-mix",
+      "repo": "istupakov/canary-180m-flash-onnx",
+      "revision": "a9b578f6113a23995e1e75224ead44db1582e74b",
+      "files": [
+        {
+          "name": "config.json",
+          "remote": "config.json",
+          "size": 193,
+          "sha256": "9aaa81c1b2c812b338e9ad4fbe008ce5e8f0dea54adcf7730b5409af0e494734"
+        },
+        {
+          "name": "vocab.txt",
+          "remote": "vocab.txt",
+          "size": 53555,
+          "sha256": "2dae6fc7815f9640645e0c765522b278ee0cef49b482d91f6913e334628d3e77"
+        },
+        {
+          "name": "decoder-model.mix.onnx",
+          "remote": "decoder-model.int8.onnx",
+          "size": 85218444,
+          "sha256": "e606b2a5560c1d6f2438c81bca47788ba2a23fa084d2175bb3671d164dc80a2a"
+        },
+        {
+          "name": "encoder-model.mix.onnx",
+          "remote": "encoder-model.onnx",
+          "size": 497039619,
+          "sha256": "412ba7a5e2c8c4b925ac3a3d7c2447e631c4d19c7908311a0709c3db36eb051f"
+        }
+      ],
+      "kind": "nemo-conformer-aed",
+      "variant": "mix",
+      "languages": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ]
+    },
+    {
+      "spec": "whisper:small",
+      "folder": "whisper-small-quantized",
+      "repo": "onnx-community/whisper-small",
+      "revision": "36050c46d777d46dc4b5f43f6d90574fc38f8732",
+      "files": [
+        {
+          "name": "config.json",
+          "remote": "config.json",
+          "size": 2227,
+          "sha256": "457854d452f17661e197d74aee12b8e74fb75ba30ebfaa7426d0d61ea1e08a18"
+        },
+        {
+          "name": "vocab.json",
+          "remote": "vocab.json",
+          "size": 1036584,
+          "sha256": "50d6a919f0a0601d56a04eb583c780d18553aa388254ba3158eb6a00f13e2c1a"
+        },
+        {
+          "name": "added_tokens.json",
+          "remote": "added_tokens.json",
+          "size": 34604,
+          "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1"
+        },
+        {
+          "name": "encoder_model_quantized.onnx",
+          "remote": "onnx/encoder_model_quantized.onnx",
+          "size": 92326160,
+          "sha256": "a43a83f3c5361cd591cfa7c36f14b43cf7cb22f47a415cc14a8d557be800fa92"
+        },
+        {
+          "name": "decoder_model_merged_quantized.onnx",
+          "remote": "onnx/decoder_model_merged_quantized.onnx",
+          "size": 156750845,
+          "sha256": "ec07c3cbb64172c39791e26ee870a65ac22b458c36722bfe2776b3dbf741e0c9"
+        }
+      ],
+      "kind": "whisper",
+      "variant": "quantized",
+      "languages": []
+    },
+    {
+      "spec": "whisper:turbo",
+      "folder": "whisper-large-v3-turbo-quantized",
+      "repo": "onnx-community/whisper-large-v3-turbo",
+      "revision": "360ebcde2559d60bb474678be3c1de9ef347d01a",
+      "files": [
+        {
+          "name": "config.json",
+          "remote": "config.json",
+          "size": 1332,
+          "sha256": "35cd83669f75bc2867f3b3a4461850392d5e308cd6ea951c3700539883c28df1"
+        },
+        {
+          "name": "vocab.json",
+          "remote": "vocab.json",
+          "size": 1036558,
+          "sha256": "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387"
+        },
+        {
+          "name": "added_tokens.json",
+          "remote": "added_tokens.json",
+          "size": 34648,
+          "sha256": "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0"
+        },
+        {
+          "name": "encoder_model_quantized.onnx",
+          "remote": "onnx/encoder_model_quantized.onnx",
+          "size": 644822195,
+          "sha256": "d2f853dc3254fdc0079f55dd4433ea716ac98ec5574d3b475f288f2a77cebba9"
+        },
+        {
+          "name": "decoder_model_merged_quantized.onnx",
+          "remote": "onnx/decoder_model_merged_quantized.onnx",
+          "size": 439936716,
+          "sha256": "61481bd3be3a445d5a4b9070e8f8b2c6cc4fbbbbdc9f0e7ed048a132b8b84e0d"
+        }
+      ],
+      "kind": "whisper",
+      "variant": "quantized",
+      "languages": []
+    }
+  ]
+}

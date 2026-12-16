@@ -303,3 +303,62 @@ fn mcp_without_a_brain_says_so() {
         "a client never creates the data folder"
     );
 }
+
+#[test]
+fn speech_model_lines_for_the_app() {
+    let home = tempfile::tempdir().unwrap();
+    let models = home.path().join("models");
+    let m = |args: &[&str]| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_rustfall"));
+        cmd.env_clear();
+        for keep in ["SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP"] {
+            if let Some(v) = std::env::var_os(keep) {
+                cmd.env(keep, v);
+            }
+        }
+        let out = cmd
+            .args(args)
+            .env("HOME", home.path())
+            .env("USERPROFILE", home.path())
+            .env("FREEFALL_MODELS_DIR", &models)
+            .output()
+            .unwrap();
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n"),
+            String::from_utf8_lossy(&out.stderr).to_string(),
+        )
+    };
+    let (ok, out, err) = m(&["speech-model", "status"]);
+    assert!(ok, "{err}");
+    assert_eq!(
+        out,
+        "needs-runtime\nparakeet:v3 missing\ncanary:180m-flash missing\nwhisper:small missing\nwhisper:turbo missing\n"
+    );
+    assert!(err.contains("cannot run in Rustfall yet"), "{err}");
+    // Sizes are what status checks: sparse files of the right length.
+    let folder = models.join("whisper-small-quantized");
+    std::fs::create_dir_all(&folder).unwrap();
+    for (name, size) in [
+        ("config.json", 2227),
+        ("vocab.json", 1036584),
+        ("added_tokens.json", 34604),
+        ("encoder_model_quantized.onnx", 92326160),
+        ("decoder_model_merged_quantized.onnx", 156750845),
+    ] {
+        std::fs::File::create(folder.join(name)).unwrap().set_len(size).unwrap();
+    }
+    let (_, out, _) = m(&["speech-model", "status"]);
+    assert!(out.contains("\nwhisper:small ready\n"), "{out}");
+    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"]);
+    assert!(ok && out == "missing\n" && !folder.exists(), "{out}");
+    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"]);
+    assert!(ok && out == "missing\n", "{out}");
+    // An unusable folder: the reason, in the chosen language, after "error ".
+    std::fs::remove_dir(&models).unwrap();
+    std::fs::write(&models, b"occupied").unwrap();
+    let (ok, out, _) = m(&["--lang", "zh", "speech-model", "install", "whisper:small"]);
+    assert!(!ok && out.starts_with("error 无法创建语音模型文件夹："), "{out}");
+    let (ok, _, err) = m(&["speech-model", "install", "parakeet:v9"]);
+    assert!(!ok && err.contains("parakeet:v3"), "{err}");
+}
