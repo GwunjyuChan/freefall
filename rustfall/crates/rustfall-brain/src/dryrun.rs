@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 use futures_util::StreamExt;
 use rustfall_llm::{Frame, Message, Provider, ProviderError, Request, StreamEvent};
 
-use crate::lines::{Line, LineSplitter, classify};
+use crate::commands::keys::KeyHost;
+use crate::commands::{Command, LineParser, Parsed, Rejected};
 use crate::prompt::{Platform, PromptOptions, TurnContext, build_context, system_prompt};
 
 pub struct DryRunOptions {
@@ -26,7 +27,12 @@ pub enum Event {
         turn: u32,
         max_turns: u32,
     },
-    Line(Line),
+    /// A valid command (in frame pixels), planned but not run.
+    Command(Command),
+    /// A line the parser refused; the reason goes back to the model.
+    Rejected(Rejected),
+    /// A line that is not a command.
+    Prose(String),
     TurnDone {
         turn: u32,
         first_token: Option<Duration>,
@@ -52,13 +58,6 @@ pub struct Outcome {
     pub commands: Vec<String>,
 }
 
-fn summary_of(done_line: &str) -> String {
-    let rest = done_line
-        .trim_start_matches(|c: char| c.is_ascii_alphabetic() || c == '_')
-        .trim();
-    rest.trim_matches('"').to_string()
-}
-
 pub async fn run(
     provider: &dyn Provider,
     o: &DryRunOptions,
@@ -74,6 +73,8 @@ pub async fn run(
     })
     .map_err(ProviderError::Config)?;
     let mut confirmed: Vec<String> = Vec::new();
+    let mut feedback: Vec<String> = Vec::new();
+    let host = KeyHost::local();
     let max_turns = o.max_turns.max(1);
     for turn in 1..=max_turns {
         on_event(Event::Turn { turn, max_turns });
@@ -86,7 +87,7 @@ pub async fn run(
             max_turns,
             held: "none",
             confirmed: &confirmed,
-            feedback: &[],
+            feedback: &feedback,
             dry_run: true,
             space,
         });
@@ -101,34 +102,62 @@ pub async fn run(
         };
         let start = Instant::now();
         let (mut first, mut tin, mut tout) = (None, None, None);
-        let mut splitter = LineSplitter::new();
+        let (w, h) = (i64::from(o.frame.width), i64::from(o.frame.height));
+        let mut parser = LineParser::new(Some(w), Some(h), space, None, host).map_err(ProviderError::Config)?;
         let mut this_turn = 0usize;
         let mut done: Option<String> = None;
+        let mut prose_seen = 0usize;
         let mut stream = provider.stream(req);
-        let mut handle =
-            |raw: String, done: &mut Option<String>, this_turn: &mut usize, on_event: &mut dyn FnMut(Event)| {
+        let mut handle = |parsed: Vec<Parsed>,
+                          prose: &[String],
+                          prose_seen: &mut usize,
+                          done: &mut Option<String>,
+                          this_turn: &mut usize,
+                          on_event: &mut dyn FnMut(Event)| {
+            for text in &prose[*prose_seen..] {
+                if done.is_none() {
+                    on_event(Event::Prose(text.clone()));
+                }
+            }
+            *prose_seen = prose.len();
+            for p in parsed {
                 if done.is_some() {
-                    return;
+                    return; // `done` ends the turn: later lines never run
                 }
-                if let Some(line) = classify(&raw) {
-                    if let Line::Command { verb, text } = &line {
-                        *this_turn += 1;
-                        confirmed.push(text.clone());
-                        if verb == "done" {
-                            *done = Some(summary_of(text));
-                        }
+                match p {
+                    Parsed::Rejected(r) => {
+                        feedback.push(format!(
+                            "rejected {}: {}",
+                            crate::commands::text::py_repr(&r.raw),
+                            r.reason
+                        ));
+                        on_event(Event::Rejected(r));
                     }
-                    on_event(Event::Line(line));
+                    Parsed::Command(c) => {
+                        *this_turn += 1;
+                        confirmed.push(c.as_written().to_string());
+                        if c.verb == "done" {
+                            *done = Some(c.str("text").to_string());
+                        }
+                        on_event(Event::Command(c));
+                    }
                 }
-            };
+            }
+        };
         while let Some(ev) = stream.next().await {
             match ev? {
                 StreamEvent::Headers => {}
                 StreamEvent::Text(t) => {
                     first = first.or(Some(start.elapsed()));
-                    for raw in splitter.feed(&t) {
-                        handle(raw, &mut done, &mut this_turn, &mut on_event);
-                    }
+                    let parsed = parser.feed(&t);
+                    handle(
+                        parsed,
+                        &parser.prose,
+                        &mut prose_seen,
+                        &mut done,
+                        &mut this_turn,
+                        &mut on_event,
+                    );
                 }
                 StreamEvent::Usage { input, output } => {
                     tin = input.or(tin);
@@ -139,9 +168,15 @@ pub async fn run(
                 break;
             }
         }
-        if let Some(raw) = splitter.finish() {
-            handle(raw, &mut done, &mut this_turn, &mut on_event);
-        }
+        let parsed = parser.flush();
+        handle(
+            parsed,
+            &parser.prose,
+            &mut prose_seen,
+            &mut done,
+            &mut this_turn,
+            &mut on_event,
+        );
         on_event(Event::TurnDone {
             turn,
             first_token: first,

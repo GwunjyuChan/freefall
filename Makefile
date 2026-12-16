@@ -147,9 +147,11 @@ test-rustfall:
 build-rustfall:
 	cargo build --locked --release --manifest-path $(RUSTFALL)
 
-# Rewrite the prompt fixtures from the Python brain (after editing brain/prompt.py).
+# Rewrite the parity fixtures from the Python brain (after editing brain/prompt.py,
+# commands.py, draw.py, act/keys.py or open_links.py).
 rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
+	$(PY) rustfall/scripts/gen_command_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -227,8 +229,9 @@ ci-rust: venv
 	$(CARGO) clippy --locked --manifest-path $(RUSTFALL) --workspace --all-targets -- -D warnings
 	$(CARGO) test --locked --manifest-path $(RUSTFALL)
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
+	$(PY) rustfall/scripts/gen_command_fixtures.py
 	git diff --exit-code rustfall/crates/rustfall-brain/tests/fixtures || \
-		(echo "Rustfall prompt fixtures are out of date: run make rustfall-fixtures"; exit 1)
+		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 
 # A bare @State attribute fails to build with the macOS 27 SDK under Command
 # Line Tools (it is a macro there whose plugin ships only with Xcode, #386).
