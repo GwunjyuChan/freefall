@@ -51,9 +51,17 @@ fn serve(replies: Vec<String>) -> (u16, Arc<Mutex<Vec<serde_json::Value>>>) {
 }
 
 fn rustfall(home: &std::path::Path, port: u16, args: &[&str]) -> (bool, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_rustfall"))
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_rustfall"));
+    // A clean environment, so no real config or key leaks in, except what
+    // the OS needs: Windows sockets fail without SystemRoot.
+    cmd.env_clear();
+    for keep in ["SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP"] {
+        if let Some(v) = std::env::var_os(keep) {
+            cmd.env(keep, v);
+        }
+    }
+    let out = cmd
         .args(args)
-        .env_clear()
         .env("HOME", home)
         .env("FREEFALL_OLLAMA_BASE_URL", format!("http://127.0.0.1:{port}/v1"))
         .current_dir(home)
