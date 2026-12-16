@@ -14,6 +14,8 @@ repo root after changing src/freefall/audio/local_speech.py or the onnx-asr pin:
     PYTHONPATH=src python3 rustfall/scripts/gen_speech_fixtures.py
 """
 
+from __future__ import annotations
+
 import json
 import os
 from importlib.resources import as_file, files
