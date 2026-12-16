@@ -7,11 +7,12 @@ use std::time::Duration;
 
 use rustfall_config::{Config, Env, split_spec};
 
+pub mod local;
 pub mod speech_models;
 pub mod stt;
 pub mod utterance;
 
-/// The speech models the Python brain runs itself (`local_speech.MODELS`).
+/// The on-device speech models (`local_speech.MODELS`, [`speech_models`]).
 pub const LOCAL_MODELS: &[&str] = &["parakeet:v3", "canary:180m-flash", "whisper:small", "whisper:turbo"];
 
 /// The command that starts a local Whisper server the way Freefall expects.
@@ -33,14 +34,21 @@ pub async fn check(cfg: &Config, env: &dyn Env) -> (String, Option<String>) {
         return (format!("{} (scripted, no audio is sent anywhere){lang}", cfg.stt), None);
     }
     if stt::is_local_model(&cfg.stt) {
-        return (
-            format!("{}: runs only in the Python brain for now{lang}", cfg.stt),
-            Some(format!(
-                "Rustfall cannot run {} yet. Use a local Whisper server (--stt whisper-local) to keep the voice on \
-                 this computer: {LOCAL_STT_START}",
-                cfg.stt
-            )),
-        );
+        // Python's doctor has no line of its own for these; this one says
+        // whether the model can run (files and ONNX Runtime), without loading it.
+        return match local::problem(&cfg.stt, env) {
+            None => (
+                format!(
+                    "{}, on-device (ONNX Runtime), audio stays on this computer{lang}",
+                    cfg.stt
+                ),
+                None,
+            ),
+            Some(why) => (
+                format!("{}, on-device, audio stays on this computer: NOT READY{lang}", cfg.stt),
+                Some(why),
+            ),
+        };
     }
     if vendor != stt::LOCAL_VENDOR {
         let where_ = match cfg.base_url(&vendor, env) {

@@ -1,24 +1,19 @@
 //! `rustfall speech-model install|status|remove [MODEL]`: the short lines
 //! the app's Settings > Voice reads (`cmd_speech_model` in cli.py).
 //!
-//! - status: "needs-runtime" while the model cannot run here, then
-//!   "<spec> ready|missing" for each model.
-//! - install: "progress 0.42" lines, then "ready" or "error <why>".
+//! - status: "needs-runtime" when ONNX Runtime is not found, then
+//!   "<spec> ready|missing" for each model ("ready" only if it can run).
+//! - install: "progress 0.42" lines, then "ready" or "error <why>"; refused
+//!   without ONNX Runtime, as Python refuses without its local-stt extra.
 //!   SIGTERM (Cancel in the app) or Ctrl-C deletes the partial file.
 //! - remove: "missing" or "error <why>".
-//!
-//! Differs from Python until the on-device runtime lands: "ready" means the
-//! files are downloaded and checked, and install works without the runtime.
 
 use std::process::ExitCode;
 
 use rustfall_config::Env;
 use rustfall_config::i18n::Lang;
+use rustfall_voice::local::{NO_RUNTIME, runtime_path};
 use rustfall_voice::speech_models::{self as sm, Fetch};
-
-/// Said on stderr with "needs-runtime".
-pub const NO_RUNTIME: &str = "On-device speech cannot run in Rustfall yet. Speech models can be downloaded now; \
-                              Rustfall uses them once it can.";
 
 #[derive(Clone, Copy, clap::ValueEnum)]
 pub enum Action {
@@ -54,10 +49,14 @@ pub fn run(action: Action, spec: Option<String>, env: &dyn Env, lang: Lang) -> E
             }
         },
         Action::Status => {
-            say("needs-runtime");
-            eprintln!("{}", lang.tr(NO_RUNTIME));
+            let runtime = runtime_path(env).is_some();
+            if !runtime {
+                say("needs-runtime");
+                eprintln!("{}", lang.tr(NO_RUNTIME));
+            }
             for m in &sm::catalog().models {
-                let state = if sm::installed(&sm::model_dir(env, m), m) {
+                // A model that cannot run is offered for download again.
+                let state = if runtime && sm::installed(&sm::model_dir(env, m), m) {
                     "ready"
                 } else {
                     "missing"
@@ -67,6 +66,10 @@ pub fn run(action: Action, spec: Option<String>, env: &dyn Env, lang: Lang) -> E
             ExitCode::SUCCESS
         }
         Action::Install => {
+            if runtime_path(env).is_none() {
+                say(&format!("error {}", lang.tr(NO_RUNTIME)));
+                return ExitCode::FAILURE;
+            }
             let rt = tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .build()
@@ -138,6 +141,9 @@ mod tests {
     fn texts_have_a_translation() {
         for t in [
             NO_RUNTIME,
+            "The speech model whisper:small is not downloaded. Download it in Settings > Voice, or run: rustfall \
+             speech-model install whisper:small",
+            "Cannot load ONNX Runtime (/x/libonnxruntime.so): bad file",
             "Cannot create the speech model folder: Not a directory",
             "Download failed (ConnectError). Check your connection and try again.",
             "The downloaded file vocab.txt is not the expected one. Try again.",

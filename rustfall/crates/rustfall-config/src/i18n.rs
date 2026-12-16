@@ -113,9 +113,18 @@ pub const CATALOG: &[(&str, &str)] = &[
         "这段话有 {n} 秒；{vendor} 一次最多转写 {limit} 秒。什么都没有发送。请分几段说，或者直接打字。",
     ),
     (
-        "The speech model {model} runs only in the Python brain for now. Pick a local Whisper server \
-         (whisper-local) to keep the voice on this computer, or type.",
-        "语音模型 {model} 目前只能在 Python 大脑中运行。要让语音留在这台电脑上，请选择本地 Whisper 服务器（whisper-local），或者直接打字。",
+        "The speech model {model} is not downloaded. Download it in Settings > Voice, or run: rustfall \
+         speech-model install {spec}",
+        "语音模型 {model} 还没有下载。请在 Settings > Voice 中下载，或运行：rustfall speech-model install {spec}",
+    ),
+    (
+        "On-device speech needs ONNX Runtime, which this brain cannot find. Freefall's installer includes it; or \
+         set FREEFALL_ONNXRUNTIME to the path of the ONNX Runtime library (1.17 or newer).",
+        "本机语音识别需要 ONNX Runtime，但这个大脑找不到它。Freefall 的安装包里自带它；也可以把 FREEFALL_ONNXRUNTIME 设为 ONNX Runtime 库文件的路径（1.17 或更新版本）。",
+    ),
+    (
+        "Cannot load ONNX Runtime ({path}): {why}",
+        "无法加载 ONNX Runtime（{path}）：{why}",
     ),
     ("On-device speech failed. Try typing.", "本机语音识别失败。请试试打字。"),
     ("Speech service timed out. Try again.", "语音服务超时。请再试一次。"),
@@ -138,11 +147,6 @@ pub const CATALOG: &[(&str, &str)] = &[
     ),
     ("Cannot save the speech model: {why}", "无法保存语音模型：{why}"),
     ("Cannot remove the speech model: {why}", "无法删除语音模型：{why}"),
-    (
-        "On-device speech cannot run in Rustfall yet. Speech models can be downloaded now; Rustfall uses them \
-         once it can.",
-        "Rustfall 暂时还不能在本机运行语音识别。现在可以先下载语音模型，等支持后 Rustfall 会直接使用。",
-    ),
     // tasks
     ("Task exceeded its time limit", "任务超出了时间限制"),
     ("Task failed", "任务失败"),

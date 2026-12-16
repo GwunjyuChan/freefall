@@ -11,9 +11,9 @@
 //! fake:<text>                fixed text (tests)
 //! ```
 //!
-//! The speech models the Python brain runs itself (`parakeet:v3`,
-//! `canary:180m-flash`, `whisper:small`, `whisper:turbo`) are not in
-//! Rustfall yet: they say so when asked to transcribe.
+//! The catalog's on-device models (`parakeet:v3`, `canary:180m-flash`,
+//! `whisper:small`, `whisper:turbo`) run here with ONNX Runtime
+//! ([`crate::local`]).
 
 use std::future::Future;
 use std::pin::Pin;
@@ -714,9 +714,50 @@ impl Stt for FakeStt {
     }
 }
 
-/// A speech model the Python brain runs itself: not in Rustfall yet.
+/// The environment variables on-device speech reads, copied when the
+/// recognizer is made (the model loads later, on a worker thread).
+const LOCAL_ENV: &[&str] = &[
+    "FREEFALL_MODELS_DIR",
+    "FREEFALL_ONNXRUNTIME",
+    "ORT_DYLIB_PATH",
+    "FREEFALL_SPEECH_LANGUAGE",
+    "LANG",
+    "HOME",
+    "USERPROFILE",
+];
+
+/// A speech model from the catalog, run on this computer by ONNX Runtime
+/// ([`crate::local`]). Nothing leaves the machine.
 pub struct LocalModel {
     pub spec: String,
+    /// The spoken language setting, normalized; used when the model knows it.
+    pub language_hint: String,
+    env: std::collections::BTreeMap<String, String>,
+}
+
+impl LocalModel {
+    pub fn new(spec: &str, language: &str, env: &dyn Env) -> LocalModel {
+        LocalModel {
+            spec: spec.to_string(),
+            language_hint: rustfall_brain::prompt::normalize_language(language).unwrap_or_default(),
+            env: LOCAL_ENV
+                .iter()
+                .filter_map(|k| env.get(k).map(|v| (k.to_string(), v)))
+                .collect(),
+        }
+    }
+
+    /// Load the model in the background, so the first utterance does not
+    /// wait; nothing happens if it cannot run (the first utterance says why).
+    pub fn preload(&self) {
+        if crate::local::problem(&self.spec, &self.env).is_some() {
+            return;
+        }
+        let (spec, env) = (self.spec.clone(), self.env.clone());
+        let _ = std::thread::Builder::new()
+            .name("speech-model".into())
+            .spawn(move || crate::local::run(&spec, None, "", &env));
+    }
 }
 
 impl Stt for LocalModel {
@@ -724,13 +765,21 @@ impl Stt for LocalModel {
         self.spec.clone()
     }
 
-    fn transcribe<'a>(&'a self, _pcm: &'a [u8], _rate: u32) -> SttFuture<'a> {
+    fn transcribe<'a>(&'a self, pcm: &'a [u8], rate: u32) -> SttFuture<'a> {
+        let (spec, hint, env, pcm) = (
+            self.spec.clone(),
+            self.language_hint.clone(),
+            self.env.clone(),
+            pcm.to_vec(),
+        );
         Box::pin(async move {
-            Err(SttError::Local(format!(
-                "The speech model {} runs only in the Python brain for now. Pick a local Whisper server \
-                 (whisper-local) to keep the voice on this computer, or type.",
-                self.spec
-            )))
+            let job = tokio::task::spawn_blocking(move || crate::local::run(&spec, Some((&pcm, rate)), &hint, &env));
+            match job.await {
+                Ok(Ok(text)) => Ok(text),
+                Ok(Err(crate::local::LocalError::Problem(why))) => Err(SttError::Local(why)),
+                Ok(Err(crate::local::LocalError::Failed(why))) => Err(SttError::Other(why)),
+                Err(e) => Err(SttError::Other(format!("on-device speech stopped: {e}"))),
+            }
         })
     }
 }
@@ -757,7 +806,7 @@ pub fn make_stt(spec: &str, cfg: &Config, env: &dyn Env) -> Result<Box<dyn Stt>,
             key: cfg.api_key("deepseek", env),
             base_url: base("deepseek")?,
         }),
-        _ if is_local_model(spec) => Box::new(LocalModel { spec: spec.into() }),
+        _ if is_local_model(spec) => Box::new(LocalModel::new(spec, language, env)),
         "gemini" => Box::new(GeminiTranscription::new(
             &model,
             cfg.api_key("gemini", env),
