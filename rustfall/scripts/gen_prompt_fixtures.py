@@ -23,6 +23,46 @@ CASES = [
     {"platform": "linux", "space": "pixels", "language": "pt-BR", "app_client": False, "draw": True},
     {"platform": "macos", "space": "pixels", "language": "", "app_client": True, "draw": True, "elements": True},
     {"platform": "macos", "space": "norm1000", "language": "fr", "app_client": False, "draw": False, "elements": True},
+    {"platform": "macos", "space": "pixels", "language": "", "app_client": True, "draw": True, "guide": True},
+    {
+        "platform": "windows",
+        "space": "norm1000",
+        "language": "de",
+        "app_client": False,
+        "draw": True,
+        "guide": True,
+        "elements": True,
+        "draw_visible": True,
+    },
+    {"platform": "linux", "space": "norm1000", "language": "", "app_client": False, "draw": False, "guide": True},
+    {
+        "platform": "macos",
+        "space": "pixels",
+        "language": "",
+        "app_client": False,
+        "draw": False,
+        "guide": True,
+        "elements": True,
+    },
+    {
+        "platform": "macos",
+        "space": "pixels",
+        "language": "",
+        "app_client": True,
+        "draw": True,
+        "pointer": True,
+        "elements": True,
+    },
+    {
+        "platform": "windows",
+        "space": "pixels",
+        "language": "",
+        "app_client": False,
+        "draw": True,
+        "pointer": True,
+        "draw_visible": True,
+    },
+    {"platform": "macos", "space": "pixels", "language": "", "app_client": False, "draw": False, "draw_visible": True},
 ]
 
 CONTEXTS = [
@@ -88,6 +128,16 @@ CONTEXTS = [
         "elements": ["#1 button @30,20"],
         "elements_truncated": True,
     },
+    {
+        "task": "how do I turn on dark mode?",
+        "turn": 1,
+        "max_turns": 6,
+        "confirmed": [],
+        "space": "pixels",
+        "dry_run": True,
+        "guide": True,
+        "hints": ["Earlier in this conversation (oldest first):\n- User asked: 'x'; you answered: y"],
+    },
 ]
 
 
@@ -102,6 +152,9 @@ def main() -> None:
             app_client=c["app_client"],
             draw=c["draw"],
             elements=c.get("elements", False),
+            guide=c.get("guide", False),
+            pointer=c.get("pointer", False),
+            draw_visible=c.get("draw_visible", False),
         )
         prompts.append({**c, "prompt": text})
     contexts = []
@@ -127,6 +180,7 @@ def main() -> None:
             space=c["space"],
             elements=c.get("elements"),
             elements_truncated=c.get("elements_truncated", False),
+            guide=c.get("guide", False),
         )
         contexts.append({**c, "context": text})
     data = {"prompts": prompts, "contexts": contexts}

@@ -92,6 +92,12 @@ pub struct BrainConfig {
     pub app_client: bool,
     /// Background mode: input goes to one app, so system shortcuts are refused.
     pub background: bool,
+    /// Guide mode: the teaching prompt, and every line outside the guide
+    /// verbs is refused before the gate or the client sees it. A turn that
+    /// does not ask to inspect ends the run: the user acts next.
+    pub guide: bool,
+    /// The model sees its own drawings in the screenshots (`draw.visible`).
+    pub draw_visible: bool,
 }
 
 impl Default for BrainConfig {
@@ -115,6 +121,8 @@ impl Default for BrainConfig {
             draw: true,
             app_client: false,
             background: false,
+            guide: false,
+            draw_visible: false,
         }
     }
 }
@@ -346,6 +354,10 @@ pub(crate) struct State {
     repeat_blocked: Vec<String>,
     /// The element table shown to the model this turn.
     pub(crate) table: Option<Arc<ElementTable>>,
+    /// Guide: this turn asked to inspect, so another turn follows.
+    inspected: bool,
+    /// Guide: this turn had a line that was not refused.
+    showed: bool,
 }
 
 pub struct Brain {

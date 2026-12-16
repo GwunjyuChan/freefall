@@ -691,3 +691,27 @@ fn the_pointer_maps_into_the_frame_or_nowhere() {
     assert_eq!(pointer_in_frame(127.5, 0.0, &f, &displays), Some((127, 0)));
     assert_eq!(pointer_in_frame(128.0, 0.0, &f, &displays), None);
 }
+
+#[tokio::test]
+async fn guide_shows_and_answers_but_never_acts() {
+    let script = "answer \"Open Settings\"\nclick 5 5\npoint 10 10 \"here\"\n";
+    let create = json!({"capabilities": ["draw"], "modes": ["dry-run", "guide"]});
+    let mut c = client("guide", create, scripted(&[script, script])).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "how do I turn on dark mode?"})).await;
+    let answer = command(&mut c.ws).await;
+    assert_eq!(answer["line"], "answer \"Open Settings\"");
+    assert_eq!(answer["mode"], "guide");
+    ack(&mut c.ws, &answer, true).await;
+    // The click is refused before it gets a command id; the point still goes out.
+    let point = command(&mut c.ws).await;
+    assert_eq!(point["line"], "point 10 10 \"here\"");
+    ack(&mut c.ws, &point, true).await;
+    let done = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    let notes = done["notes"].to_string();
+    assert!(notes.contains("Open Settings"), "{notes}");
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Listening"})).await;
+    // A follow-up sees the earlier question and what was shown.
+    let hints = c.s.brain(true).unwrap().hints().join("\n");
+    assert!(hints.contains("User asked: 'how do I turn on dark mode?'; you answered: "), "{hints}");
+    assert!(hints.contains("click 5 5 (refused: guide mode never acts)"), "{hints}");
+}

@@ -13,7 +13,7 @@ use std::time::Duration;
 use rustfall_brain::brain::{Brain, BrainConfig, Confirm, ConfirmFuture, RunResult, RunStatus, Wire};
 use rustfall_brain::clock::SessionClock;
 use rustfall_brain::commands::keys::KeyHost;
-use rustfall_brain::commands::text::{char_printable, clen, py_strip, quote, take_chars};
+use rustfall_brain::commands::text::{char_printable, clen, py_repr, py_strip, quote, take_chars};
 use rustfall_brain::commands::{Command, MAX_TYPE_CHARS, describe_command, draw};
 use rustfall_brain::decide::{Decider, get_decider};
 use rustfall_brain::elements::ElementStore;
@@ -259,6 +259,8 @@ struct St {
     request_pointer: Option<(f64, f64)>,
     /// (session clock, dx, dy) of the last scroll that ran: "again".
     last_scroll: Option<(f64, i64, i64)>,
+    /// Guide mode: (question, what was said and shown), oldest first.
+    guide_history: Vec<(String, String)>,
 }
 
 pub struct Session {
@@ -281,6 +283,9 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// What the user reads when an instant command did not run, by error code.
+/// Earlier question/answer pairs a Guide follow-up sees.
+pub const GUIDE_HISTORY: usize = 6;
+
 const INSTANT_ERRORS: &[(&str, &str)] = &[
     (
         "open_scheme_refused",
@@ -1031,8 +1036,10 @@ impl Session {
             platform,
             app_client: true,
             background: mode == "background",
+            guide: mode == "guide",
             // Drawing is a client feature: only a client that says it draws gets shapes, cards and ink.
             draw: capabilities.contains("draw"),
+            draw_visible: capabilities.contains("draw.visible"),
             ..BrainConfig::default()
         };
         let ring: Arc<dyn FrameSource> = self.ring.clone();
@@ -1085,10 +1092,21 @@ impl Session {
             // In the prompt, never in the run log.
             b.add_hint(&hints::memory_hint(&memory), true);
         }
-        if planning && !earlier.is_empty() {
+        let guide = mode == "guide";
+        if planning && !guide && !earlier.is_empty() {
             b.add_hint(&hints::history_hint(&earlier), true);
         }
-        let _ = target;
+        let guide_history = self.st().guide_history.clone();
+        if guide && !guide_history.is_empty() {
+            let asked: Vec<String> = guide_history[guide_history.len().saturating_sub(GUIDE_HISTORY)..]
+                .iter()
+                .map(|(q, a)| format!("- User asked: {}; you answered: {a}", py_repr(q)))
+                .collect();
+            b.add_hint(
+                &format!("Earlier in this conversation (oldest first):\n{}", asked.join("\n")),
+                false,
+            );
+        }
         Ok(Arc::new(b))
     }
 
@@ -1223,12 +1241,6 @@ impl Session {
         }
         let mode = self.mode();
         self.validate_mode(&mode).map_err(bad)?;
-        if mode == "guide" {
-            return Err(SessionError::Failed {
-                code: "unavailable",
-                message: "Guide mode is not in Rustfall yet. Switch to Dry-run, Background or Drive.".into(),
-            });
-        }
         // Instant commands ("scroll down", "next tab", ...) run without a
         // model. A task re-activated from the list is always planned.
         if key.is_none() {
@@ -1354,6 +1366,7 @@ impl Session {
                         .filter(|e| !e.is_empty());
                     let why = match error {
                         Some(e) => e.to_string(),
+                        None if !failed.is_empty() && b.cfg.guide => "guide_mode".into(),
                         None if !failed.is_empty() => "blocked by the safety gate".into(),
                         None => "stopped".into(),
                     };
@@ -1432,6 +1445,22 @@ impl Session {
     }
 
     fn finished(&self, b: &Brain, t: &Task, result: &RunResult) {
+        if b.cfg.guide {
+            // What the follow-up questions see: the question and what was said and shown.
+            let shown = take_chars(&b.confirmed().join("; "), 600);
+            let shown = if shown.is_empty() { "(nothing)".to_string() } else { shown };
+            let mut st = self.st();
+            st.guide_history.push((take_chars(&t.title, 300), shown));
+            let extra = st.guide_history.len().saturating_sub(GUIDE_HISTORY);
+            st.guide_history.drain(..extra);
+        } else {
+            self.remember_outcome(b, t, result);
+        }
+        self.report_result(t, result);
+    }
+
+    /// Remember the task's outcome for follow-up requests (Memory).
+    fn remember_outcome(&self, b: &Brain, t: &Task, result: &RunResult) {
         let said = b.said();
         let said = said[said.len().saturating_sub(2)..].join(" ");
         let status = result.status.as_str();
@@ -1450,6 +1479,10 @@ impl Session {
             };
         }
         self.remember(t, &outcome);
+    }
+
+    fn report_result(&self, t: &Task, result: &RunResult) {
+        let status = result.status.as_str();
         // "asked": the model put a question to the user; the user answers
         // with a new request. Not a failure.
         if matches!(result.status, RunStatus::Done | RunStatus::Asked) {
