@@ -126,7 +126,10 @@ def utterances():
 def audio(rng):
     out = {"pcm": [], "resample": [], "wav": []}
     for pcm, rate in pcm_cases(rng):
-        out["pcm"].append({"pcm": pcm.hex(), "rate": rate, "rms": rms_dbfs(pcm), "heard": heard_speech(pcm, rate)})
+        # log10 differs in the last bit between libms (macOS vs glibc): round
+        # so the fixture is the same on every runner; the test allows 1e-9.
+        rms = round(rms_dbfs(pcm), 9)
+        out["pcm"].append({"pcm": pcm.hex(), "rate": rate, "rms": rms, "heard": heard_speech(pcm, rate)})
     for src, dst in ((24000, 16000), (16000, 24000), (44100, 16000), (16000, 16000), (8000, 16000), (24000, 7)):
         for n in (0, 1, 2, 7, 64):
             pcm = bytes(rng.randrange(256) for _ in range(2 * n))
