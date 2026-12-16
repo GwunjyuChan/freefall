@@ -715,3 +715,57 @@ async fn guide_shows_and_answers_but_never_acts() {
     assert!(hints.contains("User asked: 'how do I turn on dark mode?'; you answered: "), "{hints}");
     assert!(hints.contains("click 5 5 (refused: guide mode never acts)"), "{hints}");
 }
+
+fn mail_table(seq: u64) -> Value {
+    json!({"table": format!("t{seq}"), "frame_seq": seq, "frame": [128, 96], "elements": [
+        {"n": 1, "role": "AXButton", "x": 10, "y": 10, "w": 20, "h": 10, "title": "Compose"},
+    ]})
+}
+
+async fn mail_client(provider: Option<ProviderFactory>) -> Client {
+    let create = json!({"target_app": "Mail", "capabilities": ["routines"]});
+    let mut c = client("dry-run", create, provider).await;
+    send(&mut c.ws, "ax.elements", mail_table(17)).await;
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while c.s.elements.latest().is_none() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    c
+}
+
+#[tokio::test]
+async fn a_finished_task_offers_its_element_steps_as_a_routine() {
+    let mut c = mail_client(scripted(&["press #1\ndone \"composed\"\n"])).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "write to Jev"})).await;
+    let press = command(&mut c.ws).await;
+    assert_eq!(press["line"], "press #1");
+    ack(&mut c.ws, &press, true).await;
+    let done = command(&mut c.ws).await;
+    ack(&mut c.ws, &done, true).await;
+    let t = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    assert_eq!(
+        t["routine"],
+        json!({"request": "write to Jev", "target": "Mail",
+               "steps": [{"action": "press", "role": "AXButton", "label": "Compose"}]})
+    );
+}
+
+#[tokio::test]
+async fn a_named_routine_replays_on_the_live_table_without_a_model() {
+    // The planner would write nothing useful: the replay never calls it.
+    let mut c = mail_client(scripted(&["say \"no\"\n"])).await;
+    let plan = json!({"request": "write to Jev", "target": "Mail",
+                      "steps": [{"action": "press", "role": "AXButton", "label": "Compose"}]});
+    send(&mut c.ws, "routines.set", json!({"routines": [{"name": "Compose", "plan": plan}]})).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "unknown", "routine_only": true})).await;
+    until(&mut c.ws, "error", json!({"code": "bad_event"})).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "run compose", "routine_only": true})).await;
+    let press = command(&mut c.ws).await;
+    assert_eq!(press["line"], "press #1");
+    ack(&mut c.ws, &press, true).await;
+    let t = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    assert_eq!(t["notes"], json!(["Routine finished"]));
+}

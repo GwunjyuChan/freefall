@@ -9,6 +9,7 @@ pub mod dryrun;
 pub mod elements;
 pub mod instant;
 pub mod prompt;
+pub mod routines;
 pub mod safety;
 pub mod screen;
 pub mod tasks;

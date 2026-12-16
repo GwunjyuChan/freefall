@@ -177,7 +177,7 @@ impl Brain {
     }
 
     /// The smallest element of this turn's table under a point.
-    fn hit(&self, x: i64, y: i64) -> Option<Map<String, Value>> {
+    pub(crate) fn hit(&self, x: i64, y: i64) -> Option<Map<String, Value>> {
         let table = self.st().table.clone()?;
         table.hit(x, y).map(|(_, el)| el.clone())
     }

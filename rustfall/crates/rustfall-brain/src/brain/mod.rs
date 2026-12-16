@@ -11,6 +11,7 @@
 //! the element under the cursor.
 
 mod dispatch;
+mod replay;
 mod run;
 mod turn;
 mod wire;
@@ -35,6 +36,7 @@ use crate::commands::draw::DrawBudget;
 use crate::commands::{Command, MUTATING};
 use crate::decide::{Answer, DecideInput, Decider, Question};
 use crate::elements::{ElementStore, ElementTable};
+use crate::routines::Recording;
 use crate::prompt::Platform;
 use crate::safety::gate::{MODIFIER_KEYS, SafetyGate, Verdict};
 use crate::safety::killswitch::KillSwitch;
@@ -383,6 +385,8 @@ pub struct Brain {
     pub wire: Option<Arc<dyn Wire>>,
     /// Accessibility element tables from the client; None: coordinates only.
     pub elements: Option<Arc<ElementStore>>,
+    /// The steps of this task, kept to offer it as a routine when it ends well.
+    pub recording: Mutex<Option<Recording>>,
     recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
@@ -430,6 +434,7 @@ impl Brain {
             stops_on_refused_line: true,
             wire: None,
             elements: None,
+            recording: Mutex::new(None),
             recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),

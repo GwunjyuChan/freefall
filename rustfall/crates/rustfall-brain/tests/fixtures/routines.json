@@ -1,0 +1,1233 @@
+{
+ "table": {
+  "table": "t1",
+  "frame_seq": 4,
+  "frame": [
+   400,
+   300
+  ],
+  "elements": [
+   {
+    "n": 1,
+    "role": "AXButton",
+    "x": 10,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Compose"
+   },
+   {
+    "n": 2,
+    "role": "AXSearchField",
+    "x": 20,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Search"
+   },
+   {
+    "n": 3,
+    "role": "AXButton",
+    "x": 30,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Send"
+   },
+   {
+    "n": 4,
+    "role": "AXButton",
+    "x": 40,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Send"
+   },
+   {
+    "n": 5,
+    "role": "AXButton",
+    "x": 50,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Archive",
+    "enabled": false
+   },
+   {
+    "n": 6,
+    "role": "AXButton",
+    "x": 60,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Delete",
+    "dialog": "Delete all?"
+   },
+   {
+    "n": 7,
+    "role": "AXCheckBox",
+    "x": 70,
+    "y": 10,
+    "w": 8,
+    "h": 8,
+    "title": "Bold"
+   }
+  ]
+ },
+ "routines": [
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 2
+     },
+     {
+      "action": "plan"
+     }
+    ]
+   },
+   "payload": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 2
+     },
+     {
+      "action": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "payload": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": []
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ],
+    "extra": 1
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "enter my password",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail\n",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXGroup",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine action or role"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "drag",
+      "role": "AXButton",
+      "label": "Compose"
+     }
+    ]
+   },
+   "error": "invalid routine action or role"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": ""
+     }
+    ]
+   },
+   "error": "invalid routine label"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose",
+      "word": 1
+     }
+    ]
+   },
+   "error": "unexpected routine word"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose",
+      "x": 1
+     }
+    ]
+   },
+   "error": "unexpected routine field"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 3
+     }
+    ]
+   },
+   "error": "invalid routine word"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 1.0
+     }
+    ]
+   },
+   "error": "invalid routine word"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": true
+     }
+    ]
+   },
+   "error": "invalid routine word"
+  },
+  {
+   "input": {
+    "request": "search 42",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 2
+     }
+    ]
+   },
+   "error": "not a plain search term"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXTextField",
+      "label": "To",
+      "word": 2
+     }
+    ]
+   },
+   "error": "not a search field"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXTextField",
+      "label": "Search mail",
+      "word": 2
+     }
+    ]
+   },
+   "error": "not a search field"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Password",
+      "word": 2
+     }
+    ]
+   },
+   "error": "not a search field"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     "press"
+    ]
+   },
+   "error": "invalid routine step"
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "plan",
+      "role": "AXButton",
+      "label": "Go"
+     }
+    ]
+   },
+   "payload": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "plan",
+      "role": "AXButton",
+      "label": "Go"
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   "payload": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   }
+  }
+ ],
+ "resolved": [
+  {
+   "step": {
+    "action": "press",
+    "role": "AXButton",
+    "label": "Compose"
+   },
+   "line": "press #1"
+  },
+  {
+   "step": {
+    "action": "type",
+    "role": "AXSearchField",
+    "label": "Search",
+    "word": 2
+   },
+   "line": "type #2 \"Jev\""
+  },
+  {
+   "step": {
+    "action": "press",
+    "role": "AXButton",
+    "label": "Send"
+   },
+   "line": null
+  },
+  {
+   "step": {
+    "action": "press",
+    "role": "AXButton",
+    "label": "Archive"
+   },
+   "line": null
+  },
+  {
+   "step": {
+    "action": "press",
+    "role": "AXButton",
+    "label": "Delete"
+   },
+   "line": null
+  },
+  {
+   "step": {
+    "action": "focus",
+    "role": "AXCheckBox",
+    "label": "Bold"
+   },
+   "line": "focus #7"
+  },
+  {
+   "step": {
+    "action": "press",
+    "role": "AXButton",
+    "label": "Missing"
+   },
+   "line": null
+  },
+  {
+   "step": {
+    "action": "plan"
+   },
+   "line": null
+  }
+ ],
+ "recordings": [
+  {
+   "request": "search Jev",
+   "lines": [
+    "press #1",
+    "type #2 \"Jev\"",
+    "click 75 14"
+   ],
+   "hits": [
+    null,
+    null,
+    7
+   ],
+   "eligible": true,
+   "steps": [
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "type",
+     "role": "AXSearchField",
+     "label": "Search",
+     "word": 2
+    },
+    {
+     "action": "press",
+     "role": "AXCheckBox",
+     "label": "Bold"
+    }
+   ],
+   "candidate": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "press",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "type",
+      "role": "AXSearchField",
+      "label": "Search",
+      "word": 2
+     },
+     {
+      "action": "press",
+      "role": "AXCheckBox",
+      "label": "Bold"
+     }
+    ]
+   }
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "press #1",
+    "type \"Jev\""
+   ],
+   "hits": [
+    null,
+    null
+   ],
+   "eligible": false,
+   "steps": [
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    }
+   ],
+   "candidate": null
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "type #2 \"Bob\""
+   ],
+   "hits": [
+    null
+   ],
+   "eligible": false,
+   "steps": [],
+   "candidate": null
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "click 15 14 right",
+    "scroll 5 5 0 40",
+    "press cmd+f"
+   ],
+   "hits": [
+    1,
+    null,
+    null
+   ],
+   "eligible": true,
+   "steps": [
+    {
+     "action": "plan",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "plan"
+    },
+    {
+     "action": "plan"
+    }
+   ],
+   "candidate": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "plan",
+      "role": "AXButton",
+      "label": "Compose"
+     },
+     {
+      "action": "plan"
+     },
+     {
+      "action": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "say \"hi\"",
+    "click 65 14"
+   ],
+   "hits": [
+    null,
+    6
+   ],
+   "eligible": true,
+   "steps": [
+    {
+     "action": "plan"
+    }
+   ],
+   "candidate": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1",
+    "press #1"
+   ],
+   "hits": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "eligible": false,
+   "steps": [
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    },
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    }
+   ],
+   "candidate": null
+  },
+  {
+   "request": "my password please",
+   "lines": [
+    "press #1"
+   ],
+   "hits": [
+    null
+   ],
+   "eligible": true,
+   "steps": [
+    {
+     "action": "press",
+     "role": "AXButton",
+     "label": "Compose"
+    }
+   ],
+   "candidate": null
+  },
+  {
+   "request": "search Jev",
+   "lines": [
+    "focus #7",
+    "double 75 14"
+   ],
+   "hits": [
+    null,
+    7
+   ],
+   "eligible": true,
+   "steps": [
+    {
+     "action": "focus",
+     "role": "AXCheckBox",
+     "label": "Bold"
+    },
+    {
+     "action": "plan",
+     "role": "AXCheckBox",
+     "label": "Bold"
+    }
+   ],
+   "candidate": {
+    "request": "search Jev",
+    "target": "Mail",
+    "steps": [
+     {
+      "action": "focus",
+      "role": "AXCheckBox",
+      "label": "Bold"
+     },
+     {
+      "action": "plan",
+      "role": "AXCheckBox",
+      "label": "Bold"
+     }
+    ]
+   }
+  }
+ ]
+}
