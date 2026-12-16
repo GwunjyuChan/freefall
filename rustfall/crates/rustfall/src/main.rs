@@ -1,0 +1,358 @@
+//! `rustfall`: the Freefall brain in Rust, milestone M0.
+//!
+//! - `rustfall run --dry-run --provider ollama:qwen2.5vl:7b --frame shot.png --text "open settings"`
+//! - `rustfall models --provider ollama`
+//! - `rustfall providers`
+//! - `rustfall doctor --provider lmstudio:google/gemma-4-12b`
+//!
+//! Reads the same config as the Python brain (~/.config/freefall/config.toml,
+//! ./freefall.toml, FREEFALL_* and key env vars).
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::time::Duration;
+
+use clap::{Parser, Subcommand};
+use rustfall_brain::dryrun::{self, DryRunOptions, Event, Status};
+use rustfall_brain::lines::{Line, MUTATING};
+use rustfall_brain::prompt::{Platform, normalize_language};
+use rustfall_config::{Config, Env, ProcessEnv, load_config, split_spec};
+use rustfall_llm::registry::{VENDORS, resolve_vendor};
+use rustfall_llm::{Frame, Provider, get_provider};
+
+#[derive(Parser)]
+#[command(
+    name = "rustfall",
+    version,
+    about = "Freefall's brain in Rust (milestone M0: dry-run planning, model checks)"
+)]
+struct Cli {
+    /// Config file to read instead of ~/.config/freefall/config.toml and ./freefall.toml.
+    #[arg(long, global = true)]
+    config: Option<PathBuf>,
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Plan a task on a screenshot and print the commands. Nothing is executed.
+    Run {
+        /// vendor:model, e.g. ollama:qwen2.5vl:7b, lmstudio:<model>, mybox:<model> (default: config `provider`).
+        #[arg(long)]
+        provider: Option<String>,
+        /// The task, as the user would say it.
+        #[arg(long)]
+        text: String,
+        /// A PNG or JPEG screenshot to plan on. Optional with the fake provider.
+        #[arg(long)]
+        frame: Option<PathBuf>,
+        /// Plan only (the only mode in M0; kept for parity with `freefall run`).
+        #[arg(long, default_value_t = true)]
+        dry_run: bool,
+        /// Act on the screen. Not available in Rustfall yet.
+        #[arg(long)]
+        live: bool,
+        /// The OS the plan is for: macos, windows or linux (default: this OS).
+        #[arg(long)]
+        platform: Option<String>,
+        /// The user's language as an ISO 639-1 code (es, zh, pt-BR).
+        #[arg(long)]
+        language: Option<String>,
+        #[arg(long)]
+        max_turns: Option<u32>,
+        #[arg(long)]
+        max_tokens: Option<u32>,
+    },
+    /// List the models a provider actually has (Ollama also says which read images).
+    Models {
+        /// A vendor (ollama, lmstudio, openrouter, a [providers.NAME] name) or a vendor:model spec.
+        #[arg(long)]
+        provider: Option<String>,
+    },
+    /// List every provider: built in and from [providers.NAME] in config.
+    Providers,
+    /// Check config, keys and the model: does it answer, does it read images, how fast.
+    Doctor {
+        #[arg(long)]
+        provider: Option<String>,
+        /// Only check config and keys; send nothing.
+        #[arg(long)]
+        offline: bool,
+    },
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let env = ProcessEnv;
+    let cwd = std::env::current_dir().ok();
+    let (cfg, loaded) = match load_config(cli.config.as_deref(), cwd.as_deref(), &env) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    for w in &loaded.warnings {
+        eprintln!("{w}");
+    }
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime");
+    let result = rt.block_on(async {
+        match cli.cmd {
+            Cmd::Run {
+                provider,
+                text,
+                frame,
+                dry_run: _,
+                live,
+                platform,
+                language,
+                max_turns,
+                max_tokens,
+            } => {
+                run(
+                    &cfg, &env, provider, text, frame, live, platform, language, max_turns, max_tokens,
+                )
+                .await
+            }
+            Cmd::Models { provider } => models(&cfg, &env, provider).await,
+            Cmd::Providers => providers(&cfg, &env),
+            Cmd::Doctor { provider, offline } => doctor(&cfg, &env, &loaded, provider, offline).await,
+        }
+    });
+    match result {
+        Ok(code) => code,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+type Res = Result<ExitCode, String>;
+
+fn ms(d: Duration) -> String {
+    format!("{} ms", d.as_millis())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run(
+    cfg: &Config,
+    env: &dyn Env,
+    provider: Option<String>,
+    text: String,
+    frame: Option<PathBuf>,
+    live: bool,
+    platform: Option<String>,
+    language: Option<String>,
+    max_turns: Option<u32>,
+    max_tokens: Option<u32>,
+) -> Res {
+    if live {
+        return Err("--live is not in Rustfall yet (milestone M5); use `freefall run --live` for now".into());
+    }
+    let spec = provider.unwrap_or_else(|| cfg.provider.clone());
+    let p = get_provider(&spec, cfg, env).map_err(|e| e.to_string())?;
+    let platform = match platform.as_deref() {
+        None => Platform::local(),
+        Some(s) => Platform::parse(s).ok_or(format!("unknown platform {s:?}: use macos, windows or linux"))?,
+    };
+    let language = normalize_language(&language.unwrap_or_else(|| cfg.stt_language.clone()))?;
+    let frame = match frame {
+        Some(path) => {
+            let bytes = std::fs::read(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+            Frame::from_image_bytes(&bytes, cfg.max_edge, cfg.jpeg_quality)?
+        }
+        None if spec.starts_with("fake") => Frame::solid(1280, 800, [236, 236, 236]),
+        None => return Err("--frame PATH is required: Rustfall cannot capture the screen yet (milestone M5)".into()),
+    };
+    if !p.supports_images() {
+        eprintln!(
+            "note: {} is set to vision = false, so the model plans without the screenshot",
+            p.name()
+        );
+    }
+    let o = DryRunOptions {
+        task: text,
+        frame,
+        platform,
+        language,
+        max_turns: max_turns.unwrap_or_else(|| cfg.turns_for("dry-run")),
+        max_tokens: max_tokens.unwrap_or(cfg.max_tokens),
+    };
+    println!(
+        "dry run: {} ({}), screenshot {}x{}, coordinates in {}; nothing is executed",
+        p.name(),
+        p.format().map_or("scripted", |f| f.as_str()),
+        o.frame.width,
+        o.frame.height,
+        p.coordinate_space().as_str()
+    );
+    let outcome = dryrun::run(p.as_ref(), &o, |ev| match ev {
+        Event::Turn { turn, max_turns } => println!("turn {turn} of {max_turns}"),
+        Event::Line(Line::Command { verb, text }) => {
+            let tag = if MUTATING.contains(&verb.as_str()) {
+                "would run"
+            } else {
+                "plan"
+            };
+            println!("  {tag:>9}: {text}");
+        }
+        Event::Line(Line::Prose(text)) => println!("  {:>9}: {text}", "(prose)"),
+        Event::TurnDone {
+            first_token,
+            total,
+            tokens_in,
+            tokens_out,
+            ..
+        } => {
+            let first = first_token.map_or("-".into(), ms);
+            let toks = match (tokens_in, tokens_out) {
+                (Some(i), Some(o)) => format!(", {i} in / {o} out tokens"),
+                _ => String::new(),
+            };
+            println!("  first token {first}, turn {}{toks}", ms(total));
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    match outcome.status {
+        Status::Done(summary) => {
+            println!(
+                "result: done after {} turn(s), {} command(s): {summary}",
+                outcome.turns,
+                outcome.commands.len()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Status::NoCommands => {
+            println!("result: the model wrote no command lines in turn {}", outcome.turns);
+            Ok(ExitCode::FAILURE)
+        }
+        Status::OutOfTurns => {
+            println!(
+                "result: unfinished after {} turn(s), {} command(s)",
+                outcome.turns,
+                outcome.commands.len()
+            );
+            Ok(ExitCode::FAILURE)
+        }
+    }
+}
+
+async fn models(cfg: &Config, env: &dyn Env, provider: Option<String>) -> Res {
+    let spec = provider.unwrap_or_else(|| cfg.provider.clone());
+    let (vendor, _) = split_spec(&spec);
+    let list = rustfall_llm::models::list_models(&vendor, cfg, env)
+        .await
+        .map_err(|e| e.to_string())?;
+    if list.is_empty() {
+        println!("{vendor}: no models");
+        return Ok(ExitCode::SUCCESS);
+    }
+    for m in &list {
+        let tag = match m.vision {
+            Some(true) => "  (reads images)",
+            Some(false) => "  (text only)",
+            None => "",
+        };
+        println!("{vendor}:{}{tag}", m.id);
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn providers(cfg: &Config, env: &dyn Env) -> Res {
+    let mut names: Vec<String> = VENDORS
+        .iter()
+        .filter(|v| **v != "fake")
+        .map(|v| v.to_string())
+        .collect();
+    names.extend(cfg.providers.keys().cloned());
+    for name in names {
+        let Some((format, base_vendor)) = resolve_vendor(&name, cfg) else {
+            continue;
+        };
+        let url = cfg.base_url_unchecked(&base_vendor, env);
+        let origin = if cfg.providers.contains_key(&name) {
+            "config"
+        } else {
+            "built in"
+        };
+        println!("{name:<18} {:<17} {url:<52} {origin}", format.as_str());
+    }
+    println!("fake               scripted          (offline demo: fake:demo)");
+    Ok(ExitCode::SUCCESS)
+}
+
+async fn doctor(
+    cfg: &Config,
+    env: &dyn Env,
+    loaded: &rustfall_config::Loaded,
+    provider: Option<String>,
+    offline: bool,
+) -> Res {
+    if loaded.files.is_empty() {
+        println!("config: defaults (no config file)");
+    }
+    for f in &loaded.files {
+        println!("config: {}", f.display());
+    }
+    let spec = provider.unwrap_or_else(|| cfg.provider.clone());
+    let p: Box<dyn Provider> = match get_provider(&spec, cfg, env) {
+        Ok(p) => p,
+        Err(e) => {
+            println!("provider {spec}: FAIL {e}");
+            return Ok(ExitCode::FAILURE);
+        }
+    };
+    let (vendor, _) = split_spec(&spec);
+    println!(
+        "provider: {} ({})",
+        p.name(),
+        p.format().map_or("scripted", |f| f.as_str())
+    );
+    if !p.base_url().is_empty() {
+        println!("base URL: {}", p.base_url());
+    }
+    if let Some((_, base_vendor)) = resolve_vendor(&vendor, cfg) {
+        let key_vendor = if cfg.key_envs.contains_key(&base_vendor) {
+            base_vendor.clone()
+        } else {
+            "openai-compatible".into()
+        };
+        match cfg.api_key_source(&key_vendor, env) {
+            Some(name) => println!("key: from {name}"),
+            None if rustfall_llm::http::is_loopback_url(p.base_url()) => println!("key: none (local server)"),
+            None => println!(
+                "key: none set ({})",
+                cfg.key_envs.get(&key_vendor).map_or(String::new(), |e| e.join(" or "))
+            ),
+        }
+    }
+    println!("coordinates: {}", p.coordinate_space().as_str());
+    if offline {
+        return Ok(ExitCode::SUCCESS);
+    }
+    let r = rustfall_llm::probe::probe(p.as_ref()).await;
+    if let Some(err) = r.error {
+        println!("model: FAIL {err}");
+        return Ok(ExitCode::FAILURE);
+    }
+    let first = r.first_token.map_or("-".into(), ms);
+    println!(
+        "model: answers ({:?}), first token {first}, total {}",
+        r.reply.trim(),
+        ms(r.total)
+    );
+    if !p.supports_images() {
+        println!("images: not sent (vision = false in config)");
+    } else if r.sees_images {
+        println!("images: OK, the model named the colour of a test image");
+    } else {
+        println!("images: WARN, the model did not name the colour of a test image; it may not read screenshots");
+    }
+    Ok(ExitCode::SUCCESS)
+}

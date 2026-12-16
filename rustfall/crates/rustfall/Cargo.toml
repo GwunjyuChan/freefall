@@ -1,0 +1,23 @@
+[package]
+name = "rustfall"
+description = "Rustfall command line: run (dry-run), models, providers, doctor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "rustfall"
+path = "src/main.rs"
+
+[dependencies]
+rustfall-config.workspace = true
+rustfall-llm.workspace = true
+rustfall-brain.workspace = true
+clap.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
