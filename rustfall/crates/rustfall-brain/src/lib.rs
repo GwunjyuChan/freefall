@@ -1,6 +1,7 @@
 //! The Rustfall planner, ported piece by piece from `src/freefall/brain/`.
 
 pub mod act;
+pub mod brain;
 pub mod clock;
 pub mod commands;
 pub mod decide;

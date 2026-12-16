@@ -1114,6 +1114,7 @@ name = "rustfall-brain"
 version = "0.1.0"
 dependencies = [
  "futures-util",
+ "image",
  "regex",
  "rusqlite",
  "rustfall-config",

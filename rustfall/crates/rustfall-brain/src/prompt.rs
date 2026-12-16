@@ -5,6 +5,7 @@
 //! the Python code. Not ported yet: Guide mode, the pointer lane, element
 //! tables, per-app notes, task lists and transcripts.
 
+use crate::screen::DisplayGeometry;
 use rustfall_llm::CoordinateSpace;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,7 +219,8 @@ pub fn system_prompt(o: &PromptOptions) -> Result<String, String> {
     Ok(prompt)
 }
 
-/// One turn's user message (build_context, the parts ported so far).
+/// One turn's user message (build_context). Element tables, per-app notes
+/// and Guide mode arrive with `serve` (M2).
 #[derive(Clone, Debug)]
 pub struct TurnContext<'a> {
     pub task: &'a str,
@@ -226,36 +228,101 @@ pub struct TurnContext<'a> {
     pub height: u32,
     /// Session clock seconds at capture.
     pub t: f64,
+    /// The captured display, when known.
+    pub display: Option<DisplayGeometry>,
+    /// The brain runs on Windows: display sizes are pixels there, points elsewhere.
+    pub windows_brain: bool,
     pub turn: u32,
     pub max_turns: u32,
     pub held: &'a str,
     pub confirmed: &'a [String],
     pub feedback: &'a [String],
+    pub tasks_summary: &'a str,
+    pub notes: &'a [String],
+    pub transcript: &'a [String],
+    /// The pointer in screenshot pixels.
+    pub cursor_px: Option<(i64, i64)>,
+    pub hints: &'a [String],
     pub dry_run: bool,
     pub space: CoordinateSpace,
+}
+
+impl<'a> TurnContext<'a> {
+    /// A context with nothing but the task, the frame size and the turn.
+    pub fn new(task: &'a str, width: u32, height: u32, space: CoordinateSpace) -> Self {
+        Self {
+            task,
+            width,
+            height,
+            t: 0.0,
+            display: None,
+            windows_brain: cfg!(windows),
+            turn: 1,
+            max_turns: 1,
+            held: "none",
+            confirmed: &[],
+            feedback: &[],
+            tasks_summary: "",
+            notes: &[],
+            transcript: &[],
+            cursor_px: None,
+            hints: &[],
+            dry_run: false,
+            space,
+        }
+    }
+}
+
+fn tail<T>(items: &[T], n: usize) -> &[T] {
+    &items[items.len().saturating_sub(n)..]
 }
 
 pub fn build_context(c: &TurnContext<'_>) -> String {
     let grid = c.space == CoordinateSpace::Norm1000;
     let mut lines = vec![format!("Task: {}", c.task)];
-    let mut screen = format!("Screenshot: {}x{} px, captured at t={:.2}s", c.width, c.height, c.t);
+    if !c.transcript.is_empty() {
+        lines.push(format!(
+            "User said (latest last): {}",
+            tail(c.transcript, 5).join(" | ")
+        ));
+    }
+    if !c.tasks_summary.is_empty() && c.tasks_summary != "none" {
+        lines.push(format!("Tasks:\n{}", c.tasks_summary));
+    }
+    if !c.notes.is_empty() {
+        lines.push(format!("Notes: {}", tail(c.notes, 5).join(" | ")));
+    }
+    let mut screen = format!("Screenshot: {}x{} px", c.width, c.height);
+    if let Some(d) = &c.display {
+        let unit = if c.windows_brain { "px" } else { "pt" };
+        screen.push_str(&format!(
+            " of display {} ({:.0}x{:.0} {unit})",
+            d.display_id, d.width_pt, d.height_pt
+        ));
+    }
+    screen.push_str(&format!(", captured at t={:.2}s", c.t));
     if grid {
         screen.push_str("; write every X Y on the 0-1000 grid");
     }
     lines.push(screen);
+    if let Some((mut cx, mut cy)) = c.cursor_px {
+        if grid {
+            cx = (cx as f64 * 1000.0 / f64::from(c.width.max(1))).round_ties_even() as i64;
+            cy = (cy as f64 * 1000.0 / f64::from(c.height.max(1))).round_ties_even() as i64;
+        }
+        lines.push(format!("Cursor at: {cx} {cy}"));
+    }
     lines.push(format!("Held modifiers: {}", c.held));
     let confirmed = if c.confirmed.is_empty() {
         "none".to_string()
     } else {
-        c.confirmed[c.confirmed.len().saturating_sub(12)..].join("; ")
+        tail(c.confirmed, 12).join("; ")
     };
     lines.push(format!("Confirmed commands: {confirmed}"));
     if !c.feedback.is_empty() {
-        lines.push(format!(
-            "Feedback: {}",
-            c.feedback[c.feedback.len().saturating_sub(6)..].join(" | ")
-        ));
+        lines.push(format!("Feedback: {}", tail(c.feedback, 6).join(" | ")));
     }
+    lines.extend(c.hints.iter().cloned());
     if c.dry_run {
         lines.push(
             "Mode: dry-run. Commands are recorded, not executed, so the screenshot keeps showing the original \

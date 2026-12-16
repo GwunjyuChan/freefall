@@ -93,6 +93,89 @@
    "space": "pixels",
    "dry_run": false,
    "context": "Task: x\nScreenshot: 1280x800 px, captured at t=0.00s\nHeld modifiers: none\nConfirmed commands: press cmd+l\nTurn 2 of 10. Reply with command lines only."
+  },
+  {
+   "task": "reply to Ana",
+   "turn": 2,
+   "max_turns": 6,
+   "confirmed": [
+    "click 10 10 (ok)"
+   ],
+   "feedback": [
+    "note 0",
+    "note 1",
+    "note 2",
+    "note 3",
+    "note 4",
+    "note 5",
+    "note 6",
+    "note 7"
+   ],
+   "space": "pixels",
+   "dry_run": false,
+   "held": "shift, mouse:left",
+   "t": 12.3456,
+   "width": 1280,
+   "height": 831,
+   "display": [
+    1,
+    0.0,
+    0.0,
+    1512.0,
+    982.0,
+    2.0
+   ],
+   "transcript": [
+    "said 0",
+    "said 1",
+    "said 2",
+    "said 3",
+    "said 4",
+    "said 5",
+    "said 6"
+   ],
+   "tasks_summary": "#1 [active] reply to Ana\n#2 [queued] book flight",
+   "notes": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ],
+   "cursor": [
+    640,
+    415
+   ],
+   "hints": [
+    "Element under the cursor: button Send",
+    "User most likely means: Send at 1 2"
+   ],
+   "context": "Task: reply to Ana\nUser said (latest last): said 2 | said 3 | said 4 | said 5 | said 6\nTasks:\n#1 [active] reply to Ana\n#2 [queued] book flight\nNotes: n1 | n2 | n3 | n4 | n5\nScreenshot: 1280x831 px of display 1 (1512x982 pt), captured at t=12.35s\nCursor at: 640 415\nHeld modifiers: shift, mouse:left\nConfirmed commands: click 10 10 (ok)\nFeedback: note 2 | note 3 | note 4 | note 5 | note 6 | note 7\nElement under the cursor: button Send\nUser most likely means: Send at 1 2\nTurn 2 of 6. Reply with command lines only."
+  },
+  {
+   "task": "grid",
+   "turn": 1,
+   "max_turns": 3,
+   "confirmed": [],
+   "space": "norm1000",
+   "dry_run": false,
+   "width": 1000,
+   "height": 600,
+   "display": [
+    2,
+    -1920.0,
+    0.0,
+    1919.5,
+    1080.0,
+    1.0
+   ],
+   "tasks_summary": "none",
+   "cursor": [
+    1,
+    599
+   ],
+   "context": "Task: grid\nScreenshot: 1000x600 px of display 2 (1920x1080 pt), captured at t=0.00s; write every X Y on the 0-1000 grid\nCursor at: 1 998\nHeld modifiers: none\nConfirmed commands: none\nTurn 1 of 3. Reply with command lines only."
   }
  ]
 }

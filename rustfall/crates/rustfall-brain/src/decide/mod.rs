@@ -173,9 +173,25 @@ pub fn needs_replan() -> Question {
 
 /// Scripted answers for tests and offline benchmarks (decide/fake.py):
 /// question name -> probability, choice or score.
+#[derive(Default)]
 pub struct FakeDecider {
     pub answers: Map<String, Value>,
     pub delay: std::time::Duration,
+    /// The question names of every call, in order.
+    pub calls: std::sync::Mutex<Vec<Vec<String>>>,
+}
+
+impl FakeDecider {
+    pub fn new(answers: Value) -> Self {
+        Self {
+            answers: answers.as_object().cloned().unwrap_or_default(),
+            ..Default::default()
+        }
+    }
+
+    pub fn calls(&self) -> Vec<Vec<String>> {
+        self.calls.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
 }
 
 impl Decider for FakeDecider {
@@ -184,6 +200,10 @@ impl Decider for FakeDecider {
     }
 
     fn decide<'a>(&'a self, questions: &'a [Question], _input: DecideInput<'a>) -> DecideFuture<'a> {
+        self.calls
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(questions.iter().map(|q| q.name.clone()).collect());
         Box::pin(async move {
             if !self.delay.is_zero() {
                 tokio::time::sleep(self.delay).await;
@@ -261,6 +281,7 @@ pub fn get_decider(
             std::sync::Arc::new(FakeDecider {
                 answers,
                 delay: std::time::Duration::from_secs_f64(ms.max(0.0) / 1000.0),
+                ..Default::default()
             })
         }
         "openai_decisions" => {

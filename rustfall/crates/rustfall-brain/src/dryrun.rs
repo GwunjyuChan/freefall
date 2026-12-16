@@ -90,17 +90,12 @@ pub async fn run(
     for turn in 1..=max_turns {
         on_event(Event::Turn { turn, max_turns });
         let context = build_context(&TurnContext {
-            task: &o.task,
-            width: o.frame.width,
-            height: o.frame.height,
-            t: 0.0,
             turn,
             max_turns,
-            held: "none",
             confirmed: &confirmed,
             feedback: &feedback,
             dry_run: true,
-            space,
+            ..TurnContext::new(&o.task, o.frame.width, o.frame.height, space)
         });
         let req = Request {
             messages: vec![Message::system(prompt.clone()), Message::user(context)],

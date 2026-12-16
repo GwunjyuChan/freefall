@@ -175,7 +175,7 @@ pub enum Parsed {
 }
 
 /// The accessibility table the model was shown this turn.
-pub trait Elements {
+pub trait Elements: Sync {
     fn get(&self, n: i64) -> Option<&Map<String, Value>>;
     /// The table's id, carried with element commands.
     fn table(&self) -> Value {
@@ -861,6 +861,11 @@ impl<'a> LineParser<'a> {
             out.extend(self.line(&line[..line.len() - 1]));
         }
         out
+    }
+
+    /// Text after the last complete line.
+    pub fn pending(&self) -> &str {
+        &self.buffer
     }
 
     pub fn flush(&mut self) -> Vec<Parsed> {

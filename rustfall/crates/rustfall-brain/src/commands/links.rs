@@ -9,7 +9,7 @@ use super::text::printable;
 pub const REFUSED: &str = "open_scheme_refused: use an HTTP or HTTPS link or a mailto draft";
 pub const INVALID: &str = "open_invalid_url: check the address and encode spaces as %20";
 
-static SCHEME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-zA-Z][a-zA-Z0-9+.-]*:").unwrap());
+pub static SCHEME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-zA-Z][a-zA-Z0-9+.-]*:").unwrap());
 static BAD_CHARS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"[\s\x1c-\x1f\\"<>]"#).unwrap());
 static MAILTO_PATH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^@/:,;?&%]+@[\w.-]+$").unwrap());
 
