@@ -15,6 +15,10 @@ pub mod frame;
 pub mod http;
 pub mod models;
 pub mod probe;
+pub mod pyre;
+pub mod redact;
+#[rustfmt::skip]
+mod redact_rules;
 pub mod registry;
 pub mod sse;
 

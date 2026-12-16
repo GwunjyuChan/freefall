@@ -195,6 +195,84 @@ pub fn element_name(el: &Map<String, Value>) -> String {
         .to_string()
 }
 
+fn str_field<'a>(el: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
+    el.get(k).and_then(Value::as_str)
+}
+
+/// AXButton -> button, AXTextField -> textfield.
+pub fn element_role(el: &Map<String, Value>) -> String {
+    let r = match el.get("role") {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Null) | Some(Value::Bool(false)) | None => String::new(),
+        Some(v) => v.to_string(),
+    };
+    let r = r.strip_prefix("AX").unwrap_or(&r).to_lowercase();
+    if r.is_empty() { "element".into() } else { r }
+}
+
+/// `button "Send"`; an unnamed element by its nearest named ancestor
+/// (`button in "Message actions"`). Untrusted app text, name capped at 80.
+pub fn element_describe(el: &Map<String, Value>) -> String {
+    let name = element_name(el);
+    if !name.is_empty() {
+        return format!("{} {}", element_role(el), quote(&take_chars(&name, 80)));
+    }
+    if let Some(a) = str_field(el, "ancestor").map(py_strip).filter(|a| !a.is_empty()) {
+        return format!("{} in {}", element_role(el), quote(&take_chars(a, 80)));
+    }
+    element_role(el)
+}
+
+/// Every name the element goes by (title, label, placeholder, help, id), or
+/// its nearest named ancestor when it has none of its own.
+pub fn element_names(el: &Map<String, Value>) -> Vec<String> {
+    let mut out: Vec<String> = NAME_KEYS
+        .iter()
+        .filter_map(|k| str_field(el, k).map(py_strip))
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+        .collect();
+    if out.is_empty()
+        && let Some(a) = str_field(el, "ancestor").map(py_strip).filter(|a| !a.is_empty())
+    {
+        out.push(a.to_string());
+    }
+    out
+}
+
+/// The title and text of the dialog, sheet or alert the element sits in, or "".
+pub fn element_dialog(el: &Map<String, Value>) -> String {
+    str_field(el, "dialog").map(py_strip).unwrap_or("").to_string()
+}
+
+/// Verbs whose command carries an element of the table.
+pub fn element_ref_verb(verb: &str) -> bool {
+    ELEMENT_VERBS.contains(&verb) || verb == "el_point" || draw::ELEMENT_DRAW_VERBS.contains(&verb)
+}
+
+pub fn command_element(cmd: &Command) -> Option<&Map<String, Value>> {
+    if element_ref_verb(&cmd.verb) {
+        cmd.args.get("element").and_then(Value::as_object)
+    } else {
+        None
+    }
+}
+
+/// What an element id stands for (`button "Send"`), or "".
+pub fn element_text(cmd: &Command) -> String {
+    command_element(cmd).map(element_describe).unwrap_or_default()
+}
+
+/// The line plus what an element id stands for: `press #12 (button "Send")`.
+pub fn describe_command(cmd: &Command) -> String {
+    let what = element_text(cmd);
+    if what.is_empty() {
+        cmd.raw.clone()
+    } else {
+        format!("{} ({what})", cmd.raw)
+    }
+}
+
 static NUM_PREFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^-?\d+(?:\.\d+)?").unwrap());
 static PREFIX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[\s\x1c-\x1f]*(?:[-*•>]+[\s\x1c-\x1f]*|\d+[.)][\s\x1c-\x1f]+|`+)?").unwrap());

@@ -68,12 +68,17 @@ Python brain.
 
 ```
 crates/rustfall-config   config.toml, environment, base URL checks (config.py)
-crates/rustfall-llm      Provider trait, SSE, the four formats, fake, model lists, doctor probe (providers/)
+crates/rustfall-llm      Provider trait, SSE, the four formats, fake, model lists, doctor probe,
+                         redaction, Python-compatible regexes (providers/, redact.py)
 crates/rustfall-brain    prompt and turn context, the line parser with keys, links, drawings and the
-                         0-1000 grid, the dry-run loop (brain/, commands.py, draw.py, act/keys.py)
+                         0-1000 grid, the safety gate and offline decider, the dry-run loop
+                         (brain/, commands.py, draw.py, act/keys.py, safety/, decide/)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
+scripts/gen_safety_rules.py      the safety, decider and redaction patterns, as Rust constants
+scripts/gen_safety_fixtures.py   the Python gate's, decider's and redaction's results on a corpus
+scripts/gen_unicode_tables.py    casefold and letter scripts from Python's unicodedata
 ```
 
 The planner prompt and turn context are the Python brain's byte for byte:
@@ -82,7 +87,14 @@ code. The line parser is checked the same way: `tests/commands_parity.rs`
 parses about 3,600 lines (every command-like string in the Python tests plus
 seeded mutations) and 300 streamed replies, in pixels and on the 0-1000 grid,
 with and without an element table, as a macOS and a Windows brain, and must
-match the Python result exactly. `make ci-rust` fails when the fixtures are out of date
+match the Python result exactly. The safety gate is checked the same way
+(`tests/safety_parity.rs`): risk words, deny rules, field names and
+redaction on about 2,000 texts (the Python safety tests' strings plus
+lookalike letters, fullwidth forms, invisible characters and shell
+obfuscation), and 1,400 gate cases with held keys, targets and scripted
+deciders on macOS, Windows and Linux. The rules themselves are generated
+from the Python code, and `rustfall_llm::pyre` keeps Python's meaning of
+`\s`, `\w` and `\b`. `make ci-rust` fails when the fixtures are out of date
 (`make rustfall-fixtures` rewrites them). Dependencies are pinned exactly and
 locked, as in `clients/`.
 
@@ -105,8 +117,8 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | | Scope |
 |---|---|
 | M0 (done) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
-| M1a (this) | Full command parser (keys, links, drawings), coordinate grids, differential tests |
-| M1b | Safety gate, deciders, redaction, tasks; differential tests against the Python brain |
+| M1 (this) | Full command parser (keys, links, drawings), coordinate grids, safety gate, offline decider, redaction; differential tests against the Python brain |
+| M1c | Remote deciders, tasks, the live loop (`run --live`) |
 | M2 | `serve`: protocol v1 over WebSocket; the macOS app and the Rust clients run on Rustfall |
 | M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
 | M4 | Installers ship Rustfall instead of the bundled Python |

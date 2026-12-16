@@ -53,33 +53,7 @@ pub fn is_loopback_url(url: &str) -> bool {
     rustfall_config::is_loopback(&host_of(url))
 }
 
-/// Scrub known key values and common key shapes from text that may be shown
-/// or logged (redact.py, simplified: the key values themselves plus prefixes
-/// of well-known key formats).
-pub fn redact(text: &str, secrets: &[String]) -> String {
-    let mut out = text.to_string();
-    for s in secrets.iter().filter(|s| s.len() >= 8) {
-        out = out.replace(s.as_str(), "[redacted]");
-    }
-    const PREFIXES: &[&str] = &["sk-", "sk_", "AIza", "gsk_", "xai-", "pk-", "rk-"];
-    let mut result = String::with_capacity(out.len());
-    let mut token = String::new();
-    let flush = |token: &mut String, result: &mut String| {
-        let looks_secret = token.len() >= 20 && PREFIXES.iter().any(|p| token.starts_with(p));
-        result.push_str(if looks_secret { "[redacted]" } else { token });
-        token.clear();
-    };
-    for ch in out.chars() {
-        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
-            token.push(ch);
-        } else {
-            flush(&mut token, &mut result);
-            result.push(ch);
-        }
-    }
-    flush(&mut token, &mut result);
-    result
-}
+pub use crate::redact::redact;
 
 /// The error message from an error body, with credentials scrubbed; drops
 /// account ids and other echoed fields; keeps the error code.
