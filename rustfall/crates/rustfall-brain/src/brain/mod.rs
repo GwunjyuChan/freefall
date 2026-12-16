@@ -6,11 +6,11 @@
 //! ends, wait for the screen to react, then start the next turn with the
 //! newest frame, held keys and confirmed commands.
 //!
-//! Not here yet (they arrive with `serve`, M2): accessibility element tables,
-//! Guide mode, the pointer lane, per-app notes and grounding "this/that" on
-//! the element under the cursor.
+//! Not here yet: per-app notes and grounding "this/that" on the element
+//! under the cursor.
 
 mod dispatch;
+mod point;
 mod replay;
 mod run;
 mod turn;
@@ -387,6 +387,8 @@ pub struct Brain {
     pub elements: Option<Arc<ElementStore>>,
     /// The steps of this task, kept to offer it as a routine when it ends well.
     pub recording: Mutex<Option<Recording>>,
+    /// The pointer lane for `point "..."` lines; None: not available here.
+    pub pointer: Option<Arc<dyn crate::point::Pointer>>,
     recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
@@ -435,6 +437,7 @@ impl Brain {
             wire: None,
             elements: None,
             recording: Mutex::new(None),
+            pointer: None,
             recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),

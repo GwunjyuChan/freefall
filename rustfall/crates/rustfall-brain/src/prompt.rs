@@ -2,8 +2,8 @@
 //!
 //! The text is the Python brain's, byte for byte: `tests/prompt_parity.rs`
 //! compares it with fixtures that `scripts/gen_prompt_fixtures.py` writes from
-//! the Python code. Not ported yet: Guide mode, the pointer lane, element
-//! tables, per-app notes, task lists and transcripts.
+//! the Python code. Not ported yet: per-app notes, task lists and
+//! transcripts.
 
 use crate::screen::DisplayGeometry;
 use rustfall_llm::CoordinateSpace;

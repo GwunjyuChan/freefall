@@ -632,22 +632,8 @@ impl Brain {
         }
         let cmd = self.snap(cmd);
         if cmd.verb == "point" {
-            // The pointer lane arrives with `serve` (M2).
             assessment.cancel();
-            timing.extra.insert("verdict".into(), json!("allow"));
-            timing.dispatched_t = Some(self.clock.now());
-            timing.extra.insert("error".into(), json!("no_pointer"));
-            {
-                let mut st = self.st();
-                st.confirmed.push(format!("{} (error: no pointer lane)", cmd.raw));
-                st.feedback.push(
-                    "point is unavailable here: it needs FREEFALL_POINTER and a client with a target app. Use \
-                     click/move/scroll lines instead."
-                        .into(),
-                );
-            }
-            self.finish_timing(timing);
-            return;
+            return self.point_lane(cmd, timing, frame).await;
         }
         // A note belongs to the task at dispatch time.
         let mut note_task: Option<i64> = None;

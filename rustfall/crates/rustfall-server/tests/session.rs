@@ -64,6 +64,7 @@ fn server_config(cfg: Config, env: &[(&str, &str)], provider: Option<ProviderFac
         cfg,
         env: Box::new(env),
         provider,
+        pointer: None,
     })
 }
 
@@ -893,4 +894,162 @@ async fn the_unix_control_socket_answers_one_request_per_connection() {
     let mut line = String::new();
     BufReader::new(stream).read_line(&mut line).await.unwrap();
     assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), json!({"value": []}));
+}
+
+/// Runs its lines through the session brain (tests/test_pointer.py).
+struct ScriptedPointer {
+    lines: Vec<&'static str>,
+    calls: std::sync::Mutex<Vec<(String, bool)>>,
+}
+
+impl rustfall_brain::point::Pointer for ScriptedPointer {
+    fn name(&self) -> &str {
+        "scripted"
+    }
+
+    fn point<'a>(
+        &'a self,
+        instruction: &'a str,
+        _frames: &'a dyn FrameSource,
+        dispatch: &'a rustfall_brain::point::Dispatch<'a>,
+        _should_stop: &'a rustfall_brain::point::ShouldStop<'a>,
+        stop_after_press: bool,
+    ) -> rustfall_brain::point::PointFuture<'a> {
+        Box::pin(async move {
+            self.calls
+                .lock()
+                .unwrap()
+                .push((instruction.to_string(), stop_after_press));
+            for line in &self.lines {
+                if !dispatch(line.to_string()).await {
+                    return rustfall_brain::point::PointResult::new("stopped", "denied");
+                }
+            }
+            rustfall_brain::point::PointResult::new("done", "")
+        })
+    }
+}
+
+#[tokio::test]
+async fn a_background_point_line_goes_through_the_gate_and_the_client_line_by_line() {
+    let pointer = Arc::new(ScriptedPointer {
+        lines: vec!["move 50 40", "click 100 80"],
+        calls: std::sync::Mutex::new(Vec::new()),
+    });
+    let made = pointer.clone();
+    let mut sc = ServerConfig::new(config(), Box::new(BTreeMap::<String, String>::new()));
+    sc.pointer = Some(Box::new(move || {
+        made.clone() as Arc<dyn rustfall_brain::point::Pointer>
+    }));
+    let create = json!({"target_app": "FixtureApp", "capture": "app", "platform": "macos"});
+    let mut c = client_with(Arc::new(sc), "background", create).await;
+    let work = act(&c.s, &["point \"Click the Search button\""]);
+    let (mut sent, mut safety) = (Vec::new(), 0);
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while !work.is_finished() {
+            let Ok(Some(Ok(Message::Text(t)))) = tokio::time::timeout(Duration::from_millis(200), c.ws.next()).await
+            else {
+                continue;
+            };
+            let event: Value = serde_json::from_str(t.as_str()).unwrap();
+            let data = &event["data"];
+            match event["type"].as_str().unwrap() {
+                "computer.safety.started" => safety += 1,
+                "confirm.request" => {
+                    send(
+                        &mut c.ws,
+                        "confirm.reply",
+                        json!({"confirm_id": data["confirm_id"], "approved": true}),
+                    )
+                    .await
+                }
+                "computer.commands" => {
+                    let item = data["cmds"][0].clone();
+                    sent.push(item.clone());
+                    ack(&mut c.ws, &item, true).await;
+                }
+                _ => {}
+            }
+        }
+    })
+    .await
+    .unwrap();
+    let confirmed = work.await.unwrap();
+    let lines: Vec<(&str, &str)> = sent
+        .iter()
+        .map(|i| (i["line"].as_str().unwrap(), i["mode"].as_str().unwrap()))
+        .collect();
+    assert_eq!(lines, [("move 50 40", "background"), ("click 100 80", "background")]);
+    // Pixels, never a grid rewrite.
+    assert_eq!(
+        (&sent[1]["target"]["x"], &sent[1]["target"]["y"]),
+        (&json!(100), &json!(80))
+    );
+    // One gate per pointer line; the point line itself is never sent.
+    assert_eq!(safety, 2);
+    // Live mode: no stop after the press.
+    assert_eq!(
+        *pointer.calls.lock().unwrap(),
+        [("Click the Search button".to_string(), false)]
+    );
+    assert!(
+        confirmed
+            .last()
+            .unwrap()
+            .starts_with("point \"Click the Search button\" (pointer done"),
+        "{confirmed:?}"
+    );
+}
+
+#[tokio::test]
+async fn only_a_private_target_app_client_gets_the_pointer_lane() {
+    let cfg = Config {
+        pointer: "dexter:ws://127.0.0.1:8770/ws".into(),
+        ..config()
+    };
+    let session = |create: Value| {
+        let s = standalone(cfg.clone());
+        let mut d = json!({"modes": ["dry-run", "guide"]});
+        d.as_object_mut().unwrap().extend(create.as_object().unwrap().clone());
+        s.create(d.as_object().unwrap()).unwrap();
+        s
+    };
+    let has = |s: &Arc<Session>| s.brain(false).unwrap().pointer.is_some();
+    assert!(!has(&session(json!({}))), "no target app");
+    assert!(
+        !has(&session(json!({"target_app": "FixtureApp", "capture": "screen"}))),
+        "whole screen"
+    );
+    assert!(has(&session(json!({"target_app": "FixtureApp", "capture": "app"}))));
+    assert!(
+        has(&session(json!({"target_app": "FixtureApp"}))),
+        "older clients capture their app"
+    );
+    assert!(
+        !has(&session(json!({"target_app": "FixtureApp", "mode": "guide"}))),
+        "never in Guide"
+    );
+    let off = standalone(config());
+    off.create(
+        json!({"modes": ["dry-run"], "target_app": "FixtureApp"})
+            .as_object()
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(!has(&off), "off by default");
+    let bad = Config {
+        pointer: "dexter:ws://10.0.0.5:8765/ws".into(),
+        ..config()
+    };
+    let s = standalone(bad);
+    s.create(
+        json!({"modes": ["dry-run"], "target_app": "FixtureApp"})
+            .as_object()
+            .unwrap(),
+    )
+    .unwrap();
+    let Err(e) = s.brain(false) else {
+        panic!("a cleartext remote pointer must not build")
+    };
+    assert!(format!("{e:?}").contains("unencrypted"), "{e:?}");
 }

@@ -95,6 +95,9 @@ enum Cmd {
         decider: Option<String>,
         #[arg(long)]
         stt: Option<String>,
+        /// Pointer lane for `point` lines: dexter or dexter:ws://host:port/ws.
+        #[arg(long)]
+        pointer: Option<String>,
         /// Exit when standard input closes (for an app or a test that started
         /// this brain; FREEFALL_EXIT_WITH_APP=1 does the same).
         #[arg(long)]
@@ -147,9 +150,11 @@ fn main() -> ExitCode {
                 provider,
                 decider,
                 stt,
+                pointer,
                 exit_with_stdin,
             } => {
                 let mut cfg = cfg.clone();
+                cfg.pointer = pointer.unwrap_or(cfg.pointer);
                 cfg.provider = provider.unwrap_or(cfg.provider);
                 cfg.decider = decider.unwrap_or(cfg.decider);
                 cfg.stt = stt.unwrap_or(cfg.stt);
@@ -170,6 +175,17 @@ fn main() -> ExitCode {
 type Res = Result<ExitCode, String>;
 
 async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res {
+    let pointer = if rustfall_point::is_off(&cfg.pointer) {
+        None
+    } else {
+        match rustfall_point::pointer_url(&cfg.pointer, &cfg) {
+            Ok(url) => Some(url),
+            Err(e) => {
+                eprintln!("error: {e}");
+                return Ok(ExitCode::from(2));
+            }
+        }
+    };
     let listener = match tokio::net::TcpListener::bind((host, port)).await {
         Ok(l) => l,
         Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
@@ -192,8 +208,15 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     let _ = writeln!(out, "PORT {port}");
     let _ = writeln!(
         out,
-        "note: not in Rustfall yet: push to talk, Live and the pointer lane (use `freefall serve` for those)"
+        "note: not in Rustfall yet: push to talk and Live (use `freefall serve` for those)"
     );
+    if let Some(url) = pointer {
+        let _ = writeln!(
+            out,
+            "pointer lane: {} at {url} (used only by clients with a target app)",
+            cfg.pointer
+        );
+    }
     let _ = writeln!(
         out,
         "brain listening on ws://{host}:{port}/v1/session (provider={} decider={})",
@@ -456,6 +479,11 @@ async fn doctor(
         println!("images: OK, the model named the colour of a test image");
     } else {
         println!("images: WARN, the model did not name the colour of a test image; it may not read screenshots");
+    }
+    let (line, fix) = rustfall_point::check(cfg, env).await;
+    println!("pointer lane: {line}");
+    if let Some(fix) = fix {
+        println!("  fix: {fix}");
     }
     Ok(ExitCode::SUCCESS)
 }

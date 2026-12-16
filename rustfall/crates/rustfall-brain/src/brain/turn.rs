@@ -149,7 +149,7 @@ impl Brain {
             draw: self.cfg.draw,
             elements: shown.is_some(),
             guide: self.cfg.guide,
-            pointer: false,
+            pointer: self.pointer.is_some() && !self.cfg.guide,
             draw_visible: self.cfg.draw_visible,
         })
         .map_err(ProviderError::Config)?;
