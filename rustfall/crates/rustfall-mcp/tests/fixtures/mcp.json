@@ -1,0 +1,774 @@
+{
+ "protocol_versions": [
+  "2024-11-05",
+  "2025-03-26",
+  "2025-06-18",
+  "2025-11-25"
+ ],
+ "latest_protocol_version": "2025-11-25",
+ "capabilities": {
+  "experimental": {},
+  "prompts": {
+   "listChanged": false
+  },
+  "resources": {
+   "subscribe": false,
+   "listChanged": false
+  },
+  "tools": {
+   "listChanged": false
+  }
+ },
+ "server_name": "freefall",
+ "cases": [
+  {
+   "tool": "freefall_observe",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "observe"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"seq\": 7, \"label\": \"\\u00c9coute \\u2713\", \"mode\": \"dry-run\", \"tasks\": []}"
+     },
+     {
+      "type": "image",
+      "data": "/9j/AAAA",
+      "mimeType": "image/jpeg"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "jpeg": "/9j/AAAA",
+    "seq": 7,
+    "label": "Écoute ✓",
+    "mode": "dry-run",
+    "tasks": []
+   }
+  },
+  {
+   "tool": "freefall_observe",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "observe"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"seq\": 1, \"label\": \"x\", \"mode\": \"drive\", \"tasks\": [{\"id\": 1, \"f\": 0.25, \"n\": null}]}"
+     },
+     {
+      "type": "image",
+      "data": "AA==",
+      "mimeType": "image/jpeg"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "jpeg": "AA==",
+    "seq": 1,
+    "label": "x",
+    "mode": "drive",
+    "tasks": [
+     {
+      "id": 1,
+      "f": 0.25,
+      "n": null
+     }
+    ]
+   }
+  },
+  {
+   "tool": "freefall_run_task",
+   "arguments": {
+    "text": "open notes"
+   },
+   "requests": [
+    {
+     "op": "run_task",
+     "text": "open notes",
+     "mode": null,
+     "provider": null,
+     "decider": null
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"task_id\": 3,\n  \"mode\": \"background\"\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "task_id": 3,
+    "mode": "background"
+   }
+  },
+  {
+   "tool": "freefall_run_task",
+   "arguments": {
+    "text": "t",
+    "mode": "drive",
+    "provider": "ollama:x"
+   },
+   "requests": [
+    {
+     "op": "run_task",
+     "text": "t",
+     "mode": "drive",
+     "provider": "ollama:x",
+     "decider": null
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"task_id\": 4\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "task_id": 4
+   }
+  },
+  {
+   "tool": "freefall_run_task",
+   "arguments": {
+    "text": "t",
+    "mode": null
+   },
+   "requests": [
+    {
+     "op": "run_task",
+     "text": "t",
+     "mode": null,
+     "provider": null,
+     "decider": null
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"task_id\": 5,\n  \"title\": \"héllo\\n\\\"q\\\"\"\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "task_id": 5,
+    "title": "héllo\n\"q\""
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": 3
+   },
+   "requests": [
+    {
+     "op": "task_status",
+     "id": 3
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 3,\n  \"state\": \"done\",\n  \"notes\": [\n    \"a\",\n    \"b\"\n  ],\n  \"x\": {},\n  \"y\": []\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "id": 3,
+    "state": "done",
+    "notes": [
+     "a",
+     "b"
+    ],
+    "x": {},
+    "y": []
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": "12"
+   },
+   "requests": [
+    {
+     "op": "task_status",
+     "id": 12
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 12\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "id": 12
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": 4.0
+   },
+   "requests": [
+    {
+     "op": "task_status",
+     "id": 4
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 4\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "id": 4
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": true
+   },
+   "requests": [
+    {
+     "op": "task_status",
+     "id": 1
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 1\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "id": 1
+   }
+  },
+  {
+   "tool": "freefall_tasks",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "tasks"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 1,\n  \"title\": \"a\"\n}"
+     },
+     {
+      "type": "text",
+      "text": "{\n  \"id\": 2,\n  \"title\": \"ñ\",\n  \"f\": 1.5\n}"
+     }
+    ],
+    "structuredContent": {
+     "result": [
+      {
+       "id": 1,
+       "title": "a"
+      },
+      {
+       "id": 2,
+       "title": "ñ",
+       "f": 1.5
+      }
+     ]
+    },
+    "isError": false
+   },
+   "reply": [
+    {
+     "id": 1,
+     "title": "a"
+    },
+    {
+     "id": 2,
+     "title": "ñ",
+     "f": 1.5
+    }
+   ]
+  },
+  {
+   "tool": "freefall_tasks",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "tasks"
+    }
+   ],
+   "result": {
+    "content": [],
+    "structuredContent": {
+     "result": []
+    },
+    "isError": false
+   },
+   "reply": []
+  },
+  {
+   "tool": "freefall_act",
+   "arguments": {
+    "lines": [
+     "click 1 2",
+     "type \"é\""
+    ]
+   },
+   "requests": [
+    {
+     "op": "act",
+     "lines": [
+      "click 1 2",
+      "type \"é\""
+     ]
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "ok: click 1 2"
+     },
+     {
+      "type": "text",
+      "text": "denied: type"
+     }
+    ],
+    "structuredContent": {
+     "result": [
+      "ok: click 1 2",
+      "denied: type"
+     ]
+    },
+    "isError": false
+   },
+   "reply": [
+    "ok: click 1 2",
+    "denied: type"
+   ]
+  },
+  {
+   "tool": "freefall_act",
+   "arguments": {
+    "lines": []
+   },
+   "requests": [
+    {
+     "op": "act",
+     "lines": []
+    }
+   ],
+   "result": {
+    "content": [],
+    "structuredContent": {
+     "result": []
+    },
+    "isError": false
+   },
+   "reply": []
+  },
+  {
+   "tool": "freefall_point",
+   "arguments": {
+    "instruction": "Click the \"Apply\" button \\ now"
+   },
+   "requests": [
+    {
+     "op": "act",
+     "lines": [
+      "point \"Click the \\\"Apply\\\" button \\\\ now\""
+     ]
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "click 4 5 (Dexter)"
+     }
+    ],
+    "structuredContent": {
+     "result": [
+      "click 4 5 (Dexter)"
+     ]
+    },
+    "isError": false
+   },
+   "reply": [
+    "click 4 5 (Dexter)"
+   ]
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "name": "open",
+      "kind": "choice",
+      "instructions": "Which tab?",
+      "options": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   "requests": [
+    {
+     "op": "decide",
+     "questions": [
+      {
+       "name": "open",
+       "kind": "choice",
+       "instructions": "Which tab?",
+       "options": [
+        "a",
+        "b"
+       ],
+       "levels": null
+      }
+     ]
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"name\": \"open\",\n  \"kind\": \"choice\",\n  \"choice\": \"a\"\n}"
+     }
+    ],
+    "structuredContent": {
+     "result": [
+      {
+       "name": "open",
+       "kind": "choice",
+       "choice": "a"
+      }
+     ]
+    },
+    "isError": false
+   },
+   "reply": [
+    {
+     "name": "open",
+     "kind": "choice",
+     "choice": "a"
+    }
+   ]
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "name": "p",
+      "kind": "score",
+      "instructions": "i",
+      "levels": 3
+     }
+    ]
+   },
+   "requests": [
+    {
+     "op": "decide",
+     "questions": [
+      {
+       "name": "p",
+       "kind": "score",
+       "instructions": "i",
+       "options": null,
+       "levels": 3
+      }
+     ]
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"name\": \"p\",\n  \"score\": 1.0\n}"
+     }
+    ],
+    "structuredContent": {
+     "result": [
+      {
+       "name": "p",
+       "score": 1.0
+      }
+     ]
+    },
+    "isError": false
+   },
+   "reply": [
+    {
+     "name": "p",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "tool": "freefall_stop",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "stop"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"stopped\": true\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "stopped": true
+   }
+  },
+  {
+   "tool": "freefall_set_mode",
+   "arguments": {
+    "mode": "guide"
+   },
+   "requests": [
+    {
+     "op": "set_mode",
+     "mode": "guide"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"mode\": \"guide\"\n}"
+     }
+    ],
+    "isError": false
+   },
+   "reply": {
+    "mode": "guide"
+   }
+  },
+  {
+   "tool": "freefall_stop",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "stop"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Error executing tool freefall_stop: busy, stop the active task first"
+     }
+    ],
+    "isError": true
+   },
+   "error": "busy, stop the active task first"
+  },
+  {
+   "tool": "freefall_observe",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "observe"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Error executing tool freefall_observe: no screen frame"
+     }
+    ],
+    "isError": true
+   },
+   "error": "no screen frame"
+  },
+  {
+   "tool": "freefall_tasks",
+   "arguments": {},
+   "requests": [
+    {
+     "op": "tasks"
+    }
+   ],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Error executing tool freefall_tasks: unknown op"
+     }
+    ],
+    "isError": true
+   },
+   "error": "unknown op"
+  },
+  {
+   "tool": "freefall_nope",
+   "arguments": {},
+   "requests": [],
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Unknown tool: freefall_nope"
+     }
+    ],
+    "isError": true
+   },
+   "reply": null
+  }
+ ],
+ "invalid": [
+  {
+   "tool": "freefall_run_task",
+   "arguments": {}
+  },
+  {
+   "tool": "freefall_run_task",
+   "arguments": {
+    "text": 3
+   }
+  },
+  {
+   "tool": "freefall_run_task",
+   "arguments": {
+    "text": "t",
+    "mode": "fast"
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": "x"
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": 4.5
+   }
+  },
+  {
+   "tool": "freefall_task_status",
+   "arguments": {
+    "id": null
+   }
+  },
+  {
+   "tool": "freefall_act",
+   "arguments": {
+    "lines": "click 1 2"
+   }
+  },
+  {
+   "tool": "freefall_act",
+   "arguments": {
+    "lines": [
+     1
+    ]
+   }
+  },
+  {
+   "tool": "freefall_point",
+   "arguments": {}
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "name": "q",
+      "kind": "maybe",
+      "instructions": "i"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "name": "q",
+      "kind": "score",
+      "instructions": "i",
+      "levels": 1
+     }
+    ]
+   }
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "name": "q",
+      "kind": "score",
+      "instructions": "i",
+      "levels": 11
+     }
+    ]
+   }
+  },
+  {
+   "tool": "freefall_decide",
+   "arguments": {
+    "questions": [
+     {
+      "kind": "predicate",
+      "instructions": "i"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "freefall_set_mode",
+   "arguments": {
+    "mode": "fast"
+   }
+  },
+  {
+   "tool": "freefall_set_mode",
+   "arguments": {}
+  }
+ ]
+}

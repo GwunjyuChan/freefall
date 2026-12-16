@@ -92,6 +92,11 @@ impl Brain {
             (tasks.summary().unwrap_or_default(), notes)
         };
         let held = self.executor.held().describe();
+        // Read before the state lock: the notes file is the user's, on disk.
+        let app_notes = self
+            .app_notes
+            .as_ref()
+            .and_then(|n| n.for_app(self.notes_app().as_deref()));
         let (context, logged, images) = {
             let mut st = self.st();
             if !st.extra_images.is_empty() {
@@ -132,10 +137,17 @@ impl Brain {
                 elements: &element_lines,
                 elements_truncated: shown.as_ref().is_some_and(|t| t.truncated),
                 guide: self.cfg.guide,
+                app_notes: app_notes.as_ref(),
                 ..TurnContext::new(&st.task, frame.width(), frame.height(), self.space)
             };
             let context = build_context(&base);
-            let logged = build_context(&TurnContext { hints: &public, ..base });
+            // Private hints (the user's memory) and per-app notes reach the
+            // model but never the run log.
+            let logged = build_context(&TurnContext {
+                hints: &public,
+                app_notes: None,
+                ..base
+            });
             st.feedback.clear();
             let mut images: Vec<rustfall_llm::Frame> = frames.iter().map(|f| f.image.clone()).collect();
             images.extend(st.extra_images.drain(..).map(|f| f.image));

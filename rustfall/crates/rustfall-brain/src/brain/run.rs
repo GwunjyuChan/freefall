@@ -155,6 +155,14 @@ impl Brain {
         self.wire.as_ref().and_then(|w| w.frontmost_app())
     }
 
+    /// The app whose notes this turn may see (None: no notes): the target
+    /// app when the session has one (input goes only there), else the app
+    /// the client reports in front.
+    pub fn notes_app(&self) -> Option<String> {
+        let w = self.wire.as_ref()?;
+        w.target_app().filter(|a| !a.is_empty()).or_else(|| w.frontmost_app())
+    }
+
     /// After `open "X"`: why the screen does not show X in front, or None.
     fn app_check(&self) -> Option<String> {
         let opened = self.st().opened.clone()?;

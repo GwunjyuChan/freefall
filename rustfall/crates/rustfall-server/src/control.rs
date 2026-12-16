@@ -59,6 +59,19 @@ pub fn control_dir() -> std::io::Result<PathBuf> {
     Ok(dir)
 }
 
+/// Where a client finds the control channel of the brain on `port`. Unlike
+/// [`control_path`] it never creates ~/.freefall: no folder, no brain.
+pub fn find_control_path(port: u16) -> std::io::Result<PathBuf> {
+    let dir = home()
+        .ok_or_else(|| std::io::Error::other("no home directory"))?
+        .join(".freefall");
+    if !dir.exists() {
+        let ext = if cfg!(windows) { "json" } else { "sock" };
+        return Ok(dir.join(format!("control-{port}.{ext}")));
+    }
+    control_path(port)
+}
+
 /// Where the control channel for the brain on `port` lives.
 pub fn control_path(port: u16) -> std::io::Result<PathBuf> {
     let ext = if cfg!(windows) { "json" } else { "sock" };

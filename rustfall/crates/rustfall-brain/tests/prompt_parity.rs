@@ -60,6 +60,9 @@ fn turn_contexts_match_python() {
             .as_array()
             .map(|c| (c[0].as_i64().unwrap(), c[1].as_i64().unwrap()));
         let elements = strings(&case["elements"]);
+        let app_notes = case["app_notes"]
+            .as_array()
+            .map(|a| (a[0].as_str().unwrap().to_string(), strings(&a[1])));
         let got = build_context(&TurnContext {
             t: case["t"].as_f64().unwrap_or(0.0),
             display,
@@ -78,6 +81,7 @@ fn turn_contexts_match_python() {
             elements: &elements,
             elements_truncated: case["elements_truncated"].as_bool().unwrap_or(false),
             guide: case["guide"].as_bool().unwrap_or(false),
+            app_notes: app_notes.as_ref(),
             ..TurnContext::new(
                 case["task"].as_str().unwrap(),
                 case["width"].as_u64().unwrap_or(1280) as u32,

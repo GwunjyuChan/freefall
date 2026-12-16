@@ -88,6 +88,8 @@ crates/rustfall-point   the pointer lane: dexter-server wire format, gestures to
                          client (point/)
 crates/rustfall-voice   push to talk: speech to text (cloud services, a local Whisper server),
                          silence, transcript cleanup, stop words (audio/)
+crates/rustfall-mcp     `rustfall mcp`: the running brain's tools for MCP clients over stdio or
+                         HTTP on 127.0.0.1 (mcp/)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
@@ -100,6 +102,8 @@ scripts/gen_instant_fixtures.py  the Python instant-command grammar and plans on
 scripts/gen_routine_fixtures.py  the Python routine steps, recordings and catalogs
 scripts/gen_point_fixtures.py    the Python pointer lane's wire bytes, decoding, gestures and URL rules
 scripts/gen_voice_fixtures.py    the Python transcript cleanup, stop words, audio helpers and STT requests
+scripts/gen_app_notes_fixtures.py  the Python per-app notes store: names, caps, file format, cleanup
+scripts/gen_mcp_fixtures.py      the Python MCP server's tool list (src/tools.json) and tool results
 scripts/fake_brain.sh            Rustfall in place of clients/scripts/fake_brain.py for the client tests
 scripts/gen_unicode_tables.py    casefold and letter scripts from Python's unicodedata
 ```
@@ -156,13 +160,12 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 | M2b (done) | Instant commands ("scroll down", "next tab", "click": no model call) and accessibility element tables (`press #N`, `point` snapping to elements, app state for the done check); the Rust clients' end-to-end tests run against Rustfall in CI (`make e2e-rustfall`) |
 | M2c (done) | Guide mode (answer, point and draw; never acts), routines (a finished task's element steps recorded, named routines replayed on the live element table without a model, then handed to the planner), the MCP control channel (`~/.freefall/control-PORT.sock`, a token file on Windows) |
 | M2d (done) | The pointer lane: `point "..."` lines go to a dexter-server (protocol 106, msgpack over WebSocket), which streams back mouse steps that run as ordinary gated lines; `--pointer`, `FREEFALL_POINTER`, the doctor's probe |
-| M3a (this) | Push to talk: cloud speech to text (OpenAI, Groq, Gemini, DeepSeek, any OpenAI-compatible server) or a Whisper server on 127.0.0.1 (audio stays on the machine), silence skipped, noise tags dropped, spoken stop words; the doctor's voice line |
-| M3b | App notes and the MCP server (`rustfall mcp`) |
+| M3a (done) | Push to talk: cloud speech to text (OpenAI, Groq, Gemini, DeepSeek, any OpenAI-compatible server) or a Whisper server on 127.0.0.1 (audio stays on the machine), silence skipped, noise tags dropped, spoken stop words; the doctor's voice line |
+| M3b (this) | Per-app notes (`rustfall notes`, the same ~/.freefall/app-notes.json as Freefall; sent only for the target or frontmost app) and the MCP server (`rustfall mcp`, stdio or `--http 127.0.0.1:PORT` with FREEFALL_MCP_TOKEN). MCP needs a running brain with a connected app: unlike `freefall mcp` it cannot capture the screen itself yet |
 | M3c | Live mode |
 | Later in M3 | On-device speech models (Parakeet, Canary, Whisper via ONNX); until then use `whisper-local` |
 | M4 | Installers ship Rustfall instead of the bundled Python |
 | M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |
 | M6 | The macOS app in Rust: menu bar, settings (any local model), permissions, voice shortcut, overlay, signing |
 
-Not yet: per-app notes,
-the ChatGPT plan (Codex CLI), realtime and Live providers, tool calls.
+Not yet: the ChatGPT plan (Codex CLI), realtime and Live providers, tool calls.

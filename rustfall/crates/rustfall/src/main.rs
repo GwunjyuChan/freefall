@@ -13,6 +13,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
+mod mcp;
+mod notes;
+
 use clap::{Parser, Subcommand};
 use rustfall_brain::commands::{MUTATING, describe_command};
 use rustfall_brain::dryrun::{self, DryRunOptions, Event, Status};
@@ -103,6 +106,21 @@ enum Cmd {
         #[arg(long)]
         exit_with_stdin: bool,
     },
+    /// Per-app notes: instructions the model follows in one app only.
+    Notes {
+        /// One JSON object (Freefall.app reads it).
+        #[arg(long)]
+        json: bool,
+        #[command(subcommand)]
+        cmd: Option<notes::NotesCmd>,
+    },
+    /// Expose the running brain's tools to MCP clients over stdio, or over
+    /// HTTP on 127.0.0.1 with --http (needs FREEFALL_MCP_TOKEN).
+    Mcp {
+        /// 127.0.0.1:PORT for streamable HTTP instead of stdio.
+        #[arg(long, value_name = "127.0.0.1:8766")]
+        http: Option<String>,
+    },
 }
 
 fn main() -> ExitCode {
@@ -112,6 +130,9 @@ fn main() -> ExitCode {
     let (cfg, loaded) = match load_config(cli.config.as_deref(), cwd.as_deref(), &env) {
         Ok(v) => v,
         Err(e) => {
+            if let Cmd::Notes { json: true, .. } = cli.cmd {
+                return notes::config_error_json(&e);
+            }
             eprintln!("error: {e}");
             return ExitCode::from(2);
         }
@@ -161,6 +182,8 @@ fn main() -> ExitCode {
                 let with_app = env.get("FREEFALL_EXIT_WITH_APP").as_deref() == Some("1");
                 serve(cfg, &host, port, exit_with_stdin || with_app).await
             }
+            Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, cmd, json)),
+            Cmd::Mcp { http } => mcp::run(http).await,
         }
     });
     match result {
@@ -232,7 +255,7 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
         cfg,
         Box::new(ProcessEnv),
     )));
-    // `freefall mcp` reaches the app's session through this channel. The
+    // `rustfall mcp` (or `freefall mcp`) reaches the app's session through this channel. The
     // brain still serves the app without it.
     let _control = match rustfall_server::control::start(hub.clone(), port).await {
         Ok(c) => Some(c),

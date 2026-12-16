@@ -33,6 +33,10 @@ pub trait Wire: Send + Sync {
     fn client_focus(&self) -> Option<Map<String, Value>>;
     /// The frontmost app the client last reported.
     fn frontmost_app(&self) -> Option<String>;
+    /// The one app this session's input goes to, when it has one.
+    fn target_app(&self) -> Option<String> {
+        None
+    }
     /// A line that may move keyboard focus just ran.
     fn focus_moved(&self);
     /// Send every task's state (`task.updated`).

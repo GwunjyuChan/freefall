@@ -196,6 +196,11 @@ pub struct Config {
     pub pointer_guard_box: String,
     /// ws:// to another host (frames cross the network unencrypted).
     pub dexter_allow_cleartext: bool,
+    /// Where notes, tasks and the control endpoint live (`~` is expanded).
+    pub data_dir: String,
+    /// Per-app notes (data_dir/app-notes.json, `rustfall notes`) go to the
+    /// model; a client can turn them off per session.
+    pub app_notes: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -245,6 +250,8 @@ impl Default for Config {
             pointer_max_presses: 2,
             pointer_guard_box: String::new(),
             dexter_allow_cleartext: false,
+            data_dir: "~/.freefall".into(),
+            app_notes: true,
         }
     }
 }
@@ -603,6 +610,8 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "pointer_max_presses" => cfg.pointer_max_presses = as_uint(&key, value)? as u32,
             "pointer_guard_box" => cfg.pointer_guard_box = as_str(&key, value)?,
             "dexter_allow_cleartext" => cfg.dexter_allow_cleartext = as_bool(&key, value)?,
+            "data_dir" => cfg.data_dir = as_str(&key, value)?,
+            "app_notes" => cfg.app_notes = as_bool(&key, value)?,
             // Every other key belongs to a part of the Python brain that is
             // not ported yet; accepted so one file serves both brains.
             _ => {}
@@ -655,6 +664,23 @@ fn untrusted(mut data: Table, warn: &mut Vec<String>) -> Table {
         }
     }
     data
+}
+
+impl Config {
+    /// `data_dir` with a leading `~` replaced by the home folder.
+    pub fn data_path(&self, env: &dyn Env) -> PathBuf {
+        let home = env
+            .get(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
+            .filter(|h| !h.is_empty());
+        let d = self.data_dir.as_str();
+        match (d.strip_prefix('~'), home) {
+            (Some(""), Some(h)) => PathBuf::from(h),
+            (Some(rest), Some(h)) if rest.starts_with(['/', std::path::MAIN_SEPARATOR]) => {
+                Path::new(&h).join(&rest[1..])
+            }
+            _ => PathBuf::from(d),
+        }
+    }
 }
 
 /// The user config path: `~/.config/freefall/config.toml`.
@@ -712,6 +738,13 @@ pub fn load_config(path: Option<&Path>, cwd: Option<&Path>, env: &dyn Env) -> Re
         }
     }
     apply_env(&mut cfg, env)?;
+    // Path("") is the current directory. Only store notes, tasks or logs
+    // there if the user chose it explicitly (e.g. ".").
+    if cfg.data_dir.trim().is_empty() {
+        return Err(invalid(
+            "data_dir cannot be blank (check FREEFALL_DATA_DIR or the config file)",
+        ));
+    }
     // A zero-length ring drops every frame; a turn needs at least one.
     if cfg.ring_size < 1 {
         return Err(invalid(
@@ -791,6 +824,12 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     }
     if let Some(v) = env.get("FREEFALL_CONFIRMATIONS") {
         cfg.confirmations = flag(&v);
+    }
+    if let Some(v) = env.get("FREEFALL_DATA_DIR") {
+        cfg.data_dir = v;
+    }
+    if let Some(v) = env.get("FREEFALL_APP_NOTES") {
+        cfg.app_notes = flag(&v);
     }
     // The pointer lane's variables count only when set to something.
     let set = |name: &str| env.get(name).filter(|v| !v.is_empty());
