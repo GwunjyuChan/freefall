@@ -327,7 +327,8 @@ mod tests {
     #[test]
     fn schema_matches_python() {
         let py = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/freefall/tasks/__init__.py");
-        let src = std::fs::read_to_string(py).unwrap();
+        // A Windows checkout may have CRLF line endings.
+        let src = std::fs::read_to_string(py).unwrap().replace("\r\n", "\n");
         let start = src.find("SCHEMA = \"\"\"").unwrap() + "SCHEMA = \"\"\"".len();
         let end = start + src[start..].find("\"\"\"").unwrap();
         assert_eq!(&src[start..end], SCHEMA);
