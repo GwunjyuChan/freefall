@@ -40,6 +40,8 @@ static CC: LazyLock<Regex> = LazyLock::new(|| category("Cc"));
 static CF: LazyLock<Regex> = LazyLock::new(|| category("Cf"));
 static ND: LazyLock<Regex> = LazyLock::new(|| category("Nd"));
 static L: LazyLock<Regex> = LazyLock::new(|| category("L"));
+static N: LazyLock<Regex> = LazyLock::new(|| category("N"));
+static P: LazyLock<Regex> = LazyLock::new(|| category("P"));
 
 fn is(re: &Regex, c: char) -> bool {
     re.is_match(c.encode_utf8(&mut [0; 4]))
@@ -63,6 +65,16 @@ pub fn is_cf(c: char) -> bool {
 /// Category Nd: a decimal digit in any script.
 pub fn is_nd(c: char) -> bool {
     is(&ND, c)
+}
+
+/// Category N (Nd, Nl, No): a number in any script.
+pub fn is_number(c: char) -> bool {
+    is(&N, c)
+}
+
+/// Category P: punctuation.
+pub fn is_punct(c: char) -> bool {
+    is(&P, c)
 }
 
 /// `str.isalpha()` for one character (categories Lu Ll Lt Lm Lo).

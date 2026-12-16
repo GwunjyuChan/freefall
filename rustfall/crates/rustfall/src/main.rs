@@ -206,10 +206,15 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     use std::io::Write;
     let mut out = std::io::stdout();
     let _ = writeln!(out, "PORT {port}");
-    let _ = writeln!(
-        out,
-        "note: not in Rustfall yet: push to talk and Live (use `freefall serve` for those)"
-    );
+    let _ = writeln!(out, "note: not in Rustfall yet: Live (use `freefall serve` for it)");
+    if split_spec(&cfg.stt).0 == rustfall_voice::stt::LOCAL_VENDOR {
+        let _ = match rustfall_voice::stt::loopback_url(
+            &cfg.base_url_unchecked(rustfall_voice::stt::LOCAL_VENDOR, &ProcessEnv),
+        ) {
+            Ok(url) => writeln!(out, "speech-to-text {} at {url}: audio stays on this Mac", cfg.stt),
+            Err(e) => writeln!(out, "speech-to-text {} is refused: {e}", cfg.stt),
+        };
+    }
     if let Some(url) = pointer {
         let _ = writeln!(
             out,
@@ -482,6 +487,11 @@ async fn doctor(
     }
     let (line, fix) = rustfall_point::check(cfg, env).await;
     println!("pointer lane: {line}");
+    if let Some(fix) = fix {
+        println!("  fix: {fix}");
+    }
+    let (line, fix) = rustfall_voice::check(cfg, env).await;
+    println!("voice (speech-to-text): {line}");
     if let Some(fix) = fix {
         println!("  fix: {fix}");
     }
