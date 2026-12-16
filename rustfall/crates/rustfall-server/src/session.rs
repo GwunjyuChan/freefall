@@ -30,8 +30,8 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
 use crate::hints::{self, BACKGROUND_HINT, Earlier, HISTORY_TTL_S, MAX_MEMORY_CHARS, TASK_HISTORY};
-use crate::routines;
 use crate::protocol::{AUDIO_IN, BRAIN, MODES, SCREEN_FRAME, envelope, hex_id, parse_media};
+use crate::routines;
 use crate::sink::WireSink;
 
 /// A client.state this long after a line moved focus reflects it.
@@ -557,6 +557,52 @@ impl Session {
 
     pub fn publish_tasks(&self) {
         self.publish_tasks_with(None);
+    }
+
+    /// Every task as `task.updated` describes it.
+    pub fn task_list(&self) -> Value {
+        let list = lock(&self.tasks).list(None).unwrap_or_default();
+        Value::Array(list.iter().map(|t| self.describe(t)).collect())
+    }
+
+    /// One task as `task.updated` describes it.
+    pub fn task_described(&self, id: i64) -> Option<Value> {
+        let t = lock(&self.tasks).get(id).ok().flatten()?;
+        Some(self.describe(&t))
+    }
+
+    /// Select a mode while idle (the control channel; only the app grants Drive).
+    pub fn set_mode(&self, mode: &str) -> Res<()> {
+        self.idle()?;
+        self.validate_mode(mode).map_err(bad)?;
+        self.st().mode = mode.to_string();
+        Ok(())
+    }
+
+    /// Direct lines as the session job (MCP act): Stop cancels it, and the
+    /// receiver then sees the sender dropped.
+    pub fn act_job(
+        self: &Arc<Self>,
+        lines: Vec<String>,
+    ) -> Res<tokio::sync::oneshot::Receiver<Result<Vec<String>, String>>> {
+        self.idle()?;
+        let mode = self.mode();
+        self.validate_mode(&mode).map_err(bad)?;
+        let b = self.brain(false)?;
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let me = self.clone();
+        let brain = b.clone();
+        let job = tokio::spawn(async move {
+            let out = match me.fresh().await {
+                Ok(()) => brain.raw(&lines).await,
+                Err(e) => Err(e),
+            };
+            let _ = tx.send(out);
+        });
+        let mut st = self.st();
+        st.job = Some(job);
+        st.job_brain = Some(b);
+        Ok(rx)
     }
 
     /// Every task; the one that just completed carries the routine it offers.
@@ -1282,7 +1328,9 @@ impl Session {
             None
         };
         if let Some(r) = &routine
-            && (!self.private_capture() || self.st().target_app.as_deref() != Some(r.target.as_str()) || mode == "guide")
+            && (!self.private_capture()
+                || self.st().target_app.as_deref() != Some(r.target.as_str())
+                || mode == "guide")
         {
             return Err(bad("share the routine's target app in an acting mode or dry-run"));
         }
@@ -1508,8 +1556,7 @@ impl Session {
                 self.finished(&b, &t, &result);
                 if matches!(result.status, RunStatus::Done | RunStatus::Asked) {
                     let recording = lock(&b.recording).clone();
-                    candidate =
-                        recording.and_then(|r| r.candidate(result.status.as_str(), &self.cfg.secrets()));
+                    candidate = recording.and_then(|r| r.candidate(result.status.as_str(), &self.cfg.secrets()));
                 }
             }
             Ok(Err(e)) => self.task_crashed(&t, &e),
@@ -1532,7 +1579,11 @@ impl Session {
         if b.cfg.guide {
             // What the follow-up questions see: the question and what was said and shown.
             let shown = take_chars(&b.confirmed().join("; "), 600);
-            let shown = if shown.is_empty() { "(nothing)".to_string() } else { shown };
+            let shown = if shown.is_empty() {
+                "(nothing)".to_string()
+            } else {
+                shown
+            };
             let mut st = self.st();
             st.guide_history.push((take_chars(&t.title, 300), shown));
             let extra = st.guide_history.len().saturating_sub(GUIDE_HISTORY);

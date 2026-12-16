@@ -11,7 +11,7 @@ use serde_json::{Map, Value, json};
 
 use crate::commands::keys::KeyHost;
 use crate::commands::text::{clen, printable, py_strip, quote};
-use crate::commands::{Bounds, Command, Parsed, MUTATING, command_element, element_dialog, element_name, parse_line};
+use crate::commands::{Bounds, Command, MUTATING, Parsed, command_element, element_dialog, element_name, parse_line};
 use crate::decide::local::readings;
 use crate::elements::{ACTIONABLE, ElementTable};
 use crate::safety::gate::{SENSITIVE_FIELD, SafetyGate, fast_name_ok};
@@ -115,7 +115,9 @@ impl Step {
         }
         // Only an integer word means anything; any other value fails the
         // word check (type) or is unexpected (press, focus).
-        let w = d.get("word").and_then(|v| v.as_i64().filter(|_| v.is_i64() || v.is_u64()));
+        let w = d
+            .get("word")
+            .and_then(|v| v.as_i64().filter(|_| v.is_i64() || v.is_u64()));
         let step = Self {
             action: action.into(),
             role: role.into(),
@@ -193,11 +195,9 @@ impl Routine {
         if keys != ["request", "steps", "target"] {
             return Err("invalid routine".into());
         }
-        let (Some(request), Some(target), Some(steps)) = (
-            d["request"].as_str(),
-            d["target"].as_str(),
-            d["steps"].as_array(),
-        ) else {
+        let (Some(request), Some(target), Some(steps)) =
+            (d["request"].as_str(), d["target"].as_str(), d["steps"].as_array())
+        else {
             return Err("invalid routine".into());
         };
         if !valid_goal(request, target, secrets) || !(1..=MAX_STEPS).contains(&steps.len()) {
@@ -263,8 +263,8 @@ impl Recording {
             // Refer to a word the user supplied. Never copy the model's typed text.
             let text = cmd.args.get("text").and_then(Value::as_str).unwrap_or("");
             let index = words(&self.request).iter().position(|x| *x == text);
-            let ok = el.is_some_and(search_field)
-                && index.is_some_and(|i| word(&self.request, Some(i as i64 + 1)).is_ok());
+            let ok =
+                el.is_some_and(search_field) && index.is_some_and(|i| word(&self.request, Some(i as i64 + 1)).is_ok());
             if !ok {
                 self.eligible = false;
                 return;

@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::{Assessment, Brain, RunResult, RunStatus};
 use super::wire::recoverable;
+use super::{Assessment, Brain, RunResult, RunStatus};
 use crate::routines::Routine;
 
 impl Brain {

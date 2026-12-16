@@ -29,9 +29,13 @@ pub fn catalog(data: &Map<String, Value>, secrets: &[String]) -> Result<HashMap<
         .ok_or("invalid routine list")?;
     let mut out = HashMap::new();
     for row in rows {
-        let r = row.as_object().filter(|r| r.len() == 2 && r.contains_key("name") && r.contains_key("plan"));
+        let r = row
+            .as_object()
+            .filter(|r| r.len() == 2 && r.contains_key("name") && r.contains_key("plan"));
         let r = r.ok_or("invalid named routine")?;
-        let name = r["name"].as_str().filter(|n| clen(n) <= 80 && printable(n) && !key(n).is_empty());
+        let name = r["name"]
+            .as_str()
+            .filter(|n| clen(n) <= 80 && printable(n) && !key(n).is_empty());
         let name = name.ok_or("invalid routine name")?;
         let k = key(name);
         if out.contains_key(&k) {
@@ -75,8 +79,14 @@ mod tests {
         assert!(find(&c, "run morning mail.", true).is_none());
         assert!(find(&c, "start morning mail", false).is_none());
         let dup = json!({"routines": [{"name": "a", "plan": plan()}, {"name": "A", "plan": plan()}]});
-        assert_eq!(catalog(dup.as_object().unwrap(), &[]).unwrap_err(), "duplicate routine name");
+        assert_eq!(
+            catalog(dup.as_object().unwrap(), &[]).unwrap_err(),
+            "duplicate routine name"
+        );
         let bad = json!({"routines": [{"name": "a", "plan": plan(), "x": 1}]});
-        assert_eq!(catalog(bad.as_object().unwrap(), &[]).unwrap_err(), "invalid named routine");
+        assert_eq!(
+            catalog(bad.as_object().unwrap(), &[]).unwrap_err(),
+            "invalid named routine"
+        );
     }
 }

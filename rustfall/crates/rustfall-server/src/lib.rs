@@ -2,6 +2,8 @@
 //! of `src/freefall/server/`. Clients (the macOS app, the Rust Windows and
 //! Linux clients) connect to ws://127.0.0.1:8765/v1/session.
 
+mod call;
+pub mod control;
 pub mod hints;
 pub mod hub;
 pub mod protocol;
