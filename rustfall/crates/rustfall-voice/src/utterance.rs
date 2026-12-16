@@ -29,9 +29,11 @@ pub fn rms_dbfs(pcm: &[u8]) -> f64 {
         return -120.0;
     }
     let acc: f64 = pcm
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|b| {
-            let x = i64::from(i16::from_le_bytes([b[0], b[1]]));
+            let x = i64::from(i16::from_le_bytes(*b));
             (x * x) as f64
         })
         .sum::<f64>()
