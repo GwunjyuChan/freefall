@@ -203,6 +203,16 @@ pub const CATALOG: &[(&str, &str)] = &[
         "another program kept the per-app notes locked; try again",
         "另一个程序一直锁着应用备注；请再试一次",
     ),
+    // live mode
+    (
+        "Voice stays on this Mac is on: Live mode would stream your voice to its model",
+        "“语音留在这台 Mac 上”已打开：Live 模式会把你的声音传给它的模型",
+    ),
+    (
+        "Live with {vendor} is not in Rustfall yet: use fake:fixture to try Live offline, or `freefall serve`",
+        "Rustfall 还不支持用 {vendor} 的 Live：可以先用 fake:fixture 离线试用 Live，或者用 `freefall serve`",
+    ),
+    ("live session closed", "Live 会话已关闭"),
     // insert and notices
     (
         "Private mode inserts only into the shared app; switch to it first",

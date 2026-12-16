@@ -244,7 +244,13 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     use std::io::Write;
     let mut out = std::io::stdout();
     let _ = writeln!(out, "PORT {port}");
-    let _ = writeln!(out, "note: not in Rustfall yet: Live (use `freefall serve` for it)");
+    if split_spec(&cfg.live_provider).0 != "fake" {
+        let _ = writeln!(
+            out,
+            "note: Live runs only with fake:fixture in Rustfall for now; {} needs `freefall serve`",
+            cfg.live_provider
+        );
+    }
     if split_spec(&cfg.stt).0 == rustfall_voice::stt::LOCAL_VENDOR {
         let _ = match rustfall_voice::stt::loopback_url(
             &cfg.base_url_unchecked(rustfall_voice::stt::LOCAL_VENDOR, &ProcessEnv),

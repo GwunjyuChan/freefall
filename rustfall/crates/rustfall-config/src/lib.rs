@@ -173,6 +173,13 @@ pub struct Config {
     pub stt_language: String,
     /// Speech to text (`whisper-local` keeps the voice on this machine).
     pub stt: String,
+    /// Live mode's realtime model ("gemini-live:gemini-4-live", "fake:fixture").
+    pub live_provider: String,
+    /// Vision model that finds a spoken target on the frame when the
+    /// accessibility tree cannot ("" = accessibility only).
+    pub grounder: String,
+    /// End-of-speech silence before the live model answers.
+    pub live_silence_ms: u64,
     /// Frames kept per session.
     pub ring_size: usize,
     pub frames_per_turn: usize,
@@ -232,6 +239,9 @@ impl Default for Config {
             reasoning_effort: String::new(),
             stt_language: String::new(),
             stt: "openai:gpt-4o-mini-transcribe".into(),
+            live_provider: "gemini-live:gemini-4-live".into(),
+            grounder: "gemini-computer-use:gemini-3.5-flash-lite".into(),
+            live_silence_ms: 300,
             ring_size: 8,
             frames_per_turn: 1,
             app_response_timeout_s: 1.5,
@@ -602,6 +612,9 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "reasoning_effort" => cfg.reasoning_effort = as_str(&key, value)?,
             "stt_language" => cfg.stt_language = as_str(&key, value)?,
             "stt" => cfg.stt = as_str(&key, value)?,
+            "live_provider" => cfg.live_provider = as_str(&key, value)?,
+            "grounder" => cfg.grounder = as_str(&key, value)?,
+            "live_silence_ms" => cfg.live_silence_ms = as_uint(&key, value)?,
             "ring_size" => cfg.ring_size = as_uint(&key, value)? as usize,
             "frames_per_turn" => cfg.frames_per_turn = as_uint(&key, value)? as usize,
             "app_response_timeout_s" => cfg.app_response_timeout_s = as_float(&key, value)?,
@@ -794,6 +807,15 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     }
     if let Some(v) = env.get("FREEFALL_MAX_TURNS") {
         cfg.max_turns = num("FREEFALL_MAX_TURNS", &v)? as u32;
+    }
+    if let Some(v) = env.get("FREEFALL_LIVE_PROVIDER") {
+        cfg.live_provider = v;
+    }
+    if let Some(v) = env.get("FREEFALL_GROUNDER") {
+        cfg.grounder = v;
+    }
+    if let Some(v) = env.get("FREEFALL_LIVE_SILENCE_MS") {
+        cfg.live_silence_ms = num("FREEFALL_LIVE_SILENCE_MS", &v)?;
     }
     if let Some(v) = env.get("FREEFALL_MAX_TOKENS") {
         cfg.max_tokens = num("FREEFALL_MAX_TOKENS", &v)? as u32;

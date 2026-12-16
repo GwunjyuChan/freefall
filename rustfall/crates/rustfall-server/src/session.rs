@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Cursor;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
@@ -24,6 +25,7 @@ use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
 use rustfall_brain::tasks::{Task, TaskStore};
 use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env, split_spec};
+use rustfall_live::LiveAgent;
 use rustfall_llm::{CoordinateSpace, Provider};
 use serde_json::{Map, Value, json};
 use tokio::sync::{mpsc, oneshot};
@@ -33,7 +35,7 @@ use rustfall_voice::stt::{SttError, make_stt, transcription_error};
 use rustfall_voice::utterance::{clean_transcript, heard_speech, is_stop};
 
 use crate::hints::{self, BACKGROUND_HINT, Earlier, HISTORY_TTL_S, MAX_MEMORY_CHARS, TASK_HISTORY};
-use crate::protocol::{AUDIO_IN, BRAIN, MODES, SCREEN_FRAME, envelope, hex_id, parse_media};
+use crate::protocol::{AUDIO_IN, BRAIN, MODES, MediaHeader, SCREEN_FRAME, envelope, hex_id, pack_media, parse_media};
 use crate::routines;
 use crate::sink::WireSink;
 
@@ -129,6 +131,14 @@ impl SessionError {
     }
 
     /// What the client shows. Invalid events all read the same.
+    /// The reason itself (a refused event's own words).
+    pub fn why(&self) -> String {
+        match self {
+            Self::Bad(why) => why.clone(),
+            other => other.message(),
+        }
+    }
+
     pub fn message(&self) -> String {
         match self {
             Self::Bad(_) => "Invalid event or busy session".into(),
@@ -224,7 +234,7 @@ fn key_vendor(spec: &str, cfg: &Config) -> Option<&'static str> {
 }
 
 /// Speech to text that stays on this machine.
-fn voice_stays_local(cfg: &Config) -> bool {
+pub(crate) fn voice_stays_local(cfg: &Config) -> bool {
     matches!(
         split_spec(&cfg.stt).0.as_str(),
         "whisper-local" | "parakeet" | "canary" | "whisper"
@@ -286,6 +296,10 @@ struct St {
     guide_history: Vec<(String, String)>,
     /// Named routines from this client only (`routines.set`), by lookup key.
     routines: HashMap<String, Routine>,
+    /// The always-on live session, when one runs.
+    live: Option<Arc<LiveAgent>>,
+    /// A live `act` holds the session's one acting turn.
+    acting: bool,
 }
 
 pub struct Session {
@@ -301,6 +315,8 @@ pub struct Session {
     out: mpsc::UnboundedSender<Out>,
     pending: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     st: Mutex<St>,
+    /// Sequence numbers of media frames to the client (the model's voice).
+    media_seq: AtomicU32,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -407,6 +423,15 @@ pub fn pointer_in_frame(gx: f64, gy: f64, frame: &ScreenFrame, displays: &BTreeM
     ))
 }
 
+/// Gives the acting turn back, also when a live tool is cancelled.
+pub(crate) struct ActingTurn<'a>(&'a Session);
+
+impl Drop for ActingTurn<'_> {
+    fn drop(&mut self) {
+        self.0.st().acting = false;
+    }
+}
+
 /// Removes a pending request when its waiter goes away (answered, timed out or cancelled).
 struct Pending<'a>(&'a Session, String);
 
@@ -441,6 +466,7 @@ impl Session {
             out,
             pending: Mutex::default(),
             st: Mutex::new(st),
+            media_seq: AtomicU32::new(0),
         })
     }
 
@@ -448,7 +474,7 @@ impl Session {
         lock(&self.st)
     }
 
-    fn config(&self) -> &Config {
+    pub(crate) fn config(&self) -> &Config {
         &self.cfg.cfg
     }
 
@@ -458,6 +484,20 @@ impl Session {
         let _ = self
             .out
             .send(Out::Text(envelope(kind, &self.id, self.clock.now(), data)));
+    }
+
+    /// A binary frame to the client (kind 3: the model's voice, PCM16 24 kHz).
+    pub fn emit_media(&self, kind: u8, payload: &[u8]) {
+        if payload.is_empty() {
+            return;
+        }
+        let seq = self.media_seq.fetch_add(1, Ordering::Relaxed) + 1;
+        let h = MediaHeader {
+            kind,
+            ts: self.clock.now(),
+            seq,
+        };
+        let _ = self.out.send(Out::Binary(pack_media(h, payload)));
     }
 
     /// An error for the user: the code stays as it is, the message is
@@ -764,6 +804,15 @@ impl Session {
         if !h.ts.is_finite() || h.ts < 0.0 {
             return Err(bad("invalid timestamp"));
         }
+        if h.kind == AUDIO_IN
+            && let Some(live) = self.live()
+        {
+            if payload.len() % 2 == 1 {
+                return Err(bad("invalid PCM16"));
+            }
+            live.feed_audio(payload);
+            return Ok(());
+        }
         if h.kind == AUDIO_IN {
             let mut st = self.st();
             if payload.len() % 2 == 1 {
@@ -945,6 +994,9 @@ impl Session {
             }
             "computer.input.nack" => {
                 self.stop(true).await;
+                if d.get("scope").and_then(Value::as_str) == Some("escape") {
+                    self.live_stop(true, false).await; // Esc twice ends the live session too
+                }
                 Ok(())
             }
             "routines.set" => {
@@ -973,18 +1025,20 @@ impl Session {
             "draw.event" => self.draw_event(d),
             "live.start" => {
                 let provider = match d.get("provider") {
-                    None | Some(Value::Null) => "live".to_string(),
-                    Some(Value::String(s)) => s.clone(),
+                    None | Some(Value::Null) => None,
+                    Some(Value::String(s)) => Some(s.clone()),
                     Some(_) => return Err(bad("invalid live provider")),
                 };
-                // The session stays open so the client can go on without Live.
-                self.emit(
-                    "live.state",
-                    json!({"on": false, "provider": provider, "error": "Live mode is not in Rustfall yet"}),
-                );
+                // The client already has a live.state with the reason; the
+                // session stays open so it can retry or go on without Live.
+                let speak = d.get("speak") == Some(&Value::Bool(true));
+                let _ = self.live_start(provider.as_deref(), speak).await;
                 Ok(())
             }
-            "live.stop" => Ok(()),
+            "live.stop" => {
+                self.live_stop(true, false).await;
+                Ok(())
+            }
             "ax.result" => {
                 let key = d
                     .get("query_id")
@@ -1357,7 +1411,64 @@ impl Session {
 
     fn turn_busy(&self) -> bool {
         let st = self.st();
-        st.stopping || st.letting_go || st.job.as_ref().is_some_and(|j| !j.is_finished())
+        st.stopping || st.letting_go || st.acting || st.job.as_ref().is_some_and(|j| !j.is_finished())
+    }
+
+    // ------------------------------------------------------------- live mode
+
+    /// The running live session.
+    pub fn live(&self) -> Option<Arc<LiveAgent>> {
+        self.st().live.clone()
+    }
+
+    pub(crate) fn set_live(&self, agent: Option<Arc<LiveAgent>>) {
+        self.st().live = agent;
+    }
+
+    pub(crate) fn take_live(&self) -> Option<Arc<LiveAgent>> {
+        self.st().live.take()
+    }
+
+    /// Push-to-talk audio is not kept while Live hears the microphone.
+    pub(crate) fn clear_talk_audio(&self) {
+        let mut st = self.st();
+        st.audio = Vec::new();
+        st.audio_overflow = false;
+    }
+
+    pub(crate) fn has_capability(&self, name: &str) -> bool {
+        self.st().capabilities.contains(name)
+    }
+
+    pub(crate) fn target_app(&self) -> Option<String> {
+        self.st().target_app.clone()
+    }
+
+    /// A job (task, Insert, MCP act) is still running.
+    pub(crate) fn has_job(&self) -> bool {
+        self.st().job.as_ref().is_some_and(|j| !j.is_finished())
+    }
+
+    /// A task the live model noted for later.
+    pub(crate) fn add_task(&self, text: &str) -> Result<i64, String> {
+        lock(&self.tasks)
+            .add(text, false)
+            .map(|t| t.id)
+            .map_err(|e| e.to_string())
+    }
+
+    pub(crate) async fn wait_fresh(&self) -> Result<(), String> {
+        self.fresh().await
+    }
+
+    /// The acting turn for a live `act`, held until the guard drops; None
+    /// while a task, Insert or stop has it.
+    pub(crate) fn take_acting_turn(&self) -> Option<ActingTurn<'_>> {
+        if self.turn_busy() {
+            return None;
+        }
+        self.st().acting = true;
+        Some(ActingTurn(self))
     }
 
     fn idle(&self) -> Res<()> {
@@ -1852,6 +1963,9 @@ impl Session {
     /// Stop the running task (Esc twice, a nack, a stop): cancel it, mark it
     /// stopped, and let go of a held mouse button where it went down.
     pub async fn stop(self: &Arc<Self>, notify: bool) {
+        if let Some(live) = self.live() {
+            live.cancel_tools();
+        }
         let (transcription, job, brain) = {
             let mut st = self.st();
             st.stopping = true;
@@ -1892,6 +2006,7 @@ impl Session {
     }
 
     pub async fn close(self: &Arc<Self>) {
+        self.live_stop(false, false).await;
         self.stop(false).await;
     }
 }
@@ -2002,6 +2117,8 @@ mod tests {
         let mut texts: Vec<String> = [
             DRY_RUN_ONLY,
             hints::CLIPBOARD_NOTICE,
+            crate::live::VOICE_STAYS_LOCAL,
+            "live session closed",
             REFUSED,
             INVALID,
             &SessionError::Bad(String::new()).message(),

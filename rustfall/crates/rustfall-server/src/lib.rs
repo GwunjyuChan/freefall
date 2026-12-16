@@ -6,6 +6,7 @@ mod call;
 pub mod control;
 pub mod hints;
 pub mod hub;
+pub mod live;
 pub mod protocol;
 pub mod routines;
 pub mod session;
