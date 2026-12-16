@@ -102,7 +102,10 @@ fn dry_run_with_a_local_model_over_two_turns() {
         ],
     );
     assert!(ok, "{out}");
-    assert!(out.contains("would run: press cmd+space"), "{out}");
+    assert!(
+        out.contains("would ask: press cmd+space  (the focused element is unknown)"),
+        "{out}"
+    );
     assert!(out.contains("(prose): Sure! Here is the plan:"), "{out}");
     assert!(
         out.contains("result: done after 2 turn(s), 4 command(s): opened System Settings"),

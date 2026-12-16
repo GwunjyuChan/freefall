@@ -147,11 +147,17 @@ test-rustfall:
 build-rustfall:
 	cargo build --locked --release --manifest-path $(RUSTFALL)
 
-# Rewrite the parity fixtures from the Python brain (after editing brain/prompt.py,
-# commands.py, draw.py, act/keys.py or open_links.py).
+# Rewrite the parity fixtures and generated rules from the Python brain (after
+# editing brain/prompt.py, commands.py, draw.py, act/keys.py, open_links.py,
+# safety/gate.py, decide/ or redact.py). The Unicode tables
+# (gen_unicode_tables.py) change only with a Python upgrade.
+RUSTFALL_GENERATED := rustfall/crates/rustfall-brain/tests/fixtures \
+	rustfall/crates/rustfall-brain/src/safety/rules.rs rustfall/crates/rustfall-llm/src/redact_rules.rs
 rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
 	$(PY) rustfall/scripts/gen_command_fixtures.py
+	$(PY) rustfall/scripts/gen_safety_rules.py
+	$(PY) rustfall/scripts/gen_safety_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -230,7 +236,9 @@ ci-rust: venv
 	$(CARGO) test --locked --manifest-path $(RUSTFALL)
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
 	$(PY) rustfall/scripts/gen_command_fixtures.py
-	git diff --exit-code rustfall/crates/rustfall-brain/tests/fixtures || \
+	$(PY) rustfall/scripts/gen_safety_rules.py
+	$(PY) rustfall/scripts/gen_safety_fixtures.py
+	git diff --exit-code $(RUSTFALL_GENERATED) || \
 		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 
 # A bare @State attribute fails to build with the macOS 27 SDK under Command

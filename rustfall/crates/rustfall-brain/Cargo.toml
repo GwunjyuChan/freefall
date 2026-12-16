@@ -11,8 +11,11 @@ publish.workspace = true
 rustfall-llm.workspace = true
 futures-util.workspace = true
 regex.workspace = true
+unicode-normalization.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+
 tokio.workspace = true

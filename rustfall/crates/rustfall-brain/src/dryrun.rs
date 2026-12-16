@@ -11,6 +11,7 @@ use rustfall_llm::{Frame, Message, Provider, ProviderError, Request, StreamEvent
 use crate::commands::keys::KeyHost;
 use crate::commands::{Command, LineParser, Parsed, Rejected};
 use crate::prompt::{Platform, PromptOptions, TurnContext, build_context, system_prompt};
+use crate::safety::gate::{GateOptions, SafetyGate, Verdict};
 
 pub struct DryRunOptions {
     pub task: String,
@@ -27,8 +28,9 @@ pub enum Event {
         turn: u32,
         max_turns: u32,
     },
-    /// A valid command (in frame pixels), planned but not run.
-    Command(Command),
+    /// A valid command (in frame pixels), planned but not run, with the
+    /// safety gate's verdict (offline check: dry-run never calls a decider).
+    Command(Command, Verdict),
     /// A line the parser refused; the reason goes back to the model.
     Rejected(Rejected),
     /// A line that is not a command.
@@ -76,6 +78,15 @@ pub async fn run(
     let mut feedback: Vec<String> = Vec::new();
     let host = KeyHost::local();
     let max_turns = o.max_turns.max(1);
+    let mut gate = SafetyGate::new(
+        None,
+        GateOptions {
+            platform: Some(o.platform),
+            ..Default::default()
+        },
+    );
+    let no_keys = Default::default();
+    let task_context = format!("Task: {}", o.task);
     for turn in 1..=max_turns {
         on_event(Event::Turn { turn, max_turns });
         let context = build_context(&TurnContext {
@@ -107,12 +118,14 @@ pub async fn run(
         let mut this_turn = 0usize;
         let mut done: Option<String> = None;
         let mut prose_seen = 0usize;
+        let mut pending: Vec<Command> = Vec::new();
         let mut stream = provider.stream(req);
         let mut handle = |parsed: Vec<Parsed>,
                           prose: &[String],
                           prose_seen: &mut usize,
                           done: &mut Option<String>,
                           this_turn: &mut usize,
+                          pending: &mut Vec<Command>,
                           on_event: &mut dyn FnMut(Event)| {
             for text in &prose[*prose_seen..] {
                 if done.is_none() {
@@ -139,7 +152,7 @@ pub async fn run(
                         if c.verb == "done" {
                             *done = Some(c.str("text").to_string());
                         }
-                        on_event(Event::Command(c));
+                        pending.push(c);
                     }
                 }
             }
@@ -156,8 +169,16 @@ pub async fn run(
                         &mut prose_seen,
                         &mut done,
                         &mut this_turn,
+                        &mut pending,
                         &mut on_event,
                     );
+                    for c in pending.drain(..) {
+                        let v = gate.assess(&c, None, &task_context, "", &[], &no_keys, true).await;
+                        let v = gate
+                            .finalize(&c, v, None::<fn(&Command, &Verdict) -> std::future::Ready<bool>>)
+                            .await;
+                        on_event(Event::Command(c, v));
+                    }
                 }
                 StreamEvent::Usage { input, output } => {
                     tin = input.or(tin);
@@ -175,8 +196,16 @@ pub async fn run(
             &mut prose_seen,
             &mut done,
             &mut this_turn,
+            &mut pending,
             &mut on_event,
         );
+        for c in pending.drain(..) {
+            let v = gate.assess(&c, None, &task_context, "", &[], &no_keys, true).await;
+            let v = gate
+                .finalize(&c, v, None::<fn(&Command, &Verdict) -> std::future::Ready<bool>>)
+                .await;
+            on_event(Event::Command(c, v));
+        }
         on_event(Event::TurnDone {
             turn,
             first_token: first,

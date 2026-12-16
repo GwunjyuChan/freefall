@@ -13,9 +13,10 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
-use rustfall_brain::commands::MUTATING;
+use rustfall_brain::commands::{MUTATING, describe_command};
 use rustfall_brain::dryrun::{self, DryRunOptions, Event, Status};
 use rustfall_brain::prompt::{Platform, normalize_language};
+use rustfall_brain::safety::gate::Action;
 use rustfall_config::{Config, Env, ProcessEnv, load_config, split_spec};
 use rustfall_llm::registry::{VENDORS, resolve_vendor};
 use rustfall_llm::{Frame, Provider, get_provider};
@@ -193,16 +194,21 @@ async fn run(
     );
     let outcome = dryrun::run(p.as_ref(), &o, |ev| match ev {
         Event::Turn { turn, max_turns } => println!("turn {turn} of {max_turns}"),
-        Event::Command(c) => {
-            let tag = if MUTATING.contains(&c.verb.as_str()) {
-                "would run"
-            } else {
-                "plan"
+        Event::Command(c, v) => {
+            let tag = match v.action {
+                Action::Deny => "refused",
+                Action::Confirm => "would ask",
+                Action::Allow if MUTATING.contains(&c.verb.as_str()) => "would run",
+                Action::Allow => "plan",
             };
-            match &c.source {
-                Some(src) if src != &c.raw => println!("  {tag:>9}: {}  (model wrote: {src})", c.raw),
-                _ => println!("  {tag:>9}: {}", c.raw),
+            let mut line = format!("  {tag:>9}: {}", describe_command(&c));
+            if let Some(src) = c.source.as_ref().filter(|s| *s != &c.raw) {
+                line += &format!("  (model wrote: {src})");
             }
+            if v.action != Action::Allow {
+                line += &format!("  ({})", v.reason);
+            }
+            println!("{line}");
         }
         Event::Rejected(r) => println!("  {:>9}: {}  ({})", "rejected", r.raw, r.reason),
         Event::Prose(text) => println!("  {:>9}: {text}", "(prose)"),
