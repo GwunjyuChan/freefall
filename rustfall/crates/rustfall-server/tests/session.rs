@@ -599,7 +599,8 @@ async fn instant_commands_run_without_a_model_or_its_key() {
         provider: "openrouter:google/gemini-3.1-flash-lite".into(),
         ..config()
     };
-    let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({})).await;
+    // A Mac client: zoom is cmd there (ctrl on Windows and Linux).
+    let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({"platform": "macos"})).await;
     for (text, line) in [
         ("scroll down", "scroll 64 48 0 360"),
         ("again", "scroll 64 48 0 360"),
