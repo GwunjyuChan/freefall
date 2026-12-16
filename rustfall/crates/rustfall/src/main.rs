@@ -192,8 +192,7 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     let _ = writeln!(out, "PORT {port}");
     let _ = writeln!(
         out,
-        "note: not in Rustfall yet: push to talk, Live, instant commands, element tables, routines, Guide mode \
-         and MCP control (use `freefall serve` for those)"
+        "note: not in Rustfall yet: push to talk, Live and the pointer lane (use `freefall serve` for those)"
     );
     let _ = writeln!(
         out,
@@ -201,10 +200,20 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
         cfg.provider, cfg.decider
     );
     let _ = out.flush();
-    let server = rustfall_server::serve(
-        listener,
-        std::sync::Arc::new(rustfall_server::ServerConfig::new(cfg, Box::new(ProcessEnv))),
-    );
+    let hub = rustfall_server::Hub::new(std::sync::Arc::new(rustfall_server::ServerConfig::new(
+        cfg,
+        Box::new(ProcessEnv),
+    )));
+    // `freefall mcp` reaches the app's session through this channel. The
+    // brain still serves the app without it.
+    let _control = match rustfall_server::control::start(hub.clone(), port).await {
+        Ok(c) => Some(c),
+        Err(e) => {
+            eprintln!("warning: MCP control channel unavailable: {e}");
+            None
+        }
+    };
+    let server = hub.serve(listener);
     if !exit_with_stdin {
         return server.await.map(|_| ExitCode::SUCCESS).map_err(|e| e.to_string());
     }

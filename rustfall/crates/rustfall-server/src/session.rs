@@ -13,12 +13,13 @@ use std::time::Duration;
 use rustfall_brain::brain::{Brain, BrainConfig, Confirm, ConfirmFuture, RunResult, RunStatus, Wire};
 use rustfall_brain::clock::SessionClock;
 use rustfall_brain::commands::keys::KeyHost;
-use rustfall_brain::commands::text::{char_printable, clen, py_strip, quote, take_chars};
+use rustfall_brain::commands::text::{char_printable, clen, py_repr, py_strip, quote, take_chars};
 use rustfall_brain::commands::{Command, MAX_TYPE_CHARS, describe_command, draw};
 use rustfall_brain::decide::{Decider, get_decider};
 use rustfall_brain::elements::ElementStore;
 use rustfall_brain::instant::{self, Intent};
 use rustfall_brain::prompt::{Platform, normalize_language};
+use rustfall_brain::routines::{Recording, Routine};
 use rustfall_brain::safety::gate::{GateOptions, Keys, MODIFIER_KEYS, SafetyGate, Verdict};
 use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
 use rustfall_brain::tasks::{Task, TaskStore};
@@ -30,6 +31,7 @@ use tokio::task::JoinHandle;
 
 use crate::hints::{self, BACKGROUND_HINT, Earlier, HISTORY_TTL_S, MAX_MEMORY_CHARS, TASK_HISTORY};
 use crate::protocol::{AUDIO_IN, BRAIN, MODES, SCREEN_FRAME, envelope, hex_id, parse_media};
+use crate::routines;
 use crate::sink::WireSink;
 
 /// A client.state this long after a line moved focus reflects it.
@@ -259,6 +261,10 @@ struct St {
     request_pointer: Option<(f64, f64)>,
     /// (session clock, dx, dy) of the last scroll that ran: "again".
     last_scroll: Option<(f64, i64, i64)>,
+    /// Guide mode: (question, what was said and shown), oldest first.
+    guide_history: Vec<(String, String)>,
+    /// Named routines from this client only (`routines.set`), by lookup key.
+    routines: HashMap<String, Routine>,
 }
 
 pub struct Session {
@@ -281,6 +287,9 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// What the user reads when an instant command did not run, by error code.
+/// Earlier question/answer pairs a Guide follow-up sees.
+pub const GUIDE_HISTORY: usize = 6;
+
 const INSTANT_ERRORS: &[(&str, &str)] = &[
     (
         "open_scheme_refused",
@@ -547,10 +556,74 @@ impl Session {
     }
 
     pub fn publish_tasks(&self) {
+        self.publish_tasks_with(None);
+    }
+
+    /// Every task as `task.updated` describes it.
+    pub fn task_list(&self) -> Value {
+        let list = lock(&self.tasks).list(None).unwrap_or_default();
+        Value::Array(list.iter().map(|t| self.describe(t)).collect())
+    }
+
+    /// One task as `task.updated` describes it.
+    pub fn task_described(&self, id: i64) -> Option<Value> {
+        let t = lock(&self.tasks).get(id).ok().flatten()?;
+        Some(self.describe(&t))
+    }
+
+    /// Select a mode while idle (the control channel; only the app grants Drive).
+    pub fn set_mode(&self, mode: &str) -> Res<()> {
+        self.idle()?;
+        self.validate_mode(mode).map_err(bad)?;
+        self.st().mode = mode.to_string();
+        Ok(())
+    }
+
+    /// Direct lines as the session job (MCP act): Stop cancels it, and the
+    /// receiver then sees the sender dropped.
+    pub fn act_job(
+        self: &Arc<Self>,
+        lines: Vec<String>,
+    ) -> Res<tokio::sync::oneshot::Receiver<Result<Vec<String>, String>>> {
+        self.idle()?;
+        let mode = self.mode();
+        self.validate_mode(&mode).map_err(bad)?;
+        let b = self.brain(false)?;
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let me = self.clone();
+        let brain = b.clone();
+        let job = tokio::spawn(async move {
+            let out = match me.fresh().await {
+                Ok(()) => brain.raw(&lines).await,
+                Err(e) => Err(e),
+            };
+            let _ = tx.send(out);
+        });
+        let mut st = self.st();
+        st.job = Some(job);
+        st.job_brain = Some(b);
+        Ok(rx)
+    }
+
+    /// Every task; the one that just completed carries the routine it offers.
+    fn publish_tasks_with(&self, completed: Option<(i64, Option<Routine>)>) {
         let list = lock(&self.tasks).list(None).unwrap_or_default();
         for t in &list {
-            self.emit("task.updated", self.describe(t));
+            let mut data = self.describe(t);
+            if let Some((id, Some(routine))) = &completed
+                && *id == t.id
+                && data["state"] == "done"
+            {
+                data["routine"] = routine.payload();
+            }
+            self.emit("task.updated", data);
         }
+    }
+
+    /// Frames show only the target app's windows (Private mode).
+    fn private_capture(&self) -> bool {
+        let st = self.st();
+        st.target_app.is_some() && st.capture_mode == "app"
     }
 
     // ------------------------------------------------------ session.create
@@ -628,18 +701,19 @@ impl Session {
         let status = st.status.clone();
         drop(st);
         let cfg = self.config();
-        self.emit(
-            "session.created",
-            json!({
-                "session": self.id,
-                "brain": BRAIN,
-                "provider": cfg.provider,
-                "decider": cfg.decider,
-                // Speech to text runs on this machine: the app says "your
-                // voice stays on this Mac" only when its brain reports this.
-                "voice_local": voice_stays_local(cfg),
-            }),
-        );
+        let mut created = json!({
+            "session": self.id,
+            "brain": BRAIN,
+            "provider": cfg.provider,
+            "decider": cfg.decider,
+            // Speech to text runs on this machine: the app says "your
+            // voice stays on this Mac" only when its brain reports this.
+            "voice_local": voice_stays_local(cfg),
+        });
+        if self.st().capabilities.contains("routines") {
+            created["routines"] = json!(true);
+        }
+        self.emit("session.created", created);
         self.emit("computer.label.updated", json!({"label": status}));
         Ok(())
     }
@@ -737,11 +811,15 @@ impl Session {
                     Some(Value::Bool(b)) => *b,
                     Some(_) => return Err(bad("invalid replay flag")),
                 };
-                match d.get("routine_only") {
-                    None | Some(Value::Bool(false)) => {}
-                    _ => return Err(bad("unknown routine")),
-                }
                 let text = d.get("text").and_then(Value::as_str).ok_or_else(|| bad("no text"))?;
+                let required = match d.get("routine_only") {
+                    None => false,
+                    Some(Value::Bool(b)) => *b,
+                    Some(_) => return Err(bad("unknown routine")),
+                };
+                if required && (replay || routines::find(&self.st().routines, text, true).is_none()) {
+                    return Err(bad("unknown routine"));
+                }
                 // Typed by the user, unless it is a History replay: a replayed
                 // title may be model text, so it never becomes a user task.
                 self.start(text, None, !replay).map(|_| ())
@@ -803,7 +881,14 @@ impl Session {
                 self.stop(true).await;
                 Ok(())
             }
-            "routines.set" => Err(bad("routines unavailable")),
+            "routines.set" => {
+                if !self.st().capabilities.contains("routines") {
+                    return Err(bad("routines unavailable"));
+                }
+                let catalog = routines::catalog(d, &self.cfg.secrets()).map_err(bad)?;
+                self.st().routines = catalog;
+                Ok(())
+            }
             "memory.set" => {
                 let text = d
                     .get("text")
@@ -1031,8 +1116,10 @@ impl Session {
             platform,
             app_client: true,
             background: mode == "background",
+            guide: mode == "guide",
             // Drawing is a client feature: only a client that says it draws gets shapes, cards and ink.
             draw: capabilities.contains("draw"),
+            draw_visible: capabilities.contains("draw.visible"),
             ..BrainConfig::default()
         };
         let ring: Arc<dyn FrameSource> = self.ring.clone();
@@ -1085,10 +1172,21 @@ impl Session {
             // In the prompt, never in the run log.
             b.add_hint(&hints::memory_hint(&memory), true);
         }
-        if planning && !earlier.is_empty() {
+        let guide = mode == "guide";
+        if planning && !guide && !earlier.is_empty() {
             b.add_hint(&hints::history_hint(&earlier), true);
         }
-        let _ = target;
+        let guide_history = self.st().guide_history.clone();
+        if guide && !guide_history.is_empty() {
+            let asked: Vec<String> = guide_history[guide_history.len().saturating_sub(GUIDE_HISTORY)..]
+                .iter()
+                .map(|(q, a)| format!("- User asked: {}; you answered: {a}", py_repr(q)))
+                .collect();
+            b.add_hint(
+                &format!("Earlier in this conversation (oldest first):\n{}", asked.join("\n")),
+                false,
+            );
+        }
         Ok(Arc::new(b))
     }
 
@@ -1223,15 +1321,22 @@ impl Session {
         }
         let mode = self.mode();
         self.validate_mode(&mode).map_err(bad)?;
-        if mode == "guide" {
-            return Err(SessionError::Failed {
-                code: "unavailable",
-                message: "Guide mode is not in Rustfall yet. Switch to Dry-run, Background or Drive.".into(),
-            });
+        let routine = if user && key.is_none() {
+            let st = self.st();
+            routines::find(&st.routines, text, false).cloned()
+        } else {
+            None
+        };
+        if let Some(r) = &routine
+            && (!self.private_capture()
+                || self.st().target_app.as_deref() != Some(r.target.as_str())
+                || mode == "guide")
+        {
+            return Err(bad("share the routine's target app in an acting mode or dry-run"));
         }
         // Instant commands ("scroll down", "next tab", ...) run without a
         // model. A task re-activated from the list is always planned.
-        if key.is_none() {
+        if routine.is_none() && key.is_none() {
             let (last, platform) = {
                 let st = self.st();
                 (st.last_scroll, st.platform.unwrap_or_else(Platform::local))
@@ -1250,7 +1355,10 @@ impl Session {
         if scripted(&provider) && !self.scripted_ok(&mode) {
             return Err(SessionError::DryRunOnly);
         }
-        let b = self.brain(true)?;
+        let b = match routine {
+            Some(_) => self.brain_with(true, Some(Box::new(NoModel)))?,
+            None => self.brain(true)?,
+        };
         let t = {
             let tasks = lock(&self.tasks);
             match key {
@@ -1267,9 +1375,18 @@ impl Session {
             st.stopped.remove(&t.id);
             st.current = Some(t.id);
         }
+        let records = routine.is_none()
+            && user
+            && self.private_capture()
+            && self.st().capabilities.contains("routines")
+            && !b.cfg.guide;
+        if records {
+            let target = self.st().target_app.clone().unwrap_or_default();
+            *lock(&b.recording) = Some(Recording::new(&t.title, &target));
+        }
         let described = self.describe(&t);
         let me = self.clone();
-        let job = tokio::spawn(me.plan(b.clone(), t));
+        let job = tokio::spawn(me.plan(b.clone(), t, routine));
         let mut st = self.st();
         st.job = Some(job);
         st.job_brain = Some(b);
@@ -1354,6 +1471,7 @@ impl Session {
                         .filter(|e| !e.is_empty());
                     let why = match error {
                         Some(e) => e.to_string(),
+                        None if !failed.is_empty() && b.cfg.guide => "guide_mode".into(),
                         None if !failed.is_empty() => "blocked by the safety gate".into(),
                         None => "stopped".into(),
                     };
@@ -1402,19 +1520,45 @@ impl Session {
         Ok(())
     }
 
-    async fn plan(self: Arc<Self>, b: Arc<Brain>, t: Task) {
+    async fn plan(self: Arc<Self>, b: Arc<Brain>, t: Task, routine: Option<Routine>) {
         self.publish_tasks();
         self.label("Thinking");
         let body = async {
             self.fresh().await?;
             self.st().planning = Some(b.clone());
-            let r = b.run(&t.title).await;
+            let r = match &routine {
+                None => (b.clone(), b.run(&t.title).await),
+                Some(routine) => match b.replay(routine, || self.st().stopping).await {
+                    Some(r) => (b.clone(), r),
+                    None => {
+                        if self.st().stopping {
+                            self.st().planning = None;
+                            return Err("capture stopped".to_string());
+                        }
+                        // The planner finishes what the routine could not.
+                        let hint = b.handoff(routine);
+                        let next = self.brain(true).map_err(|e| format!("{e:?}"))?;
+                        next.add_hint(&hint, true);
+                        self.st().planning = Some(next.clone());
+                        self.st().job_brain = Some(next.clone());
+                        let r = next.run(&routine.request).await;
+                        (next, r)
+                    }
+                },
+            };
             self.st().planning = None;
-            Ok::<RunResult, String>(r)
+            Ok::<(Arc<Brain>, RunResult), String>(r)
         };
         let limit = Duration::from_secs_f64(self.config().max_seconds.max(0.0));
+        let mut candidate = None;
         match tokio::time::timeout(limit, body).await {
-            Ok(Ok(result)) => self.finished(&b, &t, &result),
+            Ok(Ok((b, result))) => {
+                self.finished(&b, &t, &result);
+                if matches!(result.status, RunStatus::Done | RunStatus::Asked) {
+                    let recording = lock(&b.recording).clone();
+                    candidate = recording.and_then(|r| r.candidate(result.status.as_str(), &self.cfg.secrets()));
+                }
+            }
             Ok(Err(e)) => self.task_crashed(&t, &e),
             Err(_) => {
                 self.st().planning = None;
@@ -1427,11 +1571,31 @@ impl Session {
         }
         let _ = lock(&self.tasks).done(t.id);
         self.st().current = None;
-        self.publish_tasks();
+        self.publish_tasks_with(Some((t.id, candidate)));
         self.label("Listening");
     }
 
     fn finished(&self, b: &Brain, t: &Task, result: &RunResult) {
+        if b.cfg.guide {
+            // What the follow-up questions see: the question and what was said and shown.
+            let shown = take_chars(&b.confirmed().join("; "), 600);
+            let shown = if shown.is_empty() {
+                "(nothing)".to_string()
+            } else {
+                shown
+            };
+            let mut st = self.st();
+            st.guide_history.push((take_chars(&t.title, 300), shown));
+            let extra = st.guide_history.len().saturating_sub(GUIDE_HISTORY);
+            st.guide_history.drain(..extra);
+        } else {
+            self.remember_outcome(b, t, result);
+        }
+        self.report_result(t, result);
+    }
+
+    /// Remember the task's outcome for follow-up requests (Memory).
+    fn remember_outcome(&self, b: &Brain, t: &Task, result: &RunResult) {
         let said = b.said();
         let said = said[said.len().saturating_sub(2)..].join(" ");
         let status = result.status.as_str();
@@ -1450,6 +1614,10 @@ impl Session {
             };
         }
         self.remember(t, &outcome);
+    }
+
+    fn report_result(&self, t: &Task, result: &RunResult) {
+        let status = result.status.as_str();
         // "asked": the model put a question to the user; the user answers
         // with a new request. Not a failure.
         if matches!(result.status, RunStatus::Done | RunStatus::Asked) {

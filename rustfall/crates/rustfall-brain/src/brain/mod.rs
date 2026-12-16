@@ -11,6 +11,7 @@
 //! the element under the cursor.
 
 mod dispatch;
+mod replay;
 mod run;
 mod turn;
 mod wire;
@@ -36,6 +37,7 @@ use crate::commands::{Command, MUTATING};
 use crate::decide::{Answer, DecideInput, Decider, Question};
 use crate::elements::{ElementStore, ElementTable};
 use crate::prompt::Platform;
+use crate::routines::Recording;
 use crate::safety::gate::{MODIFIER_KEYS, SafetyGate, Verdict};
 use crate::safety::killswitch::KillSwitch;
 use crate::screen::{FrameSource, ScreenFrame};
@@ -92,6 +94,12 @@ pub struct BrainConfig {
     pub app_client: bool,
     /// Background mode: input goes to one app, so system shortcuts are refused.
     pub background: bool,
+    /// Guide mode: the teaching prompt, and every line outside the guide
+    /// verbs is refused before the gate or the client sees it. A turn that
+    /// does not ask to inspect ends the run: the user acts next.
+    pub guide: bool,
+    /// The model sees its own drawings in the screenshots (`draw.visible`).
+    pub draw_visible: bool,
 }
 
 impl Default for BrainConfig {
@@ -115,6 +123,8 @@ impl Default for BrainConfig {
             draw: true,
             app_client: false,
             background: false,
+            guide: false,
+            draw_visible: false,
         }
     }
 }
@@ -346,6 +356,10 @@ pub(crate) struct State {
     repeat_blocked: Vec<String>,
     /// The element table shown to the model this turn.
     pub(crate) table: Option<Arc<ElementTable>>,
+    /// Guide: this turn asked to inspect, so another turn follows.
+    inspected: bool,
+    /// Guide: this turn had a line that was not refused.
+    showed: bool,
 }
 
 pub struct Brain {
@@ -371,6 +385,8 @@ pub struct Brain {
     pub wire: Option<Arc<dyn Wire>>,
     /// Accessibility element tables from the client; None: coordinates only.
     pub elements: Option<Arc<ElementStore>>,
+    /// The steps of this task, kept to offer it as a routine when it ends well.
+    pub recording: Mutex<Option<Recording>>,
     recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
@@ -418,6 +434,7 @@ impl Brain {
             stops_on_refused_line: true,
             wire: None,
             elements: None,
+            recording: Mutex::new(None),
             recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),

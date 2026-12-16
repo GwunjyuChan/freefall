@@ -691,3 +691,206 @@ fn the_pointer_maps_into_the_frame_or_nowhere() {
     assert_eq!(pointer_in_frame(127.5, 0.0, &f, &displays), Some((127, 0)));
     assert_eq!(pointer_in_frame(128.0, 0.0, &f, &displays), None);
 }
+
+#[tokio::test]
+async fn guide_shows_and_answers_but_never_acts() {
+    let script = "answer \"Open Settings\"\nclick 5 5\npoint 10 10 \"here\"\n";
+    let create = json!({"capabilities": ["draw"], "modes": ["dry-run", "guide"]});
+    let mut c = client("guide", create, scripted(&[script, script])).await;
+    send(
+        &mut c.ws,
+        "input.text.append",
+        json!({"text": "how do I turn on dark mode?"}),
+    )
+    .await;
+    let answer = command(&mut c.ws).await;
+    assert_eq!(answer["line"], "answer \"Open Settings\"");
+    assert_eq!(answer["mode"], "guide");
+    ack(&mut c.ws, &answer, true).await;
+    // The click is refused before it gets a command id; the point still goes out.
+    let point = command(&mut c.ws).await;
+    assert_eq!(point["line"], "point 10 10 \"here\"");
+    ack(&mut c.ws, &point, true).await;
+    let done = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    let notes = done["notes"].to_string();
+    assert!(notes.contains("Open Settings"), "{notes}");
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Listening"})).await;
+    // A follow-up sees the earlier question and what was shown.
+    let hints = c.s.brain(true).unwrap().hints().join("\n");
+    assert!(
+        hints.contains("User asked: 'how do I turn on dark mode?'; you answered: "),
+        "{hints}"
+    );
+    assert!(hints.contains("click 5 5 (refused: guide mode never acts)"), "{hints}");
+}
+
+fn mail_table(seq: u64) -> Value {
+    json!({"table": format!("t{seq}"), "frame_seq": seq, "frame": [128, 96], "elements": [
+        {"n": 1, "role": "AXButton", "x": 10, "y": 10, "w": 20, "h": 10, "title": "Compose"},
+    ]})
+}
+
+async fn mail_client(provider: Option<ProviderFactory>) -> Client {
+    let create = json!({"target_app": "Mail", "capabilities": ["routines"]});
+    let mut c = client("dry-run", create, provider).await;
+    send(&mut c.ws, "ax.elements", mail_table(17)).await;
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while c.s.elements.latest().is_none() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .unwrap();
+    c
+}
+
+#[tokio::test]
+async fn a_finished_task_offers_its_element_steps_as_a_routine() {
+    let mut c = mail_client(scripted(&["press #1\ndone \"composed\"\n"])).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "write to Jev"})).await;
+    let press = command(&mut c.ws).await;
+    assert_eq!(press["line"], "press #1");
+    ack(&mut c.ws, &press, true).await;
+    let done = command(&mut c.ws).await;
+    ack(&mut c.ws, &done, true).await;
+    let t = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    assert_eq!(
+        t["routine"],
+        json!({"request": "write to Jev", "target": "Mail",
+               "steps": [{"action": "press", "role": "AXButton", "label": "Compose"}]})
+    );
+}
+
+#[tokio::test]
+async fn a_named_routine_replays_on_the_live_table_without_a_model() {
+    // The planner would write nothing useful: the replay never calls it.
+    let mut c = mail_client(scripted(&["say \"no\"\n"])).await;
+    let plan = json!({"request": "write to Jev", "target": "Mail",
+                      "steps": [{"action": "press", "role": "AXButton", "label": "Compose"}]});
+    send(
+        &mut c.ws,
+        "routines.set",
+        json!({"routines": [{"name": "Compose", "plan": plan}]}),
+    )
+    .await;
+    send(
+        &mut c.ws,
+        "input.text.append",
+        json!({"text": "unknown", "routine_only": true}),
+    )
+    .await;
+    until(&mut c.ws, "error", json!({"code": "bad_event"})).await;
+    send(
+        &mut c.ws,
+        "input.text.append",
+        json!({"text": "run compose", "routine_only": true}),
+    )
+    .await;
+    let press = command(&mut c.ws).await;
+    assert_eq!(press["line"], "press #1");
+    ack(&mut c.ws, &press, true).await;
+    let t = until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    assert_eq!(t["notes"], json!(["Routine finished"]));
+}
+
+/// One request over the loopback control port whose endpoint file is `path`.
+async fn control(path: &std::path::Path, mut req: Value, with_token: bool) -> Value {
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    let endpoint: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    if with_token {
+        req["token"] = endpoint["token"].clone();
+    }
+    let port = endpoint["port"].as_u64().unwrap() as u16;
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    stream.write_all(format!("{req}\n").as_bytes()).await.unwrap();
+    let mut line = String::new();
+    BufReader::new(stream).read_line(&mut line).await.unwrap();
+    serde_json::from_str(&line).unwrap()
+}
+
+fn scratch(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("rustfall-control-{}-{name}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir.join("control.json")
+}
+
+#[tokio::test]
+async fn the_control_channel_needs_its_token_and_reaches_the_one_session() {
+    use rustfall_server::control::start_tcp;
+    let offline_hub = Hub::new(server_config(config(), &[], None));
+    let path = scratch("offline");
+    let ctl = start_tcp(offline_hub, path.clone()).await.unwrap();
+    assert_eq!(
+        control(&path, json!({"op": "tasks"}), true).await,
+        json!({"offline": true})
+    );
+    drop(ctl);
+    assert!(!path.exists(), "the endpoint file goes away with the channel");
+
+    let mut c = client("dry-run", json!({}), None).await;
+    let path = scratch("session");
+    let _ctl = start_tcp(c._hub.clone(), path.clone()).await.unwrap();
+    assert_eq!(
+        control(&path, json!({"op": "tasks"}), false).await,
+        json!({"error": "unauthorized"})
+    );
+    assert_eq!(control(&path, json!({"op": "tasks"}), true).await, json!({"value": []}));
+    assert_eq!(
+        control(&path, json!({"op": "nope"}), true).await,
+        json!({"error": "unknown operation"})
+    );
+    let seen = control(&path, json!({"op": "observe"}), true).await;
+    assert_eq!(seen["value"]["seq"], 17);
+    assert!(seen["value"]["jpeg"].as_str().unwrap().starts_with("/9j/"));
+    let mode = control(&path, json!({"op": "set_mode", "mode": "background"}), true).await;
+    assert_eq!(mode, json!({"value": {"mode": "background"}}));
+    control(&path, json!({"op": "set_mode", "mode": "dry-run"}), true).await;
+
+    let decided = control(
+        &path,
+        json!({"op": "decide", "questions": [{"name": "q", "kind": "predicate", "instructions": "Is it white?"}]}),
+        true,
+    )
+    .await;
+    assert_eq!(decided["value"][0]["name"], "q", "{decided}");
+    assert!(decided["value"][0]["probability"].is_number(), "{decided}");
+
+    let p = path.clone();
+    let act = tokio::spawn(async move { control(&p, json!({"op": "act", "lines": ["click 4 6"]}), true).await });
+    let cmd = command(&mut c.ws).await;
+    assert_eq!(cmd["line"], "click 4 6");
+    ack(&mut c.ws, &cmd, true).await;
+    let done = act.await.unwrap();
+    assert_eq!(done["value"][0], "click 4 6 (ok)", "{done}");
+
+    let started = control(
+        &path,
+        json!({"op": "run_task", "text": "open notes and write hi"}),
+        true,
+    )
+    .await;
+    let id = started["value"]["task_id"].as_i64().unwrap();
+    assert_eq!(started["value"]["origin"], "model");
+    let status = control(&path, json!({"op": "task_status", "id": id}), true).await;
+    assert_eq!(status["value"]["title"], "open notes and write hi");
+    assert_eq!(
+        control(&path, json!({"op": "stop"}), true).await,
+        json!({"value": {"stopped": true}})
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn the_unix_control_socket_answers_one_request_per_connection() {
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    let c = client("dry-run", json!({}), None).await;
+    let path = scratch("unix").with_extension("sock");
+    let _ctl = rustfall_server::control::start_unix(c._hub.clone(), path.clone())
+        .await
+        .unwrap();
+    let mut stream = tokio::net::UnixStream::connect(&path).await.unwrap();
+    stream.write_all(b"{\"op\": \"tasks\"}\n").await.unwrap();
+    let mut line = String::new();
+    BufReader::new(stream).read_line(&mut line).await.unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap(), json!({"value": []}));
+}

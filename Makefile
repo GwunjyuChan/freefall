@@ -169,6 +169,7 @@ rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_act_fixtures.py
 	$(PY) rustfall/scripts/gen_element_fixtures.py
 	$(PY) rustfall/scripts/gen_instant_fixtures.py
+	$(PY) rustfall/scripts/gen_routine_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -256,6 +257,7 @@ ci-rust: venv
 	$(PY) rustfall/scripts/gen_act_fixtures.py
 	$(PY) rustfall/scripts/gen_element_fixtures.py
 	$(PY) rustfall/scripts/gen_instant_fixtures.py
+	$(PY) rustfall/scripts/gen_routine_fixtures.py
 	git diff --exit-code $(RUSTFALL_GENERATED) || \
 		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 

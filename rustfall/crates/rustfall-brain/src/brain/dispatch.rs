@@ -14,7 +14,7 @@ use crate::clock::{ActionTiming, py_round};
 use crate::commands::keys::KeyHost;
 use crate::commands::links::SCHEME;
 use crate::commands::text::{py_strip, quote, take_chars};
-use crate::commands::{Command, MAX_LABEL_CHARS, Parsed, draw, element_name, parse_line};
+use crate::commands::{Command, MAX_LABEL_CHARS, Parsed, draw, element_name, guide_verb, parse_line};
 use crate::prompt::Platform;
 use crate::safety::gate::{AX_FOCUS_FAILED, Action, FOCUS_KEYS, Keys, Verdict, leaves_field_at};
 use crate::screen::ScreenFrame;
@@ -54,7 +54,10 @@ impl Brain {
     /// never the move back and release that let go of the mouse.
     pub(crate) fn refuses(&self, cmd: &Command) -> bool {
         let st = self.st();
-        self.cfg.background && !st.releasing && (st.refused_turn || global_shortcut(cmd, self.cfg.platform()))
+        if self.cfg.background && !st.releasing && (st.refused_turn || global_shortcut(cmd, self.cfg.platform())) {
+            return true;
+        }
+        self.cfg.guide && !guide_verb(&cmd.verb)
     }
 
     /// A line that did not run was planned as if it would: drop the focus it planned.
@@ -69,6 +72,21 @@ impl Brain {
         assessment.cancel();
         timing.dispatched_t = Some(self.clock.now());
         timing.extra.insert("verdict".into(), json!("deny"));
+        if self.cfg.guide {
+            {
+                let mut st = self.st();
+                st.confirmed
+                    .push(format!("{} (refused: guide mode never acts)", cmd.as_written()));
+                st.feedback.push(format!(
+                    "{} refused: Guide mode never acts. Show it with point, circle or arrow and let the user do it.",
+                    cmd.as_written()
+                ));
+            }
+            self.say(&format!("  REFUSED {}: guide mode", cmd.raw));
+            self.log("guide_refused", json!({"line": cmd.raw}));
+            self.finish_timing(timing);
+            return;
+        }
         let first = {
             let mut st = self.st();
             if st.refused_turn {
@@ -159,7 +177,7 @@ impl Brain {
     }
 
     /// The smallest element of this turn's table under a point.
-    fn hit(&self, x: i64, y: i64) -> Option<Map<String, Value>> {
+    pub(crate) fn hit(&self, x: i64, y: i64) -> Option<Map<String, Value>> {
         let table = self.st().table.clone()?;
         table.hit(x, y).map(|(_, el)| el.clone())
     }
@@ -604,6 +622,13 @@ impl Brain {
             self.log("repeat_skipped", json!({"line": cmd.raw}));
             self.finish_timing(timing);
             return;
+        }
+        {
+            let mut st = self.st();
+            st.showed = true;
+            if cmd.verb == "inspect" {
+                st.inspected = true;
+            }
         }
         let cmd = self.snap(cmd);
         if cmd.verb == "point" {

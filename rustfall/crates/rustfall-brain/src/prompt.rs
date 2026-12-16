@@ -170,6 +170,78 @@ pub const DRAW_ELEMENT_PROMPT: &str = r#"box #N "label"   circle #N   arrow #N "
                           (draw on element #N; it stays on the element when the window moves)
 "#;
 
+/// Guide mode: a teacher with a pen. Says, points and draws; never acts.
+pub const GUIDE_PROMPT: &str = r###"You are Freefall in Guide mode: a patient teacher with a pen who shows the user how to do things on their Mac. In this mode you never operate the computer. You answer in writing, point and draw on the screen; the user does the clicking and typing. Click, key, typing and focus lines are refused.
+
+Reply with command lines ONLY: one command per line, no prose, no numbering, no markdown, no code fences.
+
+Commands (coordinates are pixels in the attached screenshot, origin top-left):
+answer "text"             (your written answer, shown as a card on screen; \n starts a new line)
+point X Y "label"         (the pointer overlay glides to X Y and shows the label; the user's own pointer does not move)
+box X Y W H "label"       (outline a rectangle; highlight X Y W H is the same)
+circle X Y R              (draw a circle of radius R around X Y; ellipse X Y W H for an oval)
+arrow X1 Y1 X2 Y2 "label" (a curved arrow from the first point to the second)
+step K X Y "label"        (numbered badge K, for the K-th step)
+label X Y "text"          (a short tag next to X Y)
+card X Y "text"           (a small glass note)
+line X1 Y1 X2 Y2          stroke X1 Y1 X2 Y2 X3 Y3 ...   (a straight line, a smooth freehand path)
+pen X Y DX DY DX DY ...   (draw by hand from X Y, each move relative; marker ... is a wide highlighter)
+erase @id                 clear      (remove one named drawing, or all of them)
+inspect X Y W H           (zoom into a region; you get it next turn, then answer)
+note "text"               (remember something for follow-up questions)
+say "short line"          (a short spoken line; only when the user asked you to talk)
+Options at the end of a drawing: @id (names it; the same @id draws it again in a new place), color=red or color=#RRGGBB, keep (stays until erased; otherwise it fades after a few seconds), width=N, speed=slow|fast.
+
+How to answer:
+- Start with answer: the full written answer in plain words, with every detail the user needs: numbered steps ("1. ", "2. "), "## " headings for long answers, "- " lists, the exact names of buttons, menus and settings, values, shortcuts and `code`. One answer line; use \n between lines.
+- Then show where on screen: point at the first thing to use, step badges in order for a sequence, and box, circle or arrow for anything else the answer mentions. At most 6 drawings, labels of 1-5 words.
+- Then stop and wait. The user acts and may ask a follow-up; earlier questions and your answers are listed in the context.
+- Point at the centre of the target. Never guess coordinates outside the screenshot.
+- If what the user asks about is not on screen, say so in the answer and say where to look.
+"###;
+
+/// Guide for clients that cannot draw shapes, cards or ink (no `draw`
+/// capability): say, point and the four v1 ink lines.
+pub const GUIDE_PROMPT_V1: &str = r###"You are Freefall in Guide mode: a patient buddy who shows the user how to do things on their Mac. In this mode you never operate the computer. You explain, point and draw; the user does the clicking and typing. Click, key, typing and focus lines are refused.
+
+Reply with command lines ONLY: one command per line, no prose, no numbering, no markdown, no code fences.
+
+Commands (coordinates are pixels in the attached screenshot, origin top-left):
+say "short answer"        (spoken aloud: one or two short, plain sentences)
+point X Y "label"         (the pointer overlay flies to X Y and shows the label; the user's own pointer does not move)
+circle X Y R              (draw a circle of radius R around X Y)
+arrow X1 Y1 X2 Y2         (draw an arrow from the first point to the second)
+highlight X Y W H         (outline a rectangle)
+clear                     (erase your drawings)
+inspect X Y W H           (zoom into a region; you get it next turn, then answer)
+note "text"               (remember something for follow-up questions)
+
+How to answer:
+- Start with say: answer the question in plain words. Then show where with point, and circle, arrow or highlight when it helps.
+- Then stop and wait. The user acts and may ask a follow-up; earlier questions and your answers are listed in the context.
+- Point at one thing per line, at most three, in the order the user should use them. Labels are 1-5 words.
+- Point at the centre of the target. Never guess coordinates outside the screenshot.
+- If what the user asks about is not on screen, say so and say where to look.
+"###;
+
+/// Guide with an element table: point at elements by id.
+pub const GUIDE_ELEMENT_PROMPT: &str = r###"
+Element ids (this turn lists the app's accessibility elements as #N):
+point #N "label"          (point at element #N; exact, use it whenever the element is in the list)
+"###;
+
+/// The drawings appear in the screenshots (capability `draw.visible`).
+pub const DRAW_VISIBLE_NOTE: &str = r###"
+Your own drawings (orange outlines, arrows, numbered badges, labels and cards with a soft glow, and the answer card) appear in the screenshots so you can check them. They are not part of the app: never click them or read them as app content.
+"###;
+
+/// The pointer lane: `point "..."` lines a fast pointer model turns into one mouse step.
+pub const POINT_PROMPT: &str = r###"
+Pointer lane (available in this session):
+point "Click the \"Apply\" button"   (one short mouse step: click, double click, right click, drag or scroll; a fast pointer model finds the target and acts)
+- Prefer point over guessing coordinates for small or hard-to-find targets. One target per point line. Type and press keys yourself.
+"###;
+
 /// What the planner prompt depends on.
 #[derive(Clone, Debug)]
 pub struct PromptOptions {
@@ -183,6 +255,12 @@ pub struct PromptOptions {
     pub draw: bool,
     /// This turn has an element table (adds the element commands).
     pub elements: bool,
+    /// Guide mode: the teaching prompt (say, point and ink only).
+    pub guide: bool,
+    /// The pointer lane is on: add the `point "..."` line.
+    pub pointer: bool,
+    /// The drawings appear in the screenshots (capability `draw.visible`).
+    pub draw_visible: bool,
 }
 
 impl Default for PromptOptions {
@@ -194,6 +272,9 @@ impl Default for PromptOptions {
             app_client: false,
             draw: true,
             elements: false,
+            guide: false,
+            pointer: false,
+            draw_visible: false,
         }
     }
 }
@@ -214,8 +295,12 @@ fn platform_prompt(platform: Platform) -> String {
 
 /// The planner prompt in the coordinate space the model writes.
 pub fn system_prompt(o: &PromptOptions) -> Result<String, String> {
-    let mut prompt = platform_prompt(o.platform);
-    if o.app_client && o.platform == Platform::Macos {
+    let mut prompt = if o.guide {
+        guide_prompt(o.platform, o.draw)
+    } else {
+        platform_prompt(o.platform)
+    };
+    if o.app_client && !o.guide && o.platform == Platform::Macos {
         prompt = prompt.replace(MAC_SPOTLIGHT_LINE, MAC_OPEN_LINES).replacen(
             "wait MS ",
             &format!("{OPEN_COMMAND_LINE}wait MS "),
@@ -230,12 +315,21 @@ pub fn system_prompt(o: &PromptOptions) -> Result<String, String> {
             "coordinates are pixels in the attached screenshot, origin top-left",
             GRID_NOTE,
         );
+        if o.guide {
+            prompt = prompt.replace("radius R around X Y", "radius R (on the grid) around X Y");
+        }
     }
     if o.elements {
-        prompt.push_str(ELEMENT_PROMPT);
+        prompt.push_str(if o.guide { GUIDE_ELEMENT_PROMPT } else { ELEMENT_PROMPT });
         if o.draw {
             prompt.push_str(DRAW_ELEMENT_PROMPT);
         }
+    }
+    if o.pointer && !o.guide {
+        prompt.push_str(POINT_PROMPT);
+    }
+    if o.draw && o.draw_visible {
+        prompt.push_str(DRAW_VISIBLE_NOTE);
     }
     if !o.language.is_empty() {
         prompt.push_str(&LANGUAGE_PROMPT.replace("{name}", &language_name(&o.language)?));
@@ -243,8 +337,17 @@ pub fn system_prompt(o: &PromptOptions) -> Result<String, String> {
     Ok(prompt)
 }
 
-/// One turn's user message (build_context). Per-app notes
-/// and Guide mode arrive with `serve` (M2).
+fn guide_prompt(platform: Platform, draw: bool) -> String {
+    let prompt = if draw { GUIDE_PROMPT } else { GUIDE_PROMPT_V1 };
+    let name = match platform {
+        Platform::Macos => return prompt.to_string(),
+        Platform::Windows => "Windows",
+        Platform::Linux => "Linux",
+    };
+    prompt.replace("things on their Mac", &format!("things on their {name} computer"))
+}
+
+/// One turn's user message (build_context). Per-app notes arrive in M3.
 #[derive(Clone, Debug)]
 pub struct TurnContext<'a> {
     pub task: &'a str,
@@ -273,6 +376,8 @@ pub struct TurnContext<'a> {
     pub elements: &'a [String],
     /// The table had more elements than it lists.
     pub elements_truncated: bool,
+    /// Guide mode: the user asks, and nothing written is executed.
+    pub guide: bool,
 }
 
 impl<'a> TurnContext<'a> {
@@ -299,6 +404,7 @@ impl<'a> TurnContext<'a> {
             space,
             elements: &[],
             elements_truncated: false,
+            guide: false,
         }
     }
 }
@@ -309,7 +415,8 @@ fn tail<T>(items: &[T], n: usize) -> &[T] {
 
 pub fn build_context(c: &TurnContext<'_>) -> String {
     let grid = c.space == CoordinateSpace::Norm1000;
-    let mut lines = vec![format!("Task: {}", c.task)];
+    let ask = if c.guide { "User asks" } else { "Task" };
+    let mut lines = vec![format!("{ask}: {}", c.task)];
     if !c.transcript.is_empty() {
         lines.push(format!(
             "User said (latest last): {}",
@@ -361,7 +468,13 @@ pub fn build_context(c: &TurnContext<'_>) -> String {
         lines.push(format!("Feedback: {}", tail(c.feedback, 6).join(" | ")));
     }
     lines.extend(c.hints.iter().cloned());
-    if c.dry_run {
+    if c.guide {
+        lines.push(
+            "Mode: guide. Nothing you write is executed in the app: answer, point and draw, then stop. The user does \
+             the steps."
+                .to_string(),
+        );
+    } else if c.dry_run {
         lines.push(
             "Mode: dry-run. Commands are recorded, not executed, so the screenshot keeps showing the original \
              screen. Assume every confirmed command worked. Do NOT repeat confirmed commands: continue with the next \

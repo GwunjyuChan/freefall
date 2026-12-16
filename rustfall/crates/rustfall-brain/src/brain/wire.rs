@@ -215,10 +215,21 @@ impl Brain {
             w.publish_tasks();
         } else if mutating(&cmd.verb) {
             self.recoveries.store(0, Ordering::SeqCst);
+            if matches!(t.verdict(), "allow" | "confirm") && super::lock(&self.recording).is_some() {
+                let hit = if crate::commands::coord_verb(&cmd.verb) {
+                    let (x, y) = if cmd.verb == "drag" { ("x1", "y1") } else { ("x", "y") };
+                    self.hit(cmd.int(x), cmd.int(y))
+                } else {
+                    None
+                };
+                if let Some(r) = super::lock(&self.recording).as_mut() {
+                    r.acknowledge(&cmd, hit.as_ref());
+                }
+            }
         }
     }
 
-    async fn wait_newer(&self, seq: u64, timeout: Duration) -> bool {
+    pub(crate) async fn wait_newer(&self, seq: u64, timeout: Duration) -> bool {
         let deadline = tokio::time::Instant::now() + timeout;
         loop {
             if self.ring.newest().is_some_and(|f| f.seq > seq) {

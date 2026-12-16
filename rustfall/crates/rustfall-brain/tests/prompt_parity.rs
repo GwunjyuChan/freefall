@@ -28,6 +28,9 @@ fn system_prompts_match_python() {
             app_client: case["app_client"].as_bool().unwrap(),
             draw: case["draw"].as_bool().unwrap(),
             elements: case["elements"].as_bool().unwrap_or(false),
+            guide: case["guide"].as_bool().unwrap_or(false),
+            pointer: case["pointer"].as_bool().unwrap_or(false),
+            draw_visible: case["draw_visible"].as_bool().unwrap_or(false),
         };
         let got = system_prompt(&o).unwrap();
         assert_eq!(got, case["prompt"].as_str().unwrap(), "case {case:?}");
@@ -74,6 +77,7 @@ fn turn_contexts_match_python() {
             dry_run: case["dry_run"].as_bool().unwrap(),
             elements: &elements,
             elements_truncated: case["elements_truncated"].as_bool().unwrap_or(false),
+            guide: case["guide"].as_bool().unwrap_or(false),
             ..TurnContext::new(
                 case["task"].as_str().unwrap(),
                 case["width"].as_u64().unwrap_or(1280) as u32,

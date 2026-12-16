@@ -287,6 +287,8 @@ impl Brain {
                 let mut st = self.st();
                 st.turn_mutated = false;
                 st.refused_turn = false;
+                st.inspected = false;
+                st.showed = false;
                 st.turn_verbs.clear();
                 st.turn_actions.clear();
                 st.repeat_blocked.clear();
@@ -340,6 +342,26 @@ impl Brain {
                 break;
             }
             let done_summary = self.st().done_summary.clone();
+            let (showed, inspected) = {
+                let st = self.st();
+                (st.showed, st.inspected)
+            };
+            if self.cfg.guide && showed && (done_summary.is_some() || !inspected) {
+                // Answered (or nothing more to look at): the user acts next.
+                // Nothing changed on screen, so there is nothing to verify. A
+                // turn whose lines were all refused gets another turn, with
+                // the refusals as feedback.
+                result.status = RunStatus::Done;
+                result.summary = match done_summary {
+                    Some(s) => s,
+                    None => {
+                        let said = self.st().said.clone();
+                        let last = said[said.len().saturating_sub(2)..].join(" ");
+                        if last.is_empty() { "answered".into() } else { last }
+                    }
+                };
+                break;
+            }
             if done_summary.is_none() && self.asked() {
                 // The model needs the user: another turn would only ask again.
                 let said = self.st().said.last().cloned().unwrap_or_default();

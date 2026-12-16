@@ -131,6 +131,7 @@ impl Brain {
                 dry_run: self.cfg.dry_run,
                 elements: &element_lines,
                 elements_truncated: shown.as_ref().is_some_and(|t| t.truncated),
+                guide: self.cfg.guide,
                 ..TurnContext::new(&st.task, frame.width(), frame.height(), self.space)
             };
             let context = build_context(&base);
@@ -147,6 +148,9 @@ impl Brain {
             app_client: self.cfg.app_client,
             draw: self.cfg.draw,
             elements: shown.is_some(),
+            guide: self.cfg.guide,
+            pointer: false,
+            draw_visible: self.cfg.draw_visible,
         })
         .map_err(ProviderError::Config)?;
         self.say(&format!(
@@ -284,7 +288,7 @@ impl Brain {
         };
 
         let dispatcher = self.dispatcher(rx, frame.clone());
-        let replan_on = self.cfg.replan_check.unwrap_or(!self.cfg.dry_run);
+        let replan_on = self.cfg.replan_check.unwrap_or(!self.cfg.dry_run) && !self.cfg.guide;
         let replan = async {
             if replan_on {
                 self.replan_watch(request_t).await;

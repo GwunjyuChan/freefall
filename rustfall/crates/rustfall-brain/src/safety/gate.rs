@@ -32,7 +32,7 @@ use crate::prompt::Platform;
 
 static DENY_TEXT: LazyLock<PyRegex> = LazyLock::new(|| rules::DENY_TEXT.compile());
 static WINDOWS_DENY_TEXT: LazyLock<PyRegex> = LazyLock::new(|| rules::WINDOWS_DENY_TEXT.compile());
-static SENSITIVE_FIELD: LazyLock<PyRegex> = LazyLock::new(|| rules::SENSITIVE_FIELD.compile());
+pub(crate) static SENSITIVE_FIELD: LazyLock<PyRegex> = LazyLock::new(|| rules::SENSITIVE_FIELD.compile());
 
 static IFS: LazyLock<PyRegex> = LazyLock::new(|| PyRegex::new(r"\$\{IFS\}|\$IFS", rustfall_llm::pyre::NONE));
 static CONTINUED: LazyLock<PyRegex> = LazyLock::new(|| PyRegex::new(r"\\\r?\n", rustfall_llm::pyre::NONE));

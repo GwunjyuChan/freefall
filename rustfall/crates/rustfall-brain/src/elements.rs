@@ -40,6 +40,28 @@ pub const TEXT_KEYS: &[&str] = &[
     "dialog",
 ];
 
+/// Roles a routine may press, focus or type into.
+pub const ACTIONABLE: &[&str] = &[
+    "AXButton",
+    "AXCheckBox",
+    "AXRadioButton",
+    "AXMenuItem",
+    "AXMenuButton",
+    "AXPopUpButton",
+    "AXLink",
+    "AXDisclosureTriangle",
+    "AXTab",
+    "AXTextField",
+    "AXTextArea",
+    "AXSearchField",
+    "AXComboBox",
+    "AXCell",
+    "AXRow",
+    "AXSlider",
+    "AXIncrementor",
+    "AXColorWell",
+];
+
 /// One line of printable text, capped at 200 characters; None when empty or
 /// not a string. Format characters are dropped rather than spaced, so
 /// "Se\u{200b}nd" reads as Send for the safety gate (`_clean_text`).
