@@ -6,17 +6,21 @@
 //!   task) and frame pacing; the session it runs in is an [`agent::LiveHost`]
 //! - [`resolve`]: spoken targets to points (AX tree, choice question, grounder)
 //! - [`fake`]: the scripted backend for tests and offline runs
-//!
-//! The realtime providers (Gemini Live, OpenAI Realtime, Qwen Omni) come next.
+//! - [`gemini`]: Gemini Live (video at 1 fps, session resumption)
+//! - [`openai`]: OpenAI Realtime and Qwen Omni (still images, crops)
+//! - [`ws`]: provider WebSockets through the system proxy
 
 pub mod agent;
 pub mod base;
 pub mod fake;
+pub mod gemini;
+pub mod openai;
 pub mod resolve;
+pub mod ws;
 
 use std::sync::Arc;
 
-use rustfall_config::split_spec;
+use rustfall_config::{Config, Env, split_spec};
 
 pub use agent::{LiveAgent, LiveHost};
 pub use base::{LiveBackend, LiveEvent, Usage};
@@ -36,9 +40,9 @@ pub const LIVE_VENDORS: &[(&str, &str)] = &[
     ("fake", "fake"),
 ];
 
-/// The backend for a live spec ("fake:fixture"); `silence_ms` of quiet ends
-/// an utterance.
-pub fn make_backend(spec: &str, silence_ms: u64) -> Result<Arc<dyn LiveBackend>, String> {
+/// The backend for a live spec ("gemini-live:gemini-4-live", "fake:fixture");
+/// `silence_ms` of quiet ends an utterance. Err without the vendor's key.
+pub fn make_backend(spec: &str, cfg: &Config, env: &dyn Env, silence_ms: u64) -> Result<Arc<dyn LiveBackend>, String> {
     let spec = if spec.is_empty() { DEFAULT_LIVE } else { spec };
     let (vendor, model) = split_spec(spec);
     let Some((_, module)) = LIVE_VENDORS.iter().find(|(v, _)| *v == vendor) else {
@@ -49,10 +53,30 @@ pub fn make_backend(spec: &str, silence_ms: u64) -> Result<Arc<dyn LiveBackend>,
             known.join(", ")
         ));
     };
+    let base_url = |v: &str| cfg.base_url(v, env).map_err(|e| e.to_string());
     match *module {
         "fake" => Ok(Arc::new(fake::FakeLiveBackend::new(&model, None, silence_ms, 0.0))),
-        _ => Err(format!(
-            "Live with {vendor} is not in Rustfall yet: use fake:fixture to try Live offline, or `freefall serve`"
-        )),
+        "gemini" => Ok(Arc::new(gemini::GeminiLiveBackend::new(
+            &model,
+            cfg.api_key("gemini", env),
+            &base_url("gemini")?,
+            gemini::SessionConfig::live(Some(silence_ms)),
+        )?)),
+        "openai" => Ok(Arc::new(openai::RealtimeBackend::new(
+            openai::Flavor::OpenAi,
+            &model,
+            cfg.api_key("openai", env),
+            &base_url("openai")?,
+            silence_ms,
+            false,
+        )?)),
+        _ => Ok(Arc::new(openai::RealtimeBackend::new(
+            openai::Flavor::Qwen,
+            &model,
+            cfg.api_key("dashscope", env),
+            &base_url("dashscope")?,
+            silence_ms,
+            false,
+        )?)),
     }
 }

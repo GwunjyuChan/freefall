@@ -1,6 +1,7 @@
 //! Live mode in a session over loopback WebSocket frames, as tests/test_live.py
 //! runs it on the Python brain: the scripted live backend (fake:fixture), the
-//! client answering ax.query and acknowledging lines, no network.
+//! client answering ax.query and acknowledging lines, no network (a
+//! realtime provider is a local WebSocket server).
 
 use std::collections::BTreeMap;
 use std::io::Cursor;
@@ -92,7 +93,10 @@ struct Client {
 
 impl Client {
     async fn new(cfg: Config, create: Value) -> Client {
-        let env: BTreeMap<String, String> = BTreeMap::new();
+        Client::with_env(cfg, create, BTreeMap::new()).await
+    }
+
+    async fn with_env(cfg: Config, create: Value, env: BTreeMap<String, String>) -> Client {
         let scfg = Arc::new(ServerConfig {
             cfg,
             env: Box::new(env),
@@ -346,7 +350,7 @@ async fn live_says_why_it_did_not_start_and_the_session_goes_on() {
             .unwrap()
             .starts_with("Voice stays on this Mac is on")
     );
-    // A provider Rustfall does not speak yet, then an unknown one.
+    // A realtime provider without its key, then an unknown one.
     let mut c = Client::new(config("fake:search"), json!({"ui_language": "zh-Hans"})).await;
     send(
         &mut c.ws,
@@ -357,10 +361,7 @@ async fn live_says_why_it_did_not_start_and_the_session_goes_on() {
     let off = c.until("live.state", |_| true).await;
     assert_eq!(off["provider"], "openai-realtime:gpt-realtime-2.1");
     assert!(
-        off["error"]
-            .as_str()
-            .unwrap()
-            .starts_with("Rustfall 还不支持用 openai-realtime 的 Live"),
+        off["error"].as_str().unwrap() == "没有 openai 的 API key（请设置 OPENAI_API_KEY）",
         "{off}"
     );
     send(&mut c.ws, "live.start", json!({"provider": "nope:x"})).await;
@@ -415,4 +416,71 @@ async fn a_live_act_holds_the_acting_turn() {
         "{done:?}"
     );
     assert!(!c.s.busy());
+}
+
+#[tokio::test]
+async fn live_runs_on_a_realtime_provider_and_ends_when_it_hangs_up() {
+    // A Gemini Live server on 127.0.0.1: setup, one `find` call, hang up.
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let provider = tokio::spawn(async move {
+        let (tcp, _) = listener.accept().await.unwrap();
+        let mut ws = tokio_tungstenite::accept_async(tcp).await.unwrap();
+        let mut got: Vec<Value> = Vec::new();
+        let setup = loop {
+            if let Some(Ok(Message::Text(t))) = ws.next().await {
+                break serde_json::from_str::<Value>(t.as_str()).unwrap();
+            }
+        };
+        got.push(setup);
+        let reply = json!({"setupComplete": {}});
+        ws.send(Message::text(reply.to_string())).await.unwrap();
+        let call = json!({"toolCall": {"functionCalls": [
+            {"id": "c1", "name": "find", "args": {"target": "search field"}}
+        ]}});
+        ws.send(Message::text(call.to_string())).await.unwrap();
+        loop {
+            let Some(Ok(Message::Text(t))) = ws.next().await else {
+                break;
+            };
+            let v: Value = serde_json::from_str(t.as_str()).unwrap();
+            let done = v.get("toolResponse").is_some();
+            got.push(v);
+            if done {
+                break;
+            }
+        }
+        ws.close(None).await.unwrap();
+        got
+    });
+    let mut cfg = config("fake:search");
+    cfg.live_provider = "gemini-live:gemini-4-live".into();
+    let env: BTreeMap<String, String> = [
+        ("GEMINI_API_KEY".to_string(), "gk-live-test-key".to_string()),
+        ("FREEFALL_GEMINI_BASE_URL".to_string(), format!("http://{addr}/v1beta")),
+    ]
+    .into_iter()
+    .collect();
+    let mut c = Client::with_env(cfg, json!({}), env).await;
+    send(&mut c.ws, "live.start", json!({})).await;
+    let on = c.until("live.state", |_| true).await;
+    assert_eq!(on["on"], true, "{on}");
+    assert_eq!(on["provider"], "gemini-live:gemini-4-live");
+    assert_eq!(on["fps"], 1.0);
+    let off = c.until("live.state", |d| d["on"] == false).await;
+    assert_eq!(off["error"], "live session closed", "{off}");
+    assert!(c.s.live().is_none());
+    assert!(c.seen.ax_queries >= 1);
+
+    let got = provider.await.unwrap();
+    let names: Vec<&str> = got[0]["setup"]["tools"][0]["functionDeclarations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["name"].as_str().unwrap())
+        .collect();
+    assert!(names.contains(&"find") && names.contains(&"act"), "{names:?}");
+    let response = &got.last().unwrap()["toolResponse"]["functionResponses"][0];
+    assert_eq!(response["id"], "c1");
+    assert_eq!(response["response"]["found"], true, "{response}");
 }

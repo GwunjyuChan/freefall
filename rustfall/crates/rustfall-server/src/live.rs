@@ -155,9 +155,9 @@ impl Session {
         let redact = |t: &str| rustfall_llm::redact::redact(t, &secrets);
         let mut backend: Option<Arc<dyn LiveBackend>> = None;
         let started = async {
-            let b = make_backend(&spec, cfg.live_silence_ms)?;
-            backend = Some(b.clone());
             let env: &dyn Env = self.cfg.env.as_ref();
+            let b = make_backend(&spec, cfg, env, cfg.live_silence_ms)?;
+            backend = Some(b.clone());
             // A grounder that cannot be built leaves the accessibility tiers.
             let grounder = (!cfg.grounder.is_empty())
                 .then(|| rustfall_llm::get_provider(&cfg.grounder, cfg, env).ok())

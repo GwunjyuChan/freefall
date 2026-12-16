@@ -1253,6 +1253,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "futures-util",
+ "hyper-util",
  "image",
  "regex",
  "rustfall-brain",
@@ -1260,6 +1261,8 @@ dependencies = [
  "rustfall-llm",
  "serde_json",
  "tokio",
+ "tokio-tungstenite",
+ "url",
 ]
 
 [[package]]
