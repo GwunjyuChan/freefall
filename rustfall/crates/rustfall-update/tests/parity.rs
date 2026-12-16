@@ -309,6 +309,8 @@ async fn whole_check_and_download_runs_match_python() {
         let got = replace_in(&got, &base, "{BASE}");
         let dir = serde_json::to_string(&dl.to_string_lossy()).unwrap();
         let got = replace_in(&got, &dir[1..dir.len() - 1], "{DIR}");
+        // The fixture was written on a POSIX system: {DIR}/name.
+        let got = replace_in(&got, "{DIR}\\\\", "{DIR}/");
         assert_eq!(got, want(case), "{name}");
         let seen = seen.lock().unwrap();
         assert_eq!(json!(seen.paths), case["requests"], "{name}: requests");
