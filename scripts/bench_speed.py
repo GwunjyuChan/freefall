@@ -357,7 +357,7 @@ async def one_run(port: int, sc: Scenario, pcm: bytes, speech_end_s: float, args
     from websockets.exceptions import ConnectionClosed
 
     fx = BenchFixture()
-    t0 = time.monotonic()
+    t0 = time.perf_counter()
     seq = 0
     marks: dict[str, float] = {}
     said: list[str] = []
@@ -366,13 +366,13 @@ async def one_run(port: int, sc: Scenario, pcm: bytes, speech_end_s: float, args
     done = asyncio.Event()
 
     def mark(key: str) -> None:
-        marks.setdefault(key, time.monotonic())
+        marks.setdefault(key, time.perf_counter())
 
     async with connect(f"ws://127.0.0.1:{port}/v1/session", max_size=8 << 20) as ws:
 
         async def event(kind, **data):
             await ws.send(
-                json.dumps(dict(type=kind, id=uuid.uuid4().hex, session="", ts=time.monotonic() - t0, data=data))
+                json.dumps(dict(type=kind, id=uuid.uuid4().hex, session="", ts=time.perf_counter() - t0, data=data))
             )
 
         last_table: list = [None, None]
@@ -389,7 +389,7 @@ async def one_run(port: int, sc: Scenario, pcm: bytes, speech_end_s: float, args
         async def frame(changed):
             nonlocal seq
             seq += 1
-            await ws.send(HEADER.pack(1, time.monotonic() - t0, seq) + fx.render())
+            await ws.send(HEADER.pack(1, time.perf_counter() - t0, seq) + fx.render())
             await event("media.frame.meta", seq=seq, width=W, height=H, display=1, scale=2.0, changed_rect=changed)
             spawn(send_table(seq))
 
@@ -421,15 +421,15 @@ async def one_run(port: int, sc: Scenario, pcm: bytes, speech_end_s: float, args
             step = int(RATE * CHUNK_S) * 2
             endpoint = make_endpointer(args.endpoint)
             release_s = speech_end_s + float(args.endpoint.split(":", 1)[1]) / 1000 if endpoint is None else None
-            start = time.monotonic()
+            start = time.perf_counter()
             marks["speech_end"] = start + speech_end_s
             i = 0
             tail = noise(step // 2, rng)
             while True:
                 at = start + i * CHUNK_S
-                await asyncio.sleep(max(0.0, at - time.monotonic()))
+                await asyncio.sleep(max(0.0, at - time.perf_counter()))
                 chunk = pcm[i * step : (i + 1) * step] or tail
-                await ws.send(HEADER.pack(2, time.monotonic() - t0, i + 1) + chunk)
+                await ws.send(HEADER.pack(2, time.perf_counter() - t0, i + 1) + chunk)
                 i += 1
                 sent_s = i * CHUNK_S
                 if endpoint is not None and endpoint(chunk) and sent_s >= speech_end_s:
@@ -492,7 +492,7 @@ async def one_run(port: int, sc: Scenario, pcm: bytes, speech_end_s: float, args
                                 result = dict(cmd_id=c["cmd_id"], ok=False, error="open_not_found")
                                 changed = False
                             else:
-                                result = dict(cmd_id=c["cmd_id"], ok=True, at=time.monotonic() - t0)
+                                result = dict(cmd_id=c["cmd_id"], ok=True, at=time.perf_counter() - t0)
                                 changed = fx.apply(c["line"])
                             await event("computer.command.results", results=[result])
                             if verb in ACTS and result["ok"]:
