@@ -232,7 +232,7 @@ pub fn get_decider(
     spec: &str,
     cfg: &rustfall_config::Config,
     env: &dyn rustfall_config::Env,
-) -> Result<Box<dyn Decider>, String> {
+) -> Result<std::sync::Arc<dyn Decider>, String> {
     let (kind, rest) = rustfall_config::split_spec(spec);
     let Some((_, module)) = DECIDERS.iter().find(|(k, _)| *k == kind) else {
         let mut known: Vec<&str> = DECIDERS.iter().map(|(k, _)| *k).collect();
@@ -248,7 +248,7 @@ pub fn get_decider(
         Ok(if url.is_empty() { default.to_string() } else { url })
     };
     Ok(match *module {
-        "local" => Box::new(local::LocalDecider),
+        "local" => std::sync::Arc::new(local::LocalDecider),
         "fake" => {
             let answers = env
                 .get("FREEFALL_FAKE_ANSWERS")
@@ -258,7 +258,7 @@ pub fn get_decider(
                 .get("FREEFALL_FAKE_DECIDE_MS")
                 .and_then(|s| s.parse::<f64>().ok())
                 .unwrap_or(0.0);
-            Box::new(FakeDecider {
+            std::sync::Arc::new(FakeDecider {
                 answers,
                 delay: std::time::Duration::from_secs_f64(ms.max(0.0) / 1000.0),
             })
@@ -267,30 +267,30 @@ pub fn get_decider(
             if !rest.is_empty() && rest != "gpt-6-luna" {
                 return Err("Decisions requires gpt-6-luna".into());
             }
-            Box::new(remote::OpenAIDecisions {
+            std::sync::Arc::new(remote::OpenAIDecisions {
                 api_key: cfg.api_key("openai", env),
                 base_url: base("openai", "https://api.openai.com/v1")?,
             })
         }
         "structured" => {
             let p = rustfall_llm::registry::get_provider(&rest, cfg, env).map_err(|e| e.to_string())?;
-            Box::new(structured::StructuredDecider::new(p))
+            std::sync::Arc::new(structured::StructuredDecider::new(p))
         }
         "jev" => match rest.strip_prefix("openrouter:") {
-            Some(model) => Box::new(remote::JevDecider::new(
+            Some(model) => std::sync::Arc::new(remote::JevDecider::new(
                 model,
                 cfg.api_key("openrouter", env),
                 &base("openrouter", "https://openrouter.ai/api/v1")?,
                 true,
             )),
-            None => Box::new(remote::JevDecider::new(
+            None => std::sync::Arc::new(remote::JevDecider::new(
                 if rest.is_empty() { "jev-latest" } else { &rest },
                 cfg.api_key("typesafe", env),
                 &base("typesafe", "https://api.typesafe.ai/v1")?,
                 false,
             )),
         },
-        _ => Box::new(remote::NemotronDecider::new(
+        _ => std::sync::Arc::new(remote::NemotronDecider::new(
             if rest.is_empty() { remote::NEMOTRON_MODEL } else { &rest },
             &base("nemotron", "http://127.0.0.1:8000/v1")?,
         )),

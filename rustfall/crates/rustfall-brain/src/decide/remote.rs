@@ -246,7 +246,7 @@ fn state_or_empty(state: Option<&Value>) -> Value {
 }
 
 /// A random version-4 UUID string, for image asset ids.
-fn uuid4() -> String {
+pub fn uuid4() -> String {
     use std::hash::{BuildHasher, Hasher};
     let mut bytes = [0u8; 16];
     for (i, chunk) in bytes.chunks_mut(8).enumerate() {

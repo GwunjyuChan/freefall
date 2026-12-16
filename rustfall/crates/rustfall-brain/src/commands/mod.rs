@@ -96,6 +96,13 @@ pub const ELEMENT_VERBS: &[&str] = &["el_press", "el_type", "el_focus"];
 pub const MUTATING: &[&str] = &[
     "click", "double", "drag", "type", "press", "hold", "scroll", "open", "copy", "el_press", "el_type", "el_focus",
 ];
+/// Guide mode shows, it never acts: these lines only answer, point, draw or look.
+pub fn guide_verb(verb: &str) -> bool {
+    matches!(
+        verb,
+        "say" | "done" | "note" | "task" | "wait" | "inspect" | "point_at" | "el_point"
+    ) || draw::ALL_DRAW_VERBS.contains(&verb)
+}
 pub const POINTER: &[&str] = &["move", "click", "double", "drag", "scroll", "inspect"];
 pub const RECT_VERBS: &[&str] = &["inspect", "highlight", "copy"];
 pub const STRING_VERBS: &[&str] = &["type", "say", "done", "note", "point", "open"];

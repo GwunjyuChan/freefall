@@ -78,7 +78,7 @@ pub async fn run(
     let mut feedback: Vec<String> = Vec::new();
     let host = KeyHost::local();
     let max_turns = o.max_turns.max(1);
-    let mut gate = SafetyGate::new(
+    let gate = SafetyGate::new(
         None,
         GateOptions {
             platform: Some(o.platform),

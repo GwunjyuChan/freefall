@@ -193,8 +193,8 @@ fn verdict(v: Option<&Verdict>) -> Value {
     }
 }
 
-fn gate_for(c: &Value, decider: Option<Box<dyn Decider>>, mode: &str) -> SafetyGate {
-    let mut g = SafetyGate::new(
+fn gate_for(c: &Value, decider: Option<std::sync::Arc<dyn Decider>>, mode: &str) -> SafetyGate {
+    let g = SafetyGate::new(
         decider,
         GateOptions {
             platform: Platform::parse(c["platform"].as_str().unwrap()),
@@ -205,7 +205,7 @@ fn gate_for(c: &Value, decider: Option<Box<dyn Decider>>, mode: &str) -> SafetyG
         },
     );
     if let Some(h) = c.get("gate_held") {
-        g.held = keys(h);
+        g.set_held(keys(h));
     }
     g
 }
@@ -229,19 +229,19 @@ async fn gate_matches_python() {
             .collect();
         let context = c["context"].as_str().unwrap();
         let mode = c["mode"].as_str().unwrap();
-        let decider: Option<Box<dyn Decider>> = if c["decider"].is_null() {
+        let decider: Option<std::sync::Arc<dyn Decider>> = if c["decider"].is_null() {
             None
         } else {
-            Some(Box::new(Scripted(c["decider"].clone())))
+            Some(std::sync::Arc::new(Scripted(c["decider"].clone())))
         };
-        let mut g = gate_for(c, decider, mode);
+        let g = gate_for(c, decider, mode);
         let assessed = g.assess(&cmd, None, context, under, &targets, &held, true).await;
         let fin = g.finalize(&cmd, assessed.clone(), None::<Confirm>).await;
         let plain = gate_for(c, None, mode);
         let got = json!({
             "assess": verdict(Some(&assessed)),
             "final": verdict(Some(&fin)),
-            "held_after": g.held,
+            "held_after": g.held(),
             "rule_check": verdict(plain.rule_check(&cmd, &held).as_ref()),
             "needs_risk_check": plain.needs_risk_check(&cmd, &held),
             "floor": SafetyGate::floor(&cmd, under, &targets),
@@ -273,12 +273,12 @@ async fn gate_sequences_match_python() {
     let cases = data["sequences"].as_array().unwrap();
     let mut failures = Vec::new();
     for c in cases {
-        let mut g = gate_for(c, None, "mutating");
+        let g = gate_for(c, None, "mutating");
         for step in c["steps"].as_array().unwrap() {
             let cmd = command(&step["cmd"]);
             let a = g.assess(&cmd, None, "", "", &[], &BTreeSet::new(), true).await;
             let f = g.finalize(&cmd, a, None::<Confirm>).await;
-            let got = json!({"final": verdict(Some(&f)), "held_after": g.held});
+            let got = json!({"final": verdict(Some(&f)), "held_after": g.held()});
             if got["final"] != step["final"] || got["held_after"] != step["held_after"] {
                 failures.push(format!(
                     "{}: python {} rust {got}",

@@ -13,7 +13,7 @@
 //! into, an ordinary named text field.
 
 use std::collections::BTreeSet;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use rustfall_llm::Frame;
@@ -70,11 +70,11 @@ const CONFIRM_COMBOS: &[Combo] = &[
 const WINDOWS_CONFIRM_COMBOS: &[Combo] = &[&["shift", "forwarddelete"]];
 const SEND_COMBOS: &[Combo] = &[&["cmd", "return"], &["cmd", "shift", "d"]];
 const WINDOWS_SEND_COMBOS: &[Combo] = &[&["control", "return"], &["option", "s"]];
-const FOCUS_KEYS: &[&str] = &["return", "space"];
+pub const FOCUS_KEYS: &[&str] = &["return", "space"];
 const SAFE_KEYS: &[&str] = &[
     "up", "down", "left", "right", "tab", "escape", "pageup", "pagedown", "home", "end",
 ];
-const MODIFIER_KEYS: &[&str] = &["cmd", "control", "option", "shift", "fn"];
+pub const MODIFIER_KEYS: &[&str] = &["cmd", "control", "option", "shift", "fn"];
 const CHORD_MODIFIERS: &[&str] = &["cmd", "control", "option"];
 const SAFE_COMBOS: &[Combo] = &[
     &["cmd", "l"],
@@ -135,7 +135,7 @@ pub fn has_line_break(text: &str) -> bool {
     text.chars().any(is_line_break)
 }
 
-type Keys = BTreeSet<String>;
+pub type Keys = BTreeSet<String>;
 
 fn set(keys: &[&str]) -> Keys {
     keys.iter().map(|k| k.to_string()).collect()
@@ -349,7 +349,7 @@ fn py_float(x: f64) -> String {
 pub struct SafetyGate {
     pub fast_path: bool,
     pub platform: Platform,
-    pub decider: Option<Box<dyn Decider>>,
+    pub decider: Option<Arc<dyn Decider>>,
     pub threshold: f64,
     pub timeout: Duration,
     /// "mutating" or "off".
@@ -357,7 +357,7 @@ pub struct SafetyGate {
     pub levels: u32,
     pub live: bool,
     pub confirmations: bool,
-    pub held: Keys,
+    held: Mutex<Keys>,
     confirm_combos: Vec<Combo>,
     send_combos: &'static [Combo],
     safe_combos: &'static [Combo],
@@ -392,7 +392,7 @@ impl Default for GateOptions {
 }
 
 impl SafetyGate {
-    pub fn new(decider: Option<Box<dyn Decider>>, o: GateOptions) -> Self {
+    pub fn new(decider: Option<Arc<dyn Decider>>, o: GateOptions) -> Self {
         let platform = o.platform.unwrap_or_else(Platform::local);
         let pc = platform != Platform::Macos;
         let mut confirm_combos: Vec<Combo> = CONFIRM_COMBOS.to_vec();
@@ -409,24 +409,33 @@ impl SafetyGate {
             levels: o.levels,
             live: o.live,
             confirmations: o.confirmations,
-            held: Keys::new(),
+            held: Mutex::new(Keys::new()),
             confirm_combos,
             send_combos: if pc { WINDOWS_SEND_COMBOS } else { SEND_COMBOS },
             safe_combos: if pc { WINDOWS_SAFE_COMBOS } else { SAFE_COMBOS },
         }
     }
 
+    /// Keys (and `mouse`) held down by lines that ran through `finalize`.
+    pub fn held(&self) -> Keys {
+        self.held.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    pub fn set_held(&self, keys: Keys) {
+        *self.held.lock().unwrap_or_else(|e| e.into_inner()) = keys;
+    }
+
     /// Keys held down: by earlier planned lines and by lines that ran.
     pub fn held_keys(&self, held: &Keys) -> Keys {
         held.iter()
-            .chain(self.held.iter())
+            .chain(self.held().iter())
             .map(|k| unside(k))
             .filter(|k| k != "mouse")
             .collect()
     }
 
     pub fn mouse_held(&self, held: &Keys) -> bool {
-        held.contains("mouse") || self.held.contains("mouse")
+        held.contains("mouse") || self.held().contains("mouse")
     }
 
     /// The keys a press or key hold puts down together, with those held.
@@ -793,7 +802,7 @@ impl SafetyGate {
 
     /// The verdict in command order, after asking the user when live
     /// (`confirm` answers; a missing answer counts as no). Tracks held keys.
-    pub async fn finalize<F, Fut>(&mut self, cmd: &Command, v: Verdict, confirm: Option<F>) -> Verdict
+    pub async fn finalize<F, Fut>(&self, cmd: &Command, v: Verdict, confirm: Option<F>) -> Verdict
     where
         F: FnOnce(&Command, &Verdict) -> Fut,
         Fut: std::future::Future<Output = bool>,
@@ -814,13 +823,14 @@ impl SafetyGate {
         }
         if v.action != Action::Deny {
             let key = cmd.str("key").to_string();
+            let mut held = self.held.lock().unwrap_or_else(|e| e.into_inner());
             if cmd.verb == "hold" {
-                self.held.insert(key);
+                held.insert(key);
             } else if cmd.verb == "release" {
                 if key == "all" {
-                    self.held.clear();
+                    held.clear();
                 } else {
-                    self.held.remove(&key);
+                    held.remove(&key);
                 }
             }
         }
