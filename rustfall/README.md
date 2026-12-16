@@ -69,14 +69,20 @@ Python brain.
 ```
 crates/rustfall-config   config.toml, environment, base URL checks (config.py)
 crates/rustfall-llm      Provider trait, SSE, the four formats, fake, model lists, doctor probe (providers/)
-crates/rustfall-brain    prompt and turn context, command lines, the dry-run loop (brain/, commands.py)
+crates/rustfall-brain    prompt and turn context, the line parser with keys, links, drawings and the
+                         0-1000 grid, the dry-run loop (brain/, commands.py, draw.py, act/keys.py)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
+scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
 ```
 
 The planner prompt and turn context are the Python brain's byte for byte:
 `tests/prompt_parity.rs` compares them with fixtures written from the Python
-code, and `make ci-rust` fails when the fixtures are out of date
+code. The line parser is checked the same way: `tests/commands_parity.rs`
+parses about 3,600 lines (every command-like string in the Python tests plus
+seeded mutations) and 300 streamed replies, in pixels and on the 0-1000 grid,
+with and without an element table, as a macOS and a Windows brain, and must
+match the Python result exactly. `make ci-rust` fails when the fixtures are out of date
 (`make rustfall-fixtures` rewrites them). Dependencies are pinned exactly and
 locked, as in `clients/`.
 
@@ -98,8 +104,9 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 
 | | Scope |
 |---|---|
-| M0 (this) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
-| M1 | Full command parser, coordinate grids, safety gate, deciders, redaction, tasks; differential tests against the Python brain |
+| M0 (done) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
+| M1a (this) | Full command parser (keys, links, drawings), coordinate grids, differential tests |
+| M1b | Safety gate, deciders, redaction, tasks; differential tests against the Python brain |
 | M2 | `serve`: protocol v1 over WebSocket; the macOS app and the Rust clients run on Rustfall |
 | M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
 | M4 | Installers ship Rustfall instead of the bundled Python |
