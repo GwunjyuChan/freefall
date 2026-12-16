@@ -13,11 +13,14 @@
 mod dispatch;
 mod run;
 mod turn;
+mod wire;
+
+pub use wire::{MAX_RECOVERIES, RECOVERY_HINTS, Wire, recoverable, target};
 
 use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -118,6 +121,14 @@ impl Default for BrainConfig {
 impl BrainConfig {
     pub fn platform(&self) -> Platform {
         self.platform.unwrap_or_else(Platform::local)
+    }
+
+    /// How key names read: on the OS that runs the lines (the client's when
+    /// it named one), where Delete on Windows is forward delete.
+    pub fn key_host(&self) -> crate::commands::keys::KeyHost {
+        crate::commands::keys::KeyHost {
+            windows: self.platform() == Platform::Windows,
+        }
     }
 }
 
@@ -353,6 +364,9 @@ pub struct Brain {
     /// A line that is denied, declined or fails stops the run: the lines
     /// after it were planned on it having run.
     pub stops_on_refused_line: bool,
+    /// Set when the lines run on a remote client (`serve`).
+    pub wire: Option<Arc<dyn Wire>>,
+    recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
     hold: tokio::sync::watch::Sender<bool>,
@@ -397,6 +411,8 @@ impl Brain {
             user_idle: None,
             confirm: None,
             stops_on_refused_line: true,
+            wire: None,
+            recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),
             hold: tokio::sync::watch::channel(true).0,
@@ -429,6 +445,11 @@ impl Brain {
 
     pub fn said(&self) -> Vec<String> {
         self.st().said.clone()
+    }
+
+    /// The mouse button is down after a `hold mouse` that ran.
+    pub fn holds_mouse(&self) -> bool {
+        self.st().held_at.is_some()
     }
 
     /// Run log notes go to the task the CLI created (other processes share the database).
@@ -493,6 +514,10 @@ impl Brain {
                 st.task = text.to_string();
             }
         }
+    }
+
+    pub fn hints(&self) -> Vec<String> {
+        self.st().hints.clone()
     }
 
     pub fn add_hint(&self, hint: &str, private: bool) {

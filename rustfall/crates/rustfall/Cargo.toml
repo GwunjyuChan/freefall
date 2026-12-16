@@ -1,6 +1,6 @@
 [package]
 name = "rustfall"
-description = "Rustfall command line: run (dry-run), models, providers, doctor"
+description = "Rustfall command line: run (dry-run), models, providers, doctor, serve"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -15,6 +15,7 @@ path = "src/main.rs"
 rustfall-config.workspace = true
 rustfall-llm.workspace = true
 rustfall-brain.workspace = true
+rustfall-server.workspace = true
 clap.workspace = true
 tokio.workspace = true
 

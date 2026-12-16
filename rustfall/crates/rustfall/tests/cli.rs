@@ -146,3 +146,63 @@ fn doctor_offline_reads_custom_providers() {
     let (_, out) = rustfall(home.path(), 9, &["providers"]);
     assert!(out.contains("box") && out.contains("config"), "{out}");
 }
+
+#[test]
+fn serve_prints_its_port_answers_sessions_and_exits_with_stdin() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let home = tempfile::tempdir().unwrap();
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_rustfall"));
+    cmd.env_clear();
+    for keep in ["SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP"] {
+        if let Some(v) = std::env::var_os(keep) {
+            cmd.env(keep, v);
+        }
+    }
+    let mut child = cmd
+        .args([
+            "serve",
+            "--port",
+            "0",
+            "--provider",
+            "fake:demo",
+            "--decider",
+            "fake",
+            "--exit-with-stdin",
+        ])
+        .env("HOME", home.path())
+        .current_dir(home.path())
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stdout.take().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    // The reader is gone now, as in the client tests: later lines must not end the brain.
+    let port: u16 = line.trim().strip_prefix("PORT ").expect(&line).parse().unwrap();
+    let mut tcp = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+    write!(
+        tcp,
+        "GET /v1/session HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\
+         Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+    )
+    .unwrap();
+    let mut head = [0u8; 12];
+    tcp.read_exact(&mut head).unwrap();
+    assert_eq!(&head, b"HTTP/1.1 101");
+    drop(tcp);
+    drop(child.stdin.take());
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            assert!(status.success());
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "serve kept running after stdin closed"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}

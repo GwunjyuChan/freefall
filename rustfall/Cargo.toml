@@ -3,7 +3,13 @@
 # pinned exactly (`=x.y.z`), checksums in Cargo.lock, build with `--locked`.
 [workspace]
 resolver = "3"
-members = ["crates/rustfall-config", "crates/rustfall-llm", "crates/rustfall-brain", "crates/rustfall"]
+members = [
+    "crates/rustfall-config",
+    "crates/rustfall-llm",
+    "crates/rustfall-brain",
+    "crates/rustfall-server",
+    "crates/rustfall",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -16,6 +22,7 @@ publish = false
 rustfall-config = { path = "crates/rustfall-config" }
 rustfall-llm = { path = "crates/rustfall-llm" }
 rustfall-brain = { path = "crates/rustfall-brain" }
+rustfall-server = { path = "crates/rustfall-server" }
 anyhow = "=1.0.105"
 async-stream = "=0.3.6"
 base64 = "=0.23.1"
@@ -30,8 +37,9 @@ rusqlite = { version = "=0.44.0", features = ["bundled"] }
 fancy-regex = "=0.21.0"
 unicode-normalization = "=0.1.26"
 thiserror = "=2.0.21"
-tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util"] }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync"] }
 toml = "=1.2.3"
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
 url = "=2.5.9"
 tempfile = "=3.27.0"
 

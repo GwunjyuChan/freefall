@@ -32,6 +32,7 @@ impl Brain {
         let mut guard = LetGoOnDrop(self, true);
         let result = self.run_inner(task).await;
         guard.1 = false;
+        self.report_updates();
         result
     }
 
@@ -151,7 +152,7 @@ impl Brain {
 
     /// The frontmost app's name, when a client reports it.
     pub fn frontmost_app(&self) -> Option<String> {
-        None
+        self.wire.as_ref().and_then(|w| w.frontmost_app())
     }
 
     /// After `open "X"`: why the screen does not show X in front, or None.

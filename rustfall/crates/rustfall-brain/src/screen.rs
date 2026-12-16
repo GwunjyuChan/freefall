@@ -193,6 +193,19 @@ impl FrameRing {
         self.lock().frames.iter().find(|f| pred(f)).cloned()
     }
 
+    /// Change the metadata of the kept frame with sequence number `seq`
+    /// (a client's `media.frame.meta`). False when it is no longer kept.
+    pub fn update_meta(&self, seq: u64, f: impl FnOnce(&mut Map<String, Value>)) -> bool {
+        let mut s = self.lock();
+        let Some(slot) = s.frames.iter_mut().find(|x| x.seq == seq) else {
+            return false;
+        };
+        let mut frame = ScreenFrame::clone(slot);
+        f(&mut frame.meta);
+        *slot = Arc::new(frame);
+        true
+    }
+
     pub async fn wait_for(&self, pred: impl Fn(&ScreenFrame) -> bool, timeout: Duration) -> Option<Arc<ScreenFrame>> {
         let deadline = tokio::time::Instant::now() + timeout;
         loop {

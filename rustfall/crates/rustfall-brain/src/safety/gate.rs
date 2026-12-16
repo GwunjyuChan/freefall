@@ -346,6 +346,9 @@ fn py_float(x: f64) -> String {
     }
 }
 
+/// The keys a client reports held, named as the gate names them.
+pub type ReportedHeld = Box<dyn Fn() -> Keys + Send + Sync>;
+
 pub struct SafetyGate {
     pub fast_path: bool,
     pub platform: Platform,
@@ -357,7 +360,11 @@ pub struct SafetyGate {
     pub levels: u32,
     pub live: bool,
     pub confirmations: bool,
-    held: Mutex<Keys>,
+    held: Arc<Mutex<Keys>>,
+    /// Keys a client says are down (`client.state` held), named as the gate
+    /// names them. Either side can miss a key after a desync, so a key held
+    /// by either counts.
+    reported: Option<ReportedHeld>,
     confirm_combos: Vec<Combo>,
     send_combos: &'static [Combo],
     safe_combos: &'static [Combo],
@@ -409,11 +416,29 @@ impl SafetyGate {
             levels: o.levels,
             live: o.live,
             confirmations: o.confirmations,
-            held: Mutex::new(Keys::new()),
+            held: Arc::default(),
+            reported: None,
             confirm_combos,
             send_combos: if pc { WINDOWS_SEND_COMBOS } else { SEND_COMBOS },
             safe_combos: if pc { WINDOWS_SAFE_COMBOS } else { SAFE_COMBOS },
         }
+    }
+
+    /// Share the set of approved held keys with a session (it clears it
+    /// when the client pauses or goes back to listening).
+    pub fn with_held(mut self, held: Arc<Mutex<Keys>>) -> Self {
+        self.held = held;
+        self
+    }
+
+    /// Also count the keys a client reports held.
+    pub fn with_reported(mut self, reported: ReportedHeld) -> Self {
+        self.reported = Some(reported);
+        self
+    }
+
+    fn reported(&self) -> Keys {
+        self.reported.as_ref().map(|f| f()).unwrap_or_default()
     }
 
     /// Keys (and `mouse`) held down by lines that ran through `finalize`.
@@ -429,13 +454,14 @@ impl SafetyGate {
     pub fn held_keys(&self, held: &Keys) -> Keys {
         held.iter()
             .chain(self.held().iter())
+            .chain(self.reported().iter())
             .map(|k| unside(k))
             .filter(|k| k != "mouse")
             .collect()
     }
 
     pub fn mouse_held(&self, held: &Keys) -> bool {
-        held.contains("mouse") || self.held().contains("mouse")
+        held.contains("mouse") || self.held().contains("mouse") || self.reported().contains("mouse")
     }
 
     /// The keys a press or key hold puts down together, with those held.

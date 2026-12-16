@@ -169,6 +169,19 @@ pub struct Config {
     /// Sent as `reasoning_effort` to OpenAI-compatible servers when set.
     pub reasoning_effort: String,
     pub stt_language: String,
+    /// Speech to text (`whisper-local` keeps the voice on this machine).
+    pub stt: String,
+    /// Frames kept per session.
+    pub ring_size: usize,
+    pub frames_per_turn: usize,
+    pub app_response_timeout_s: f64,
+    /// "mutating" or "off" (dry runs only: acting modes always check).
+    pub risk_check: String,
+    pub risk_threshold: f64,
+    pub risk_timeout_s: f64,
+    pub risk_fast_path: bool,
+    /// Ask before risky lines; a client can turn it off per session.
+    pub confirmations: bool,
     pub key_envs: BTreeMap<String, Vec<String>>,
     pub base_urls: BTreeMap<String, String>,
     pub providers: BTreeMap<String, CustomProvider>,
@@ -197,6 +210,15 @@ impl Default for Config {
             ollama_think: OllamaThink::Off,
             reasoning_effort: String::new(),
             stt_language: String::new(),
+            stt: "openai:gpt-4o-mini-transcribe".into(),
+            ring_size: 8,
+            frames_per_turn: 1,
+            app_response_timeout_s: 1.5,
+            risk_check: "mutating".into(),
+            risk_threshold: 0.6,
+            risk_timeout_s: 2.5,
+            risk_fast_path: true,
+            confirmations: true,
             key_envs: DEFAULT_KEY_ENVS
                 .iter()
                 .map(|(v, envs)| (v.to_string(), envs.iter().map(|e| e.to_string()).collect()))
@@ -549,6 +571,15 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "coordinate_space" => cfg.coordinate_space = checked_space(&key, as_str(&key, value)?)?,
             "reasoning_effort" => cfg.reasoning_effort = as_str(&key, value)?,
             "stt_language" => cfg.stt_language = as_str(&key, value)?,
+            "stt" => cfg.stt = as_str(&key, value)?,
+            "ring_size" => cfg.ring_size = as_uint(&key, value)? as usize,
+            "frames_per_turn" => cfg.frames_per_turn = as_uint(&key, value)? as usize,
+            "app_response_timeout_s" => cfg.app_response_timeout_s = as_float(&key, value)?,
+            "risk_check" => cfg.risk_check = checked_risk_check(&key, as_str(&key, value)?)?,
+            "risk_threshold" => cfg.risk_threshold = as_float(&key, value)?,
+            "risk_timeout_s" => cfg.risk_timeout_s = as_float(&key, value)?,
+            "risk_fast_path" => cfg.risk_fast_path = as_bool(&key, value)?,
+            "confirmations" => cfg.confirmations = as_bool(&key, value)?,
             // Every other key belongs to a part of the Python brain that is
             // not ported yet; accepted so one file serves both brains.
             _ => {}
@@ -658,6 +689,17 @@ pub fn load_config(path: Option<&Path>, cwd: Option<&Path>, env: &dyn Env) -> Re
         }
     }
     apply_env(&mut cfg, env)?;
+    // A zero-length ring drops every frame; a turn needs at least one.
+    if cfg.ring_size < 1 {
+        return Err(invalid(
+            "ring_size must be at least 1 (check FREEFALL_RING_SIZE or the config file)",
+        ));
+    }
+    if cfg.frames_per_turn < 1 {
+        return Err(invalid(
+            "frames_per_turn must be at least 1 (check FREEFALL_FRAMES_PER_TURN or the config file)",
+        ));
+    }
     Ok((cfg, loaded))
 }
 
@@ -694,7 +736,47 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     if let Some(v) = env.get("FREEFALL_STT_LANGUAGE") {
         cfg.stt_language = v;
     }
+    let float = |name: &str, raw: &str| -> Result<f64, ConfigError> {
+        raw.trim()
+            .parse()
+            .map_err(|_| invalid(format!("{name} must be a number, got {raw:?}")))
+    };
+    let flag = |raw: &str| matches!(raw.to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on");
+    if let Some(v) = env.get("FREEFALL_STT") {
+        cfg.stt = v;
+    }
+    if let Some(v) = env.get("FREEFALL_RING_SIZE") {
+        cfg.ring_size = num("FREEFALL_RING_SIZE", &v)? as usize;
+    }
+    if let Some(v) = env.get("FREEFALL_FRAMES_PER_TURN") {
+        cfg.frames_per_turn = num("FREEFALL_FRAMES_PER_TURN", &v)? as usize;
+    }
+    if let Some(v) = env.get("FREEFALL_APP_RESPONSE_TIMEOUT_S") {
+        cfg.app_response_timeout_s = float("FREEFALL_APP_RESPONSE_TIMEOUT_S", &v)?;
+    }
+    if let Some(v) = env.get("FREEFALL_RISK_CHECK") {
+        cfg.risk_check = checked_risk_check("FREEFALL_RISK_CHECK", v)?;
+    }
+    if let Some(v) = env.get("FREEFALL_RISK_THRESHOLD") {
+        cfg.risk_threshold = float("FREEFALL_RISK_THRESHOLD", &v)?;
+    }
+    if let Some(v) = env.get("FREEFALL_RISK_TIMEOUT_S") {
+        cfg.risk_timeout_s = float("FREEFALL_RISK_TIMEOUT_S", &v)?;
+    }
+    if let Some(v) = env.get("FREEFALL_RISK_FAST_PATH") {
+        cfg.risk_fast_path = flag(&v);
+    }
+    if let Some(v) = env.get("FREEFALL_CONFIRMATIONS") {
+        cfg.confirmations = flag(&v);
+    }
     Ok(())
+}
+
+fn checked_risk_check(key: &str, s: String) -> Result<String, ConfigError> {
+    match s.as_str() {
+        "mutating" | "off" => Ok(s),
+        _ => Err(invalid(format!("{key} must be \"mutating\" or \"off\", got {s:?}"))),
+    }
 }
 
 #[cfg(test)]

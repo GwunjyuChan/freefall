@@ -882,6 +882,11 @@ impl DrawBudget {
     }
 }
 
+/// A drawing id a client may name (`@id`).
+pub fn valid_id(s: &str) -> bool {
+    ID.is_match(s)
+}
+
 /// What the client reports back (`draw.event`).
 pub const EVENT_KINDS: &[&str] = &["cleared", "dismissed", "moved", "paused", "resumed"];
 

@@ -22,6 +22,7 @@ cargo run --manifest-path rustfall/Cargo.toml -- run --provider fake:demo --text
 | `rustfall models --provider ollama` | Lists the models the server actually has; for Ollama, which ones read images. |
 | `rustfall providers` | Lists every provider, built in and from config, with its format and base URL. |
 | `rustfall doctor --provider SPEC` | Config files, key source, base URL, then one small request: does the model answer, does it read images, how fast. `--offline` sends nothing. |
+| `rustfall serve --provider SPEC` | Listens for app sessions on ws://127.0.0.1:8765/v1/session (protocol v1), like `freefall serve`. Prints `PORT <n>` first (`--port 0` picks a free one); `--exit-with-stdin` ends it when its parent closes stdin. |
 
 `run` options: `--platform macos|windows|linux` (default: this OS),
 `--language zh` (ISO 639-1), `--max-turns`, `--max-tokens`. `--live` is
@@ -77,6 +78,8 @@ crates/rustfall-brain    prompt and turn context, the line parser with keys, lin
                          display mapping, executor, clocks, kill switch and run log
                          (brain/, commands.py, draw.py, act/, safety/, decide/, tasks/,
                          clock.py, telemetry.py, capture/ring.py)
+crates/rustfall-server  `serve`: WebSocket sessions, frames, task events, lines sent to the client
+                         and acknowledged, confirmations, clocks (server/)
 crates/rustfall          the `rustfall` binary (cli.py)
 scripts/gen_prompt_fixtures.py   the Python prompts as fixtures for the parity tests
 scripts/gen_command_fixtures.py  the Python parser's results on a corpus of lines and streamed replies
@@ -134,9 +137,10 @@ LM Studio: start its server, then use `lmstudio:<model id from rustfall models -
 |---|---|
 | M0 (done) | Config, model layer (four formats, custom providers, model lists, doctor), prompt parity, dry-run `run` |
 | M1 (done) | Full command parser (keys, links, drawings), coordinate grids, safety gate, offline decider, redaction; differential tests against the Python brain |
-| M1c (this) | Remote deciders (any structured-output model, local ones included), the task store |
-| M1d (this) | The planner loop: streaming plan, gate, ordered dispatch, settle, verify done; input events and the executor |
-| M2 | `serve`: protocol v1 over WebSocket; the macOS app and the Rust clients run on Rustfall; element tables, Guide mode, the pointer lane, routines |
+| M1c, M1d (done) | Remote deciders (any structured-output model, local ones included), the task store; the planner loop: streaming plan, gate, ordered dispatch, settle, verify done; input events and the executor |
+| M2a (this) | `serve`: protocol v1 sessions over WebSocket, typed tasks, Insert, the client's acknowledgements, confirmations, held keys and focus the client reports, task events, clocks |
+| M2b | Instant commands and element tables, then the Rust clients' end-to-end tests run against Rustfall in CI |
+| M2c | Guide mode, the pointer lane, routines, the MCP control channel |
 | M3 | Speech to text (cloud, local Whisper, Parakeet), Live mode, MCP, routines, app notes, updates |
 | M4 | Installers ship Rustfall instead of the bundled Python |
 | M5 | macOS client core in Rust (`clients/macos`): ScreenCaptureKit, accessibility, CGEvent input, Esc twice |

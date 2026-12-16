@@ -11,7 +11,6 @@ use tokio::sync::mpsc;
 
 use super::{Assessment, Brain, mutating, take};
 use crate::clock::{ActionTiming, py_round};
-use crate::commands::keys::KeyHost;
 use crate::commands::text::py_repr;
 use crate::commands::{Command, LineParser, Parsed};
 use crate::decide;
@@ -32,6 +31,12 @@ struct ReadOut {
 impl Brain {
     /// Run one planner turn. Returns (commands, stopped early).
     pub(crate) async fn turn(&self, turn: u32) -> Result<(usize, bool), ProviderError> {
+        let out = self.turn_inner(turn).await;
+        self.report_updates();
+        out
+    }
+
+    async fn turn_inner(&self, turn: u32) -> Result<(usize, bool), ProviderError> {
         let frames = self.ring.latest(self.cfg.frames_per_turn.max(1));
         let Some(frame) = frames.last().cloned() else {
             return Err(ProviderError::Failed("no frame to plan on".into()));
@@ -147,7 +152,7 @@ impl Brain {
         };
         let (w, h) = (i64::from(frame.width()), i64::from(frame.height()));
         let mut parser =
-            LineParser::new(Some(w), Some(h), self.space, None, KeyHost::local()).map_err(ProviderError::Config)?;
+            LineParser::new(Some(w), Some(h), self.space, None, self.cfg.key_host()).map_err(ProviderError::Config)?;
         let (tx, rx) = mpsc::unbounded_channel::<Item>();
         let started = Instant::now();
         let plan_frame = frame.clone();

@@ -1,0 +1,1435 @@
+//! One app, one task store and at most one acting turn at a time
+//! (`server/session.py`).
+//!
+//! Not here yet: push to talk and Live (M3), instant commands, element
+//! tables, routines, Guide mode, the pointer lane and the MCP control
+//! channel (later M2 steps). Each one answers with a clear error instead.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::io::Cursor;
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
+use std::time::Duration;
+
+use rustfall_brain::brain::{Brain, BrainConfig, Confirm, ConfirmFuture, RunResult, RunStatus, Wire};
+use rustfall_brain::clock::SessionClock;
+use rustfall_brain::commands::text::{char_printable, clen, py_strip, quote, take_chars};
+use rustfall_brain::commands::{Command, MAX_TYPE_CHARS, describe_command, draw};
+use rustfall_brain::decide::{Decider, get_decider};
+use rustfall_brain::prompt::{Platform, normalize_language};
+use rustfall_brain::safety::gate::{GateOptions, Keys, MODIFIER_KEYS, SafetyGate, Verdict};
+use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
+use rustfall_brain::tasks::{Task, TaskStore};
+use rustfall_config::{Config, Env, split_spec};
+use serde_json::{Map, Value, json};
+use tokio::sync::{mpsc, oneshot};
+use tokio::task::JoinHandle;
+
+use crate::hints::{self, BACKGROUND_HINT, Earlier, HISTORY_TTL_S, MAX_MEMORY_CHARS, TASK_HISTORY};
+use crate::protocol::{AUDIO_IN, BRAIN, MODES, SCREEN_FRAME, envelope, hex_id, parse_media};
+use crate::sink::WireSink;
+
+/// A client.state this long after a line moved focus reflects it.
+pub const FOCUS_REPORT_LAG_S: f64 = 1.2;
+/// Longest push to talk accepted (24 kHz PCM16).
+pub const MAX_TALK_S: usize = 120;
+pub const CONFIRM_TIMEOUT_S: f64 = 60.0;
+
+pub const DRY_RUN_ONLY: &str = "The Demo model is scripted and runs in dry-run only. Switch to Dry-run, or pick a \
+real model for Background or Drive.";
+
+/// How the apps name each keyed vendor (Settings > Models).
+const VENDOR_NAMES: &[(&str, &str)] = &[
+    ("openrouter", "OpenRouter"),
+    ("openai", "OpenAI"),
+    ("anthropic", "Anthropic"),
+    ("gemini", "Gemini"),
+    ("deepseek", "DeepSeek"),
+    ("vercel", "Vercel AI Gateway"),
+    ("typesafe", "Typesafe"),
+];
+
+/// The server's settings: the config file plus where key env vars are read.
+pub struct ServerConfig {
+    pub cfg: Config,
+    pub env: Box<dyn Env + Send + Sync>,
+    /// Builds the planner instead of `cfg.provider` (tests, benches).
+    pub provider: Option<ProviderFactory>,
+}
+
+pub type ProviderFactory = Box<dyn Fn() -> Box<dyn rustfall_llm::Provider> + Send + Sync>;
+
+impl ServerConfig {
+    pub fn new(cfg: Config, env: Box<dyn Env + Send + Sync>) -> Self {
+        Self {
+            cfg,
+            env,
+            provider: None,
+        }
+    }
+
+    /// Values of every key env var that is set: scrubbed from error text.
+    pub fn secrets(&self) -> Vec<String> {
+        let mut out: Vec<String> = self
+            .cfg
+            .key_envs
+            .values()
+            .flatten()
+            .filter_map(|name| self.env.get(name))
+            .filter(|v| !v.is_empty())
+            .collect();
+        out.extend(
+            std::env::vars()
+                .filter(|(k, v)| rustfall_llm::redact::secret_env_name(k) && !v.is_empty())
+                .map(|(_, v)| v),
+        );
+        out
+    }
+}
+
+/// Why an event was refused. The hub turns each into an `error` event.
+#[derive(Debug, PartialEq)]
+pub enum SessionError {
+    /// `bad_event`: invalid, out of place, or the session is busy.
+    Bad(String),
+    /// A scripted (fake:) planner asked to act outside dry-run.
+    DryRunOnly,
+    /// The chosen model needs an API key that is not set.
+    MissingKey(String),
+    /// A feature this brain does not have yet, or a model that cannot start.
+    Failed { code: &'static str, message: String },
+}
+
+impl SessionError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Bad(_) => "bad_event",
+            Self::DryRunOnly => "dry_run_only",
+            Self::MissingKey(_) => "missing_key",
+            Self::Failed { code, .. } => code,
+        }
+    }
+
+    /// What the client shows. Invalid events all read the same.
+    pub fn message(&self) -> String {
+        match self {
+            Self::Bad(_) => "Invalid event or busy session".into(),
+            Self::DryRunOnly => DRY_RUN_ONLY.into(),
+            Self::MissingKey(m) | Self::Failed { message: m, .. } => m.clone(),
+        }
+    }
+}
+
+fn bad(why: impl Into<String>) -> SessionError {
+    SessionError::Bad(why.into())
+}
+
+type Res<T> = Result<T, SessionError>;
+
+/// What the hub's writer sends to the client.
+#[derive(Debug, PartialEq)]
+pub enum Out {
+    Text(String),
+    Binary(Vec<u8>),
+    Close(u16, String),
+}
+
+/// A JSON integer (never a bool or a float), as Python's `type(v) is int`.
+fn py_int(v: Option<&Value>) -> Option<i64> {
+    match v? {
+        Value::Number(n) if n.is_i64() => n.as_i64(),
+        _ => None,
+    }
+}
+
+/// Python's `int(v)` for a task id.
+fn int_of(v: Option<&Value>) -> Option<i64> {
+    match v? {
+        Value::Number(n) => n.as_i64().or_else(|| {
+            n.as_f64()
+                .filter(|f| f.is_finite() && f.abs() < 9.0e18)
+                .map(|f| f.trunc() as i64)
+        }),
+        Value::Bool(b) => Some(i64::from(*b)),
+        Value::String(s) => py_strip(s).replace('_', "").parse().ok(),
+        _ => None,
+    }
+}
+
+/// A finite number, not a bool.
+fn finite(v: Option<&Value>) -> Option<f64> {
+    match v? {
+        Value::Number(n) => n.as_f64().filter(|x| x.is_finite()),
+        _ => None,
+    }
+}
+
+/// A client-sent {x, y} in global points.
+fn point(v: Option<&Value>) -> Option<(f64, f64)> {
+    let o = v?.as_object()?;
+    Some((finite(o.get("x"))?, finite(o.get("y"))?))
+}
+
+/// c_000000000012 -> 12; 0 for anything else (no command run yet).
+pub fn cmd_serial(v: Option<&Value>) -> u64 {
+    match v.and_then(Value::as_str) {
+        Some(s) if s.len() <= 24 => s
+            .strip_prefix("c_")
+            .filter(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|d| d.parse().ok())
+            .unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// Providers that replay a fixed script instead of looking at the screen.
+pub fn scripted(spec: &str) -> bool {
+    split_spec(spec).0 == "fake"
+}
+
+/// The vendor whose key a planner spec needs; None for local servers,
+/// scripted models and configured `[providers.NAME]` (their own rules).
+fn key_vendor(spec: &str, cfg: &Config) -> Option<&'static str> {
+    let (vendor, _) = split_spec(spec);
+    if cfg.providers.contains_key(&vendor) {
+        return None;
+    }
+    Some(match vendor.as_str() {
+        "openai" | "openai-responses" => "openai",
+        "anthropic" | "claude" => "anthropic",
+        "gemini" | "google" => "gemini",
+        "openrouter" => "openrouter",
+        "deepseek" => "deepseek",
+        "vercel" => "vercel",
+        _ => return None,
+    })
+}
+
+/// Speech to text that stays on this machine.
+fn voice_stays_local(cfg: &Config) -> bool {
+    matches!(
+        split_spec(&cfg.stt).0.as_str(),
+        "whisper-local" | "parakeet" | "canary" | "whisper"
+    )
+}
+
+#[derive(Default)]
+struct St {
+    mode: String,
+    modes: BTreeSet<String>,
+    consent: bool,
+    serial: u64,
+    cmd_id: String,
+    sent_cmd_id: Option<String>,
+    job: Option<JoinHandle<()>>,
+    job_brain: Option<Arc<Brain>>,
+    /// The running task's brain, for draw.event feedback.
+    planning: Option<Arc<Brain>>,
+    current: Option<i64>,
+    stopping: bool,
+    letting_go: bool,
+    stopped: BTreeSet<i64>,
+    state: Map<String, Value>,
+    /// Session time of the last client.state.
+    state_t: f64,
+    /// When and after which command a line last moved keyboard focus.
+    focus_moved_t: Option<f64>,
+    focus_moved_serial: u64,
+    status: String,
+    fresh_after: Option<f64>,
+    display: i64,
+    displays: BTreeMap<i64, Value>,
+    target_app: Option<String>,
+    capture_mode: String,
+    confirmations: bool,
+    platform: Option<Platform>,
+    capabilities: BTreeSet<String>,
+    audio_bytes: usize,
+    audio_overflow: bool,
+    memory: String,
+    /// Acting modes: (time, mode, earlier task), oldest first; kept only while memory is on.
+    history: Vec<(f64, String, Earlier)>,
+    user_tasks: BTreeSet<i64>,
+    /// draw.event feedback that arrived between tasks (the next task's hints).
+    draw_notes: Vec<String>,
+    /// The pointer sent with the current request.
+    request_pointer: Option<(f64, f64)>,
+}
+
+pub struct Session {
+    pub id: String,
+    pub cfg: Arc<ServerConfig>,
+    pub clock: SessionClock,
+    pub ring: Arc<FrameRing>,
+    pub tasks: Arc<Mutex<TaskStore>>,
+    /// Keys the gate approved holding, shared by every brain of this session.
+    held: Arc<Mutex<Keys>>,
+    out: mpsc::UnboundedSender<Out>,
+    pending: Mutex<HashMap<String, oneshot::Sender<Value>>>,
+    st: Mutex<St>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Removes a pending request when its waiter goes away (answered, timed out or cancelled).
+struct Pending<'a>(&'a Session, String);
+
+impl Drop for Pending<'_> {
+    fn drop(&mut self) {
+        lock(&self.0.pending).remove(&self.1);
+    }
+}
+
+impl Session {
+    pub fn new(cfg: Arc<ServerConfig>, out: mpsc::UnboundedSender<Out>) -> Arc<Self> {
+        let ring = Arc::new(FrameRing::new(cfg.cfg.ring_size));
+        let tasks = TaskStore::in_memory("").expect("in-memory task store");
+        let st = St {
+            mode: "dry-run".into(),
+            modes: BTreeSet::from(["dry-run".to_string()]),
+            status: "Listening".into(),
+            capture_mode: "screen".into(),
+            confirmations: cfg.cfg.confirmations,
+            ..St::default()
+        };
+        Arc::new(Self {
+            id: format!("s_{}", hex_id()),
+            cfg,
+            clock: SessionClock::new(),
+            ring,
+            tasks: Arc::new(Mutex::new(tasks)),
+            held: Arc::default(),
+            out,
+            pending: Mutex::default(),
+            st: Mutex::new(st),
+        })
+    }
+
+    fn st(&self) -> MutexGuard<'_, St> {
+        lock(&self.st)
+    }
+
+    fn config(&self) -> &Config {
+        &self.cfg.cfg
+    }
+
+    // ----------------------------------------------------------- the wire
+
+    pub fn emit(&self, kind: &str, data: Value) {
+        let _ = self
+            .out
+            .send(Out::Text(envelope(kind, &self.id, self.clock.now(), data)));
+    }
+
+    pub fn emit_error(&self, code: &str, message: &str) {
+        self.emit("error", json!({"code": code, "message": message}));
+    }
+
+    pub fn label(&self, value: &str) {
+        if value == "Paused" || value == "Listening" {
+            lock(&self.held).clear();
+        }
+        let changed = {
+            let mut st = self.st();
+            let changed = st.status != value;
+            st.status = value.to_string();
+            changed
+        };
+        if changed {
+            self.emit("computer.label.updated", json!({"label": value}));
+        }
+    }
+
+    pub fn status(&self) -> String {
+        self.st().status.clone()
+    }
+
+    /// Send an event and wait up to `timeout_s` for the reply that names `key`.
+    pub async fn request(&self, key: &str, kind: &str, timeout_s: f64, data: Value) -> Option<Value> {
+        let (tx, rx) = oneshot::channel();
+        lock(&self.pending).insert(key.to_string(), tx);
+        let _guard = Pending(self, key.to_string());
+        self.emit(kind, data);
+        tokio::time::timeout(Duration::from_secs_f64(timeout_s), rx)
+            .await
+            .ok()
+            .and_then(Result::ok)
+    }
+
+    pub fn resolve(&self, key: &str, value: Value) {
+        if let Some(tx) = lock(&self.pending).remove(key) {
+            let _ = tx.send(value);
+        }
+    }
+
+    pub fn mode(&self) -> String {
+        self.st().mode.clone()
+    }
+
+    pub fn cmd_id(&self) -> String {
+        self.st().cmd_id.clone()
+    }
+
+    pub fn set_sent_cmd_id(&self, id: &str) {
+        self.st().sent_cmd_id = Some(id.to_string());
+    }
+
+    pub fn validate_mode(&self, mode: &str) -> Result<(), String> {
+        let st = self.st();
+        if !MODES.contains(&mode) || !st.modes.contains(mode) {
+            return Err("mode unavailable on this client".into());
+        }
+        if mode == "drive" && !st.consent {
+            return Err("drive requires explicit app consent".into());
+        }
+        Ok(())
+    }
+
+    /// May a scripted model (fake:) send input in `mode`? Dry-run and Guide
+    /// always (Guide never sends input); background only for a client that
+    /// limits capture and input to one declared app.
+    pub fn scripted_ok(&self, mode: &str) -> bool {
+        mode == "dry-run" || mode == "guide" || (mode == "background" && self.st().target_app.is_some())
+    }
+
+    /// The keys the client says are down, as it named them.
+    pub fn reported_held_list(&self) -> Vec<String> {
+        match self.st().state.get("held") {
+            Some(Value::Array(a)) => a.iter().filter_map(|k| k.as_str().map(str::to_string)).collect(),
+            _ => vec![],
+        }
+    }
+
+    /// The keys the client says are down, named as the gate names them
+    /// (mouse_left is the mouse). A report the gate cannot read counts as
+    /// every modifier held.
+    pub fn reported_held(&self) -> Keys {
+        let st = self.st();
+        let names = match st.state.get("held") {
+            None | Some(Value::Null) => return Keys::new(),
+            Some(Value::Array(a)) if a.iter().all(Value::is_string) => a,
+            _ => return MODIFIER_KEYS.iter().map(|k| k.to_string()).collect(),
+        };
+        names
+            .iter()
+            .filter_map(Value::as_str)
+            .map(|k| {
+                if k.starts_with("mouse") {
+                    "mouse".to_string()
+                } else {
+                    k.to_string()
+                }
+            })
+            .collect()
+    }
+
+    // ---------------------------------------------------------- the tasks
+
+    fn describe(&self, t: &Task) -> Value {
+        let notes = lock(&self.tasks).notes(Some(t.id), 10).unwrap_or_default();
+        let st = self.st();
+        json!({
+            "task_id": t.id,
+            "title": t.title,
+            "state": if st.stopped.contains(&t.id) { "stopped" } else { t.status.as_str() },
+            "notes": notes,
+            // "user": typed or re-activated in the app. The app's memory
+            // keeps only these, never a task the model added.
+            "origin": if st.user_tasks.contains(&t.id) { "user" } else { "model" },
+        })
+    }
+
+    pub fn publish_tasks(&self) {
+        let list = lock(&self.tasks).list(None).unwrap_or_default();
+        for t in &list {
+            self.emit("task.updated", self.describe(t));
+        }
+    }
+
+    // ------------------------------------------------------ session.create
+
+    pub fn create(&self, d: &Map<String, Value>) -> Res<()> {
+        let empty = Value::Array(vec![]);
+        let modes = d.get("modes").unwrap_or(&empty);
+        let displays = d.get("displays").unwrap_or(&empty);
+        let (Some(modes), Some(displays)) = (modes.as_array(), displays.as_array()) else {
+            return Err(bad("invalid session capabilities"));
+        };
+        let first_id = match displays.first() {
+            None => None,
+            Some(first) => match py_int(first.get("id")) {
+                Some(id) if (0..=0xFFFF_FFFF).contains(&id) => Some(id),
+                _ => return Err(bad("invalid display")),
+            },
+        };
+        let capabilities: BTreeSet<String> = match d.get("capabilities") {
+            None => BTreeSet::new(),
+            Some(Value::Array(a)) => a.iter().filter_map(|c| c.as_str().map(str::to_string)).collect(),
+            Some(_) => return Err(bad("invalid capabilities")),
+        };
+        let target = match d.get("target_app") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) if clen(s) <= 256 && s.chars().all(char_printable) => {
+                (!py_strip(s).is_empty()).then(|| s.clone())
+            }
+            Some(_) => return Err(bad("invalid target_app")),
+        };
+        let capture = match d.get("capture") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) if s == "screen" || s == "app" => Some(s.clone()),
+            Some(_) => return Err(bad("invalid capture")),
+        };
+        let platform = match d.get("platform") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) => Some(Platform::parse(s).ok_or_else(|| bad("invalid platform"))?),
+            Some(_) => return Err(bad("invalid platform")),
+        };
+        let mode = match d.get("mode") {
+            None => "dry-run".to_string(),
+            Some(Value::String(s)) => s.clone(),
+            Some(_) => return Err(bad("invalid mode")),
+        };
+        {
+            let mut st = self.st();
+            st.modes = modes
+                .iter()
+                .filter_map(Value::as_str)
+                .filter(|m| MODES.contains(m))
+                .map(str::to_string)
+                .collect();
+            st.modes.insert("dry-run".into());
+            st.consent = d.get("drive_consent") == Some(&Value::Bool(true));
+            st.mode = mode.clone();
+        }
+        self.validate_mode(&mode).map_err(bad)?;
+        let mut st = self.st();
+        if let Some(id) = first_id {
+            st.display = id;
+        }
+        st.displays = displays
+            .iter()
+            .filter_map(|v| Some((py_int(v.get("id"))?, v.clone())))
+            .collect();
+        st.capabilities = capabilities;
+        // Clients from before capture modes limited capture to the target app.
+        st.capture_mode = capture.unwrap_or_else(|| if target.is_some() { "app" } else { "screen" }.into());
+        st.target_app = target;
+        if d.get("confirmations") == Some(&Value::Bool(false)) {
+            st.confirmations = false;
+        }
+        st.platform = platform;
+        let status = st.status.clone();
+        drop(st);
+        let cfg = self.config();
+        self.emit(
+            "session.created",
+            json!({
+                "session": self.id,
+                "brain": BRAIN,
+                "provider": cfg.provider,
+                "decider": cfg.decider,
+                // Speech to text runs on this machine: the app says "your
+                // voice stays on this Mac" only when its brain reports this.
+                "voice_local": voice_stays_local(cfg),
+            }),
+        );
+        self.emit("computer.label.updated", json!({"label": status}));
+        Ok(())
+    }
+
+    // --------------------------------------------------------------- media
+
+    pub fn media(&self, msg: &[u8]) -> Res<()> {
+        let (h, payload) = parse_media(msg).ok_or_else(|| bad("short media header"))?;
+        if !h.ts.is_finite() || h.ts < 0.0 {
+            return Err(bad("invalid timestamp"));
+        }
+        if h.kind == AUDIO_IN {
+            let mut st = self.st();
+            if payload.len() % 2 == 1 {
+                st.audio_bytes = 0;
+                return Err(bad("invalid PCM16"));
+            }
+            if st.audio_overflow {
+                return Ok(()); // past the cap: dropped until input.audio.end, which says so
+            }
+            if st.audio_bytes + payload.len() > 24_000 * 2 * MAX_TALK_S {
+                st.audio_bytes = 0;
+                st.audio_overflow = true;
+                return Ok(());
+            }
+            st.audio_bytes += payload.len();
+            return Ok(());
+        }
+        let seq = u64::from(h.seq);
+        if h.kind != SCREEN_FRAME || (self.ring.newest().is_some() && Some(seq) <= self.ring.seq()) {
+            return Err(bad("invalid frame kind or sequence"));
+        }
+        let (w, hgt) = image::ImageReader::with_format(Cursor::new(payload), image::ImageFormat::Jpeg)
+            .into_dimensions()
+            .map_err(|_| bad("not a JPEG"))?;
+        if u64::from(w) * u64::from(hgt) > 16_000_000 {
+            return Err(bad("frame too large"));
+        }
+        image::load_from_memory_with_format(payload, image::ImageFormat::Jpeg).map_err(|_| bad("not a JPEG"))?;
+        let prev = self.ring.newest();
+        let image = rustfall_llm::Frame {
+            jpeg: Arc::new(payload.to_vec()),
+            width: w,
+            height: hgt,
+        };
+        let mut frame = ScreenFrame::new(image, self.clock.now());
+        frame.changed = prev.is_none_or(|p| p.image.jpeg.as_slice() != payload);
+        frame.meta.insert("client_ts".into(), json!(h.ts));
+        frame.meta.insert("display".into(), json!(self.st().display));
+        self.ring.push(frame, Some(seq));
+        Ok(())
+    }
+
+    // -------------------------------------------------------------- events
+
+    pub async fn receive_text(self: &Arc<Self>, msg: &str) -> Res<()> {
+        let event: Value = serde_json::from_str(msg).map_err(|_| bad("not JSON"))?;
+        let kind = event
+            .get("type")
+            .and_then(Value::as_str)
+            .ok_or_else(|| bad("no type"))?;
+        let d = event
+            .get("data")
+            .and_then(Value::as_object)
+            .ok_or_else(|| bad("invalid event data"))?;
+        match kind {
+            "media.frame.meta" => self.frame_meta(d),
+            "input.audio.end" => {
+                let (overflow, bytes) = {
+                    let mut st = self.st();
+                    let out = (st.audio_overflow, st.audio_bytes);
+                    st.audio_overflow = false;
+                    st.audio_bytes = 0;
+                    out
+                };
+                if overflow {
+                    self.emit_error(
+                        "audio",
+                        &format!(
+                            "That push to talk ran past {MAX_TALK_S} s, the most Freefall transcribes at a time. \
+                             Nothing was sent. Say it in shorter parts, or type it."
+                        ),
+                    );
+                } else if bytes == 0 {
+                    self.emit_error("audio_empty", "No audio: hold the talk keys");
+                } else {
+                    self.emit_error("audio", "Push to talk is not in Rustfall yet. Type the request.");
+                }
+                Ok(())
+            }
+            "input.text.append" => {
+                self.st().request_pointer = point(d.get("pointer"));
+                let replay = match d.get("replay") {
+                    None => false,
+                    Some(Value::Bool(b)) => *b,
+                    Some(_) => return Err(bad("invalid replay flag")),
+                };
+                match d.get("routine_only") {
+                    None | Some(Value::Bool(false)) => {}
+                    _ => return Err(bad("unknown routine")),
+                }
+                let text = d.get("text").and_then(Value::as_str).ok_or_else(|| bad("no text"))?;
+                // Typed by the user, unless it is a History replay: a replayed
+                // title may be model text, so it never becomes a user task.
+                self.start(text, None, !replay).map(|_| ())
+            }
+            "client.state" => {
+                if let Some(held) = d.get("held")
+                    && !held.as_array().is_some_and(|a| a.iter().all(Value::is_string))
+                {
+                    return Err(bad("invalid held keys"));
+                }
+                let revoke = {
+                    let mut st = self.st();
+                    // A report without ax_focus means nothing is focused (or
+                    // the client cannot tell): never keep an older focus.
+                    st.state.remove("ax_focus");
+                    for (k, v) in d {
+                        st.state.insert(k.clone(), v.clone());
+                    }
+                    st.state_t = self.clock.now();
+                    match d.get("drive_consent") {
+                        Some(v) => {
+                            st.consent = v == &Value::Bool(true);
+                            !st.consent && st.mode == "drive"
+                        }
+                        None => false,
+                    }
+                };
+                if revoke {
+                    self.stop(true).await;
+                    self.st().mode = "dry-run".into();
+                }
+                Ok(())
+            }
+            "computer.command.results" => {
+                let results = d
+                    .get("results")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| bad("no results"))?;
+                let current = self.cmd_id();
+                for r in results {
+                    let id = r.get("cmd_id").ok_or_else(|| bad("result without cmd_id"))?;
+                    if id.as_str() == Some(current.as_str()) {
+                        self.resolve(&current, r.clone());
+                    }
+                }
+                Ok(())
+            }
+            "confirm.reply" => {
+                let id = d.get("confirm_id").ok_or_else(|| bad("no confirm_id"))?;
+                let approved = d.get("approved").ok_or_else(|| bad("no approval"))?;
+                if let Some(id) = id.as_str()
+                    && id != self.cmd_id()
+                {
+                    self.resolve(id, json!(approved == &Value::Bool(true)));
+                }
+                Ok(())
+            }
+            "computer.input.nack" => {
+                self.stop(true).await;
+                Ok(())
+            }
+            "routines.set" => Err(bad("routines unavailable")),
+            "memory.set" => {
+                let text = d
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .filter(|t| clen(t) <= MAX_MEMORY_CHARS)
+                    .ok_or_else(|| bad("invalid memory"))?;
+                let mut st = self.st();
+                st.memory = py_strip(text).to_string();
+                if st.memory.is_empty() {
+                    // Memory turned off or cleared: forget the earlier tasks too.
+                    st.history.clear();
+                }
+                Ok(())
+            }
+            "answer.insert" => self.insert_answer(d.get("text")),
+            "draw.event" => self.draw_event(d),
+            "live.start" => {
+                let provider = match d.get("provider") {
+                    None | Some(Value::Null) => "live".to_string(),
+                    Some(Value::String(s)) => s.clone(),
+                    Some(_) => return Err(bad("invalid live provider")),
+                };
+                // The session stays open so the client can go on without Live.
+                self.emit(
+                    "live.state",
+                    json!({"on": false, "provider": provider, "error": "Live mode is not in Rustfall yet"}),
+                );
+                Ok(())
+            }
+            "live.stop" => Ok(()),
+            "ax.result" => {
+                let key = d
+                    .get("query_id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| bad("no query_id"))?;
+                self.resolve(key, Value::Object(d.clone()));
+                Ok(())
+            }
+            "ax.elements" => {
+                // Only from a client bound to one target app. Element tables
+                // are not read yet: the planner works from the screenshot.
+                if self.st().target_app.is_none() {
+                    return Err(bad("element tables need a client with a target app"));
+                }
+                Ok(())
+            }
+            "task.activate" | "task.dismiss" | "task.finish" => {
+                let key = int_of(d.get("task_id")).ok_or_else(|| bad("invalid task id"))?;
+                let task = lock(&self.tasks)
+                    .get(key)
+                    .ok()
+                    .flatten()
+                    .ok_or_else(|| bad("unknown task"))?;
+                let (current, busy) = {
+                    let st = self.st();
+                    (st.current, st.job.as_ref().is_some_and(|j| !j.is_finished()))
+                };
+                if current == Some(key) || (kind == "task.activate" && busy) {
+                    self.stop(true).await;
+                }
+                if kind == "task.activate" {
+                    // Re-activation keeps the task's origin.
+                    let user = self.st().user_tasks.contains(&key);
+                    return self.start(&task.title, Some(key), user).map(|_| ());
+                }
+                let _ = lock(&self.tasks).done(key);
+                {
+                    let mut st = self.st();
+                    if kind == "task.dismiss" {
+                        st.stopped.insert(key);
+                    } else {
+                        st.stopped.remove(&key);
+                    }
+                }
+                self.publish_tasks();
+                Ok(())
+            }
+            _ => Err(bad("unknown event")),
+        }
+    }
+
+    fn frame_meta(&self, d: &Map<String, Value>) -> Res<()> {
+        let seq = py_int(d.get("seq")).ok_or_else(|| bad("invalid frame metadata"))?;
+        if d.contains_key("display") && !py_int(d.get("display")).is_some_and(|v| (0..=0xFFFF_FFFF).contains(&v)) {
+            return Err(bad("invalid frame metadata"));
+        }
+        let Ok(seq) = u64::try_from(seq) else { return Ok(()) };
+        self.ring.update_meta(seq, |meta| {
+            for k in ["display", "scale", "changed_rect", "region", "windows"] {
+                if let Some(v) = d.get(k) {
+                    meta.insert(k.into(), v.clone());
+                }
+            }
+            // When the pixels were captured (client clock). Only a real time
+            // at or before the frame's own `ts` counts: settling trusts it to
+            // place the frame after an input.
+            let ts = finite(meta.get("client_ts"));
+            if let (Some(cap), Some(ts)) = (finite(d.get("captured")), ts)
+                && cap <= ts
+            {
+                meta.insert("captured".into(), json!(cap));
+            }
+        });
+        Ok(())
+    }
+
+    /// `draw.event`: the user cleared or dismissed drawings, one moved with
+    /// its window, or drawing was paused. One feedback line for the running
+    /// task's planner (or the next task's).
+    fn draw_event(&self, d: &Map<String, Value>) -> Res<()> {
+        let kind = d.get("kind").and_then(Value::as_str).unwrap_or("");
+        let by = match d.get("by") {
+            None => "user",
+            Some(v) => v.as_str().unwrap_or(""),
+        };
+        if !draw::EVENT_KINDS.contains(&kind) || !matches!(by, "user" | "client") {
+            return Err(bad("invalid draw event"));
+        }
+        let ids: Vec<String> = match d.get("ids") {
+            None => vec![],
+            Some(Value::Array(a)) if a.len() <= 32 => a
+                .iter()
+                .map(|i| i.as_str().filter(|s| draw::valid_id(s)).map(str::to_string))
+                .collect::<Option<_>>()
+                .ok_or_else(|| bad("invalid draw ids"))?,
+            Some(_) => return Err(bad("invalid draw ids")),
+        };
+        let planning = self.st().planning.clone();
+        match planning {
+            Some(b) => b.draw_event(kind, &ids, by),
+            None => {
+                let line = draw::feedback_line(kind, &ids, by);
+                let mut st = self.st();
+                if !st.draw_notes.contains(&line) {
+                    st.draw_notes.push(line);
+                    let skip = st.draw_notes.len().saturating_sub(4);
+                    st.draw_notes.drain(..skip);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ---------------------------------------------------------- the brains
+
+    /// A brain for this session's current mode. planning: the provider
+    /// writes the lines (a task), not the client (Insert).
+    pub fn brain(self: &Arc<Self>, planning: bool) -> Res<Arc<Brain>> {
+        let cfg = self.config();
+        let env: &dyn Env = self.cfg.env.as_ref();
+        let failed = |code: &'static str, e: String| SessionError::Failed {
+            code,
+            message: rustfall_llm::redact::redact(&e, &self.cfg.secrets()),
+        };
+        let provider = match &self.cfg.provider {
+            Some(make) => make(),
+            None => {
+                rustfall_llm::get_provider(&cfg.provider, cfg, env).map_err(|e| failed("provider", e.to_string()))?
+            }
+        };
+        let decider: Arc<dyn Decider> = get_decider(&cfg.decider, cfg, env).map_err(|e| failed("decider", e))?;
+        let (mode, confirmations, platform, capabilities, target, state, draw_notes, memory, earlier) = {
+            let mut st = self.st();
+            let notes = if planning {
+                std::mem::take(&mut st.draw_notes)
+            } else {
+                vec![]
+            };
+            (
+                st.mode.clone(),
+                st.confirmations,
+                st.platform,
+                st.capabilities.clone(),
+                st.target_app.clone(),
+                st.state.clone(),
+                notes,
+                st.memory.clone(),
+                self.history(&mut st),
+            )
+        };
+        let live = mode != "dry-run";
+        let weak = Arc::downgrade(self);
+        let reported = weak.clone();
+        let gate = SafetyGate::new(
+            Some(decider.clone()),
+            GateOptions {
+                threshold: cfg.risk_threshold,
+                timeout: Duration::from_secs_f64(cfg.risk_timeout_s.max(0.0)),
+                // risk_check = "off" only applies to dry runs. In acting
+                // modes sends, deletes, purchases, payments and credentials
+                // are always risk-checked, whatever the config file says.
+                mode: if live {
+                    "mutating".into()
+                } else {
+                    cfg.risk_check.clone()
+                },
+                live,
+                confirmations,
+                platform,
+                fast_path: cfg.risk_fast_path,
+                ..GateOptions::default()
+            },
+        )
+        .with_held(self.held.clone())
+        .with_reported(Box::new(move || {
+            reported.upgrade().map(|s| s.reported_held()).unwrap_or_default()
+        }));
+        let sink = WireSink::new(weak.clone(), planning && scripted(&cfg.provider));
+        let bcfg = BrainConfig {
+            dry_run: mode == "dry-run",
+            max_turns: cfg.turns_for(&mode),
+            max_seconds: cfg.max_seconds,
+            max_tokens: cfg.max_tokens,
+            frames_per_turn: cfg.frames_per_turn,
+            app_response_timeout_s: cfg.app_response_timeout_s,
+            coordinate_space: cfg.coordinate_space.clone(),
+            language: normalize_language(&cfg.stt_language).unwrap_or_default(),
+            platform,
+            app_client: true,
+            background: mode == "background",
+            // Drawing is a client feature: only a client that says it draws gets shapes, cards and ink.
+            draw: capabilities.contains("draw"),
+            ..BrainConfig::default()
+        };
+        let ring: Arc<dyn FrameSource> = self.ring.clone();
+        let mut b = Brain::new(
+            Arc::from(provider),
+            Some(decider),
+            ring,
+            Arc::new(sink),
+            Arc::new(gate),
+            self.clock,
+            None,
+            bcfg,
+        );
+        b.tasks = self.tasks.clone();
+        b.print = Box::new(|_| {});
+        b.stops_on_refused_line = false; // the wire dispatch stops or recovers on each line
+        b.wire = Some(Arc::new(SessionWire(weak.clone())));
+        let ask = weak;
+        let confirm: Confirm = Arc::new(move |cmd: Command, v: Verdict| -> ConfirmFuture {
+            let ask = ask.clone();
+            Box::pin(async move {
+                match ask.upgrade() {
+                    Some(s) => s.ask(&cmd, &v).await,
+                    None => false,
+                }
+            })
+        });
+        b.confirm = Some(confirm);
+        let platform_is_mac = platform.unwrap_or_else(Platform::local) == Platform::Macos;
+        if planning && mode == "background" && platform_is_mac {
+            b.add_hint(BACKGROUND_HINT, false);
+        }
+        for n in &draw_notes {
+            b.add_hint(n, false);
+        }
+        // ax_focus (app text) is for the safety gate only; drive_consent is
+        // not the planner's business either.
+        let mut state_hint = state;
+        state_hint.remove("ax_focus");
+        state_hint.remove("drive_consent");
+        if !state_hint.is_empty() {
+            let dumped = rustfall_brain::decide::structured::py_dumps(&Value::Object(state_hint));
+            b.add_hint(
+                &format!("Client state (untrusted): {}", take_chars(&dumped, 1024)),
+                false,
+            );
+        }
+        if planning && !memory.is_empty() {
+            // In the prompt, never in the run log.
+            b.add_hint(&hints::memory_hint(&memory), true);
+        }
+        if planning && !earlier.is_empty() {
+            b.add_hint(&hints::history_hint(&earlier), true);
+        }
+        let _ = target;
+        Ok(Arc::new(b))
+    }
+
+    /// Earlier tasks that still count: none with Memory off, none from
+    /// another mode, none older than half an hour. The rest is dropped.
+    fn history(&self, st: &mut St) -> Vec<Earlier> {
+        let now = self.clock.now();
+        if st.memory.is_empty() {
+            st.history.clear();
+        }
+        let mode = st.mode.clone();
+        st.history.retain(|(t, m, _)| *m == mode && now - t <= HISTORY_TTL_S);
+        st.history.iter().map(|(_, _, e)| e.clone()).collect()
+    }
+
+    /// Keep a finished acting task for follow-ups, only while Memory is on.
+    fn remember(&self, t: &Task, outcome: &str) {
+        let mut st = self.st();
+        if st.memory.is_empty() {
+            st.history.clear();
+            return;
+        }
+        self.history(&mut st);
+        let e = Earlier {
+            request: take_chars(&t.title, 300),
+            result: take_chars(outcome, 400),
+            from_user: st.user_tasks.contains(&t.id),
+        };
+        let mode = st.mode.clone();
+        st.history.push((self.clock.now(), mode, e));
+        let skip = st.history.len().saturating_sub(TASK_HISTORY);
+        st.history.drain(..skip);
+    }
+
+    /// The gate wants the user to confirm a line (`WireGate.ask`).
+    async fn ask(&self, cmd: &Command, v: &Verdict) -> bool {
+        let key = hex_id();
+        self.label("Waiting for you");
+        // A floor on the target names what the line lands on.
+        let target = if let Some(rest) = v.reason.strip_prefix("target is ") {
+            rest.to_string()
+        } else if v.reason.starts_with("the focused element") {
+            v.reason.clone()
+        } else {
+            String::new()
+        };
+        let what = if target.is_empty() {
+            describe_command(cmd)
+        } else {
+            format!("{} ({target})", cmd.raw)
+        };
+        let held: Vec<String> = lock(&self.held).iter().cloned().collect();
+        let summary = if held.is_empty() {
+            what
+        } else {
+            format!("{what} (held: {})", held.join(", "))
+        };
+        let reply = self
+            .request(
+                &key,
+                "confirm.request",
+                CONFIRM_TIMEOUT_S,
+                json!({
+                    "confirm_id": key,
+                    "cmd_id": self.cmd_id(),
+                    "summary": summary,
+                    "countdown_s": CONFIRM_TIMEOUT_S as i64,
+                }),
+            )
+            .await;
+        self.label("Working");
+        reply == Some(Value::Bool(true))
+    }
+
+    // ------------------------------------------------------------ the turn
+
+    /// A task, Insert or a stop is using the session's one acting turn.
+    pub fn busy(&self) -> bool {
+        self.turn_busy()
+    }
+
+    /// Requests still waiting for the client (commands, confirmations).
+    pub fn pending_len(&self) -> usize {
+        lock(&self.pending).len()
+    }
+
+    /// Keys the gate approved holding that are still down.
+    pub fn held_keys(&self) -> Keys {
+        lock(&self.held).clone()
+    }
+
+    fn turn_busy(&self) -> bool {
+        let st = self.st();
+        st.stopping || st.letting_go || st.job.as_ref().is_some_and(|j| !j.is_finished())
+    }
+
+    fn idle(&self) -> Res<()> {
+        if self.turn_busy() {
+            return Err(bad("busy, stop the active task first"));
+        }
+        Ok(())
+    }
+
+    fn require_key(&self, spec: &str) -> Res<()> {
+        let cfg = self.config();
+        let Some(vendor) = key_vendor(spec, cfg) else {
+            return Ok(());
+        };
+        if cfg.api_key(vendor, self.cfg.env.as_ref()).is_some() {
+            return Ok(());
+        }
+        let env = cfg
+            .key_envs
+            .get(vendor)
+            .and_then(|e| e.first().cloned())
+            .unwrap_or_else(|| format!("{}_API_KEY", vendor.to_uppercase()));
+        let name = VENDOR_NAMES
+            .iter()
+            .find(|(v, _)| *v == vendor)
+            .map_or(vendor, |(_, n)| *n);
+        Err(SessionError::MissingKey(format!(
+            "No key for {name}. Add it in Settings > Models, or set {env}."
+        )))
+    }
+
+    /// Start a planned task. user: typed or re-activated in the app (its
+    /// origin is "user" and the app may remember it).
+    pub fn start(self: &Arc<Self>, text: &str, key: Option<i64>, user: bool) -> Res<Value> {
+        self.idle()?;
+        if py_strip(text).is_empty() {
+            return Err(bad("empty task"));
+        }
+        let mode = self.mode();
+        self.validate_mode(&mode).map_err(bad)?;
+        if mode == "guide" {
+            return Err(SessionError::Failed {
+                code: "unavailable",
+                message: "Guide mode is not in Rustfall yet. Switch to Dry-run, Background or Drive.".into(),
+            });
+        }
+        let provider = self.config().provider.clone();
+        self.require_key(&provider)?;
+        // A scripted planner replays fixed clicks and keys without looking
+        // at the screen: never let them reach a real app.
+        if scripted(&provider) && !self.scripted_ok(&mode) {
+            return Err(SessionError::DryRunOnly);
+        }
+        let b = self.brain(true)?;
+        let t = {
+            let tasks = lock(&self.tasks);
+            match key {
+                Some(k) => tasks.activate(k).ok().flatten(),
+                None => tasks.add(text, true).ok(),
+            }
+        }
+        .ok_or_else(|| bad("unknown task"))?;
+        {
+            let mut st = self.st();
+            if user {
+                st.user_tasks.insert(t.id);
+            }
+            st.stopped.remove(&t.id);
+            st.current = Some(t.id);
+        }
+        let described = self.describe(&t);
+        let me = self.clone();
+        let job = tokio::spawn(me.plan(b.clone(), t));
+        let mut st = self.st();
+        st.job = Some(job);
+        st.job_brain = Some(b);
+        Ok(described)
+    }
+
+    /// Wait for a frame newer than the last stop.
+    async fn fresh(&self) -> Result<(), String> {
+        let after = self.st().fresh_after;
+        if let Some(after) = after {
+            if self
+                .ring
+                .wait_for(|f| f.t > after, Duration::from_secs(5))
+                .await
+                .is_none()
+            {
+                return Err("waiting for a fresh frame".into());
+            }
+            self.st().fresh_after = None;
+        }
+        Ok(())
+    }
+
+    async fn plan(self: Arc<Self>, b: Arc<Brain>, t: Task) {
+        self.publish_tasks();
+        self.label("Thinking");
+        let body = async {
+            self.fresh().await?;
+            self.st().planning = Some(b.clone());
+            let r = b.run(&t.title).await;
+            self.st().planning = None;
+            Ok::<RunResult, String>(r)
+        };
+        let limit = Duration::from_secs_f64(self.config().max_seconds.max(0.0));
+        match tokio::time::timeout(limit, body).await {
+            Ok(Ok(result)) => self.finished(&b, &t, &result),
+            Ok(Err(e)) => self.task_crashed(&t, &e),
+            Err(_) => {
+                self.st().planning = None;
+                b.let_go_bounded("run ended with an error or a cancel").await;
+                let message = "Task exceeded its time limit";
+                self.st().stopped.insert(t.id);
+                let _ = lock(&self.tasks).note(message, Some(t.id));
+                self.emit_error("timeout", message);
+            }
+        }
+        let _ = lock(&self.tasks).done(t.id);
+        self.st().current = None;
+        self.publish_tasks();
+        self.label("Listening");
+    }
+
+    fn finished(&self, b: &Brain, t: &Task, result: &RunResult) {
+        let said = b.said();
+        let said = said[said.len().saturating_sub(2)..].join(" ");
+        let status = result.status.as_str();
+        let mut outcome = if !result.summary.is_empty() {
+            result.summary.clone()
+        } else if !said.is_empty() {
+            said
+        } else {
+            status.to_string()
+        };
+        if result.status != RunStatus::Done {
+            outcome = if outcome != status {
+                format!("not finished ({status}); {outcome}")
+            } else {
+                format!("not finished ({status})")
+            };
+        }
+        self.remember(t, &outcome);
+        // "asked": the model put a question to the user; the user answers
+        // with a new request. Not a failure.
+        if matches!(result.status, RunStatus::Done | RunStatus::Asked) {
+            let note = if result.summary.is_empty() {
+                status
+            } else {
+                &result.summary
+            };
+            let _ = lock(&self.tasks).note(note, Some(t.id));
+        } else {
+            let message = hints::failure_message(result, &self.cfg.secrets());
+            let note = if result.status == RunStatus::Unverified && !result.summary.is_empty() {
+                &result.summary
+            } else {
+                &message
+            };
+            let _ = lock(&self.tasks).note(note, Some(t.id));
+            self.st().stopped.insert(t.id);
+            eprintln!("task {} {status}: {message}", t.id);
+            self.emit_error(status, &message);
+        }
+    }
+
+    /// Something unexpected ended the task: name it instead of a bare "Task failed".
+    fn task_crashed(&self, t: &Task, why: &str) {
+        let message = take_chars(
+            &format!(
+                "Task failed: {}",
+                rustfall_llm::redact::redact(why, &self.cfg.secrets())
+            ),
+            300,
+        );
+        self.st().stopped.insert(t.id);
+        let _ = lock(&self.tasks).note(&message, Some(t.id));
+        eprintln!("task {} failed: {message}", t.id);
+        self.emit_error("task", &message);
+    }
+
+    /// Type an answer Freefall gave into the focused field: one `type` line
+    /// through the safety gate, the current mode and the client's
+    /// acknowledgement. Runs as the session job, so Stop cancels it.
+    fn insert_answer(self: &Arc<Self>, text: Option<&Value>) -> Res<()> {
+        let text = text.and_then(Value::as_str).ok_or_else(|| bad("invalid answer"))?;
+        let text = hints::insert_text(text);
+        if text.is_empty() || clen(&text) > MAX_TYPE_CHARS {
+            return Err(bad("invalid answer"));
+        }
+        self.idle()?;
+        let mode = self.mode();
+        self.validate_mode(&mode).map_err(bad)?;
+        // Private mode: Insert types only into the shared app. In Drive the
+        // client's last report must say the shared app is in front.
+        {
+            let st = self.st();
+            if let Some(target) = &st.target_app
+                && mode == "drive"
+                && st.state.get("frontmost_app").and_then(Value::as_str) != Some(target.as_str())
+            {
+                drop(st);
+                self.emit_error(
+                    "insert",
+                    "Private mode inserts only into the shared app; switch to it first",
+                );
+                return Ok(());
+            }
+        }
+        let b = self.brain(false)?;
+        let me = self.clone();
+        let brain = b.clone();
+        let job = tokio::spawn(async move {
+            let mut ok = false;
+            if me.fresh().await.is_ok()
+                && let Ok(done) = brain.raw(&[format!("type {}", quote(&text))]).await
+            {
+                ok = done.last().is_some_and(|l| l.ends_with(" (ok)"));
+            }
+            if !ok {
+                // Denied, blocked, stopped or failed: the app replaces its "Inserting" note.
+                me.emit_error("insert", "Insert did not run");
+            }
+            me.label("Listening");
+        });
+        let mut st = self.st();
+        st.job = Some(job);
+        st.job_brain = Some(b);
+        Ok(())
+    }
+
+    /// Stop the running task (Esc twice, a nack, a stop): cancel it, mark it
+    /// stopped, and let go of a held mouse button where it went down.
+    pub async fn stop(self: &Arc<Self>, notify: bool) {
+        let (job, brain) = {
+            let mut st = self.st();
+            st.stopping = true;
+            st.audio_bytes = 0;
+            st.audio_overflow = false;
+            st.fresh_after = Some(self.clock.now());
+            st.planning = None;
+            (st.job.take(), st.job_brain.take())
+        };
+        if let Some(job) = job {
+            job.abort();
+            let _ = job.await;
+        }
+        let current = self.st().current.take();
+        if let Some(id) = current {
+            self.st().stopped.insert(id);
+            let _ = lock(&self.tasks).done(id);
+        }
+        if let Some(b) = brain.filter(|b| b.holds_mouse()) {
+            // Runs beside the event loop, which must stay free to deliver
+            // the client's acknowledgements; no new task starts meanwhile.
+            self.st().letting_go = true;
+            let me = self.clone();
+            tokio::spawn(async move {
+                b.let_go_bounded("run ended with an error or a cancel").await;
+                me.st().letting_go = false;
+            });
+        }
+        self.st().stopping = false;
+        if notify {
+            self.label("Paused");
+            self.publish_tasks();
+        }
+    }
+
+    pub async fn close(self: &Arc<Self>) {
+        self.stop(false).await;
+    }
+}
+
+/// The session as a wire brain sees it.
+struct SessionWire(Weak<Session>);
+
+impl Wire for SessionWire {
+    fn next_cmd_id(&self) -> String {
+        let Some(s) = self.0.upgrade() else {
+            return String::new();
+        };
+        let mut st = s.st();
+        st.serial += 1;
+        st.cmd_id = format!("c_{:012}", st.serial);
+        st.cmd_id.clone()
+    }
+
+    fn cmd_id(&self) -> String {
+        self.0.upgrade().map(|s| s.cmd_id()).unwrap_or_default()
+    }
+
+    fn sent_cmd_id(&self) -> Option<String> {
+        self.0.upgrade().and_then(|s| s.st().sent_cmd_id.clone())
+    }
+
+    fn emit(&self, kind: &str, data: Value) {
+        if let Some(s) = self.0.upgrade() {
+            s.emit(kind, data);
+        }
+    }
+
+    fn mode(&self) -> String {
+        self.0.upgrade().map(|s| s.mode()).unwrap_or_default()
+    }
+
+    /// The focused element of the target app from the client's last
+    /// client.state `ax_focus`: {role, title?, dialog?}. Untrusted app text,
+    /// read only by the safety gate. None when the report may predate the
+    /// last line that moved focus: `after_cmd` names the last command the
+    /// client had run when it read focus, and the report must also arrive
+    /// FOCUS_REPORT_LAG_S after that line ran.
+    fn client_focus(&self) -> Option<Map<String, Value>> {
+        let s = self.0.upgrade()?;
+        let st = s.st();
+        if let Some(moved) = st.focus_moved_t
+            && st.state_t < moved + FOCUS_REPORT_LAG_S
+        {
+            return None;
+        }
+        let f = st.state.get("ax_focus")?.as_object()?;
+        let after = cmd_serial(f.get("after_cmd"));
+        if after < st.focus_moved_serial || after > st.serial {
+            // Older than the last focus move, or naming a command this
+            // session never sent: not a report to trust.
+            return None;
+        }
+        let role = hints::clean_text(f.get("role"))?;
+        let mut el = Map::new();
+        el.insert("role".into(), json!(take_chars(&role, 64)));
+        if let Some(title) = hints::clean_text(f.get("title")) {
+            el.insert("title".into(), json!(title));
+        }
+        if let Some(context) = hints::clean_text(f.get("context")) {
+            el.insert("dialog".into(), json!(context));
+        }
+        Some(el)
+    }
+
+    fn frontmost_app(&self) -> Option<String> {
+        let s = self.0.upgrade()?;
+        let st = s.st();
+        st.state
+            .get("frontmost_app")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+    }
+
+    fn focus_moved(&self) {
+        if let Some(s) = self.0.upgrade() {
+            let now = s.clock.now();
+            let mut st = s.st();
+            st.focus_moved_t = Some(now);
+            st.focus_moved_serial = st.serial;
+        }
+    }
+
+    fn publish_tasks(&self) {
+        if let Some(s) = self.0.upgrade() {
+            s.publish_tasks();
+        }
+    }
+}
