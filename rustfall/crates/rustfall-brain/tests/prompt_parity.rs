@@ -27,6 +27,7 @@ fn system_prompts_match_python() {
             language: case["language"].as_str().unwrap().into(),
             app_client: case["app_client"].as_bool().unwrap(),
             draw: case["draw"].as_bool().unwrap(),
+            elements: case["elements"].as_bool().unwrap_or(false),
         };
         let got = system_prompt(&o).unwrap();
         assert_eq!(got, case["prompt"].as_str().unwrap(), "case {case:?}");
@@ -55,6 +56,7 @@ fn turn_contexts_match_python() {
         let cursor = case["cursor"]
             .as_array()
             .map(|c| (c[0].as_i64().unwrap(), c[1].as_i64().unwrap()));
+        let elements = strings(&case["elements"]);
         let got = build_context(&TurnContext {
             t: case["t"].as_f64().unwrap_or(0.0),
             display,
@@ -70,6 +72,8 @@ fn turn_contexts_match_python() {
             cursor_px: cursor,
             hints: &hints,
             dry_run: case["dry_run"].as_bool().unwrap(),
+            elements: &elements,
+            elements_truncated: case["elements_truncated"].as_bool().unwrap_or(false),
             ..TurnContext::new(
                 case["task"].as_str().unwrap(),
                 case["width"].as_u64().unwrap_or(1280) as u32,

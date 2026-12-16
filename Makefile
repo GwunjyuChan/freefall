@@ -20,6 +20,7 @@ help:
 	@echo "make check-windows  type-check the real Windows backends from any OS (rustup target add x86_64-pc-windows-msvc)"
 	@echo "make check-linux type-check the Linux client for x86_64 Linux from any OS (rustup target)"
 	@echo "make test-rustfall  Rustfall, the brain in Rust (rustfall/README.md)"
+	@echo "make e2e-rustfall   the client end-to-end tests with Rustfall as their brain"
 	@echo "make ci          the merge gate: lint, schema, tests with coverage, Rust, Swift, security (what CI runs)"
 	@echo "make fmt         format Python (ruff) and Rust (cargo fmt), and apply safe lint fixes"
 	@echo "make clean       remove .venv and build output"
@@ -139,17 +140,23 @@ build-clients:
 
 # Rustfall: the brain in Rust (rustfall/README.md). Every test runs offline.
 RUSTFALL := rustfall/Cargo.toml
-.PHONY: test-rustfall build-rustfall rustfall-fixtures
+.PHONY: test-rustfall e2e-rustfall build-rustfall rustfall-fixtures
 
 test-rustfall:
 	cargo test --locked --manifest-path $(RUSTFALL)
+
+# The client end-to-end tests with Rustfall as their brain instead of Python.
+e2e-rustfall:
+	cargo build --locked --manifest-path $(RUSTFALL) -p rustfall
+	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) FREEFALL_PYTHON=$(abspath rustfall/scripts/fake_brain.sh) \
+		cargo test --locked --manifest-path $(CLIENTS) -p freefall-client-core --test brain_e2e
 
 build-rustfall:
 	cargo build --locked --release --manifest-path $(RUSTFALL)
 
 # Rewrite the parity fixtures and generated rules from the Python brain (after
 # editing brain/prompt.py, commands.py, draw.py, act/keys.py, open_links.py,
-# safety/gate.py, decide/ or redact.py). The Unicode tables
+# elements.py, instant.py, safety/gate.py, decide/ or redact.py). The Unicode tables
 # (gen_unicode_tables.py) change only with a Python upgrade.
 RUSTFALL_GENERATED := rustfall/crates/rustfall-brain/tests/fixtures \
 	rustfall/crates/rustfall-brain/src/safety/rules.rs rustfall/crates/rustfall-llm/src/redact_rules.rs
@@ -160,6 +167,8 @@ rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_safety_fixtures.py
 	$(PY) rustfall/scripts/gen_decider_fixtures.py
 	$(PY) rustfall/scripts/gen_act_fixtures.py
+	$(PY) rustfall/scripts/gen_element_fixtures.py
+	$(PY) rustfall/scripts/gen_instant_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -236,12 +245,17 @@ ci-rust: venv
 	FREEFALL_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
 	$(CARGO) clippy --locked --manifest-path $(RUSTFALL) --workspace --all-targets -- -D warnings
 	$(CARGO) test --locked --manifest-path $(RUSTFALL)
+	$(CARGO) build --locked --manifest-path $(RUSTFALL) -p rustfall
+	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) FREEFALL_PYTHON=$(abspath rustfall/scripts/fake_brain.sh) \
+		$(CARGO) test --locked --manifest-path $(CLIENTS) -p freefall-client-core --test brain_e2e
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
 	$(PY) rustfall/scripts/gen_command_fixtures.py
 	$(PY) rustfall/scripts/gen_safety_rules.py
 	$(PY) rustfall/scripts/gen_safety_fixtures.py
 	$(PY) rustfall/scripts/gen_decider_fixtures.py
 	$(PY) rustfall/scripts/gen_act_fixtures.py
+	$(PY) rustfall/scripts/gen_element_fixtures.py
+	$(PY) rustfall/scripts/gen_instant_fixtures.py
 	git diff --exit-code $(RUSTFALL_GENERATED) || \
 		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 

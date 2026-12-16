@@ -12,8 +12,9 @@ use tokio::sync::mpsc;
 use super::{Assessment, Brain, mutating, take};
 use crate::clock::{ActionTiming, py_round};
 use crate::commands::text::py_repr;
-use crate::commands::{Command, LineParser, Parsed};
+use crate::commands::{Command, Elements, LineParser, Parsed};
 use crate::decide;
+use crate::elements::MAX_ELEMENTS;
 use crate::prompt::{PromptOptions, TurnContext, build_context, system_prompt};
 use crate::screen::ScreenFrame;
 
@@ -42,8 +43,26 @@ impl Brain {
             return Err(ProviderError::Failed("no frame to plan on".into()));
         };
         let gate_held = self.gate.held();
+        // The element table read for this frame (the client sends it just
+        // after the frame); none when the client sends no tables or its
+        // newest one is for another frame size.
+        let table = match &self.elements {
+            Some(store) => {
+                store
+                    .wait_for(frame.seq, frame.width(), frame.height(), Duration::from_millis(300))
+                    .await
+            }
+            None => None,
+        };
+        // An empty table counts as none for the model (Python's `bool(table)`).
+        let shown = table.clone().filter(|t| !t.is_empty());
+        let element_lines = shown
+            .as_ref()
+            .map(|t| t.lines(self.space, MAX_ELEMENTS))
+            .unwrap_or_default();
         {
             let mut st = self.st();
+            st.table = table.clone();
             st.draw_budget.new_turn();
             // A new turn: the lines that moved focus have run.
             st.client_stale = false;
@@ -110,6 +129,8 @@ impl Brain {
                 cursor_px,
                 hints: &st.hints,
                 dry_run: self.cfg.dry_run,
+                elements: &element_lines,
+                elements_truncated: shown.as_ref().is_some_and(|t| t.truncated),
                 ..TurnContext::new(&st.task, frame.width(), frame.height(), self.space)
             };
             let context = build_context(&base);
@@ -125,6 +146,7 @@ impl Brain {
             language: self.cfg.language.clone(),
             app_client: self.cfg.app_client,
             draw: self.cfg.draw,
+            elements: shown.is_some(),
         })
         .map_err(ProviderError::Config)?;
         self.say(&format!(
@@ -139,7 +161,7 @@ impl Brain {
         self.log(
             "turn",
             json!({"turn": turn, "frame_seq": frame.seq, "frame_t": frame.t, "request_t": request_t,
-                   "context": logged, "elements": 0}),
+                   "context": logged, "elements": table.as_ref().map_or(0, |t| t.len())}),
         );
         let request = Request {
             messages: vec![Message::system(prompt), Message::user(context)],
@@ -151,8 +173,14 @@ impl Brain {
             max_tokens: self.cfg.max_tokens,
         };
         let (w, h) = (i64::from(frame.width()), i64::from(frame.height()));
-        let mut parser =
-            LineParser::new(Some(w), Some(h), self.space, None, self.cfg.key_host()).map_err(ProviderError::Config)?;
+        let mut parser = LineParser::new(
+            Some(w),
+            Some(h),
+            self.space,
+            shown.as_deref().map(|t| t as &dyn Elements),
+            self.cfg.key_host(),
+        )
+        .map_err(ProviderError::Config)?;
         let (tx, rx) = mpsc::unbounded_channel::<Item>();
         let started = Instant::now();
         let plan_frame = frame.clone();

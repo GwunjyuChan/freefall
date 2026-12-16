@@ -13,8 +13,8 @@ use crate::act::executor::ExecResult;
 use crate::clock::{ActionTiming, py_round};
 use crate::commands::keys::KeyHost;
 use crate::commands::links::SCHEME;
-use crate::commands::text::py_strip;
-use crate::commands::{Command, Parsed, draw, parse_line};
+use crate::commands::text::{py_strip, quote, take_chars};
+use crate::commands::{Command, MAX_LABEL_CHARS, Parsed, draw, element_name, parse_line};
 use crate::prompt::Platform;
 use crate::safety::gate::{AX_FOCUS_FAILED, Action, FOCUS_KEYS, Keys, Verdict, leaves_field_at};
 use crate::screen::ScreenFrame;
@@ -27,12 +27,17 @@ pub(crate) struct Plan {
 
 pub(crate) type Unit<'a> = Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
 
-pub(crate) fn line(text: &str, frame: &ScreenFrame, host: KeyHost) -> Option<Command> {
+pub(crate) fn line(
+    text: &str,
+    frame: &ScreenFrame,
+    host: KeyHost,
+    elements: Option<&dyn crate::commands::Elements>,
+) -> Option<Command> {
     let bounds = crate::commands::Bounds {
         width: Some(i64::from(frame.width())),
         height: Some(i64::from(frame.height())),
     };
-    match parse_line(text, bounds, 0, None, host) {
+    match parse_line(text, bounds, 0, elements, host) {
         Some(Parsed::Command(c)) => Some(c),
         _ => None,
     }
@@ -153,10 +158,37 @@ impl Brain {
         }
     }
 
-    /// The smallest element of this turn's table under a point. Element
-    /// tables arrive with `serve` (M2): none here yet.
-    fn hit(&self, _x: i64, _y: i64) -> Option<Map<String, Value>> {
-        None
+    /// The smallest element of this turn's table under a point.
+    fn hit(&self, x: i64, y: i64) -> Option<Map<String, Value>> {
+        let table = self.st().table.clone()?;
+        table.hit(x, y).map(|(_, el)| el.clone())
+    }
+
+    /// `point X Y` on an element of this turn's table becomes `point #N`: the
+    /// client then flies to the element's exact frame (re-read when it runs)
+    /// instead of the model's pixel guess. The smallest element under the
+    /// point wins; with none, the pixel point stays.
+    fn snap(&self, cmd: Command) -> Command {
+        if cmd.verb != "point_at" {
+            return cmd;
+        }
+        let Some(table) = self.st().table.clone() else {
+            return cmd;
+        };
+        let Some((n, el)) = table.hit(cmd.int("x"), cmd.int("y")) else {
+            return cmd;
+        };
+        let given = cmd.args.get("label").and_then(Value::as_str).filter(|l| !l.is_empty());
+        let label = given.map_or_else(|| take_chars(&element_name(el), MAX_LABEL_CHARS), str::to_string);
+        let line = match given {
+            Some(l) => format!("point #{n} {}", quote(l)),
+            None => format!("point #{n}"),
+        };
+        let args = json!({"el": n, "element": el, "table": table.table, "label": label});
+        let Value::Object(args) = args else { unreachable!() };
+        let mut out = Command::new("el_point", args, &line, cmd.index);
+        out.source = Some(cmd.as_written().to_string());
+        out
     }
 
     /// The focused element as the client last reported it.
@@ -295,7 +327,7 @@ impl Brain {
             return;
         }
         let Some(frame) = self.ring.newest() else { return };
-        let Some(release) = line("release mouse", &frame, self.cfg.key_host()) else {
+        let Some(release) = line("release mouse", &frame, self.cfg.key_host(), None) else {
             return;
         };
         let now = self.clock.now();
@@ -340,7 +372,7 @@ impl Brain {
     ) -> Unit<'a> {
         Box::pin(async move {
             let Some(at) = self.st().held_at.take() else { return };
-            let Some(back) = line(&format!("move {} {}", at.0, at.1), &frame, self.cfg.key_host()) else {
+            let Some(back) = line(&format!("move {} {}", at.0, at.1), &frame, self.cfg.key_host(), None) else {
                 return;
             };
             self.st().pointer_at = Some(at);
@@ -573,6 +605,7 @@ impl Brain {
             self.finish_timing(timing);
             return;
         }
+        let cmd = self.snap(cmd);
         if cmd.verb == "point" {
             // The pointer lane arrives with `serve` (M2).
             assessment.cancel();

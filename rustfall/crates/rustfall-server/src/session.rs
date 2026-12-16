@@ -12,14 +12,18 @@ use std::time::Duration;
 
 use rustfall_brain::brain::{Brain, BrainConfig, Confirm, ConfirmFuture, RunResult, RunStatus, Wire};
 use rustfall_brain::clock::SessionClock;
+use rustfall_brain::commands::keys::KeyHost;
 use rustfall_brain::commands::text::{char_printable, clen, py_strip, quote, take_chars};
 use rustfall_brain::commands::{Command, MAX_TYPE_CHARS, describe_command, draw};
 use rustfall_brain::decide::{Decider, get_decider};
+use rustfall_brain::elements::ElementStore;
+use rustfall_brain::instant::{self, Intent};
 use rustfall_brain::prompt::{Platform, normalize_language};
 use rustfall_brain::safety::gate::{GateOptions, Keys, MODIFIER_KEYS, SafetyGate, Verdict};
 use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
 use rustfall_brain::tasks::{Task, TaskStore};
 use rustfall_config::{Config, Env, split_spec};
+use rustfall_llm::{CoordinateSpace, Provider};
 use serde_json::{Map, Value, json};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
@@ -253,6 +257,8 @@ struct St {
     draw_notes: Vec<String>,
     /// The pointer sent with the current request.
     request_pointer: Option<(f64, f64)>,
+    /// (session clock, dx, dy) of the last scroll that ran: "again".
+    last_scroll: Option<(f64, i64, i64)>,
 }
 
 pub struct Session {
@@ -263,6 +269,8 @@ pub struct Session {
     pub tasks: Arc<Mutex<TaskStore>>,
     /// Keys the gate approved holding, shared by every brain of this session.
     held: Arc<Mutex<Keys>>,
+    /// Accessibility element tables (ax.elements) from a target-app client.
+    pub elements: Arc<ElementStore>,
     out: mpsc::UnboundedSender<Out>,
     pending: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     st: Mutex<St>,
@@ -270,6 +278,103 @@ pub struct Session {
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// What the user reads when an instant command did not run, by error code.
+const INSTANT_ERRORS: &[(&str, &str)] = &[
+    (
+        "open_scheme_refused",
+        "only HTTP, HTTPS and mailto drafts are supported",
+    ),
+    ("open_invalid_url", "check the link or mail address"),
+    ("open_not_found", "no app or folder by that name"),
+    ("off_target_app", "this session only acts in its target app"),
+    ("stale_target", "the screen changed; try again"),
+    ("mode_unavailable", "that mode is not available"),
+    (
+        "guide_mode",
+        "Guide mode never acts; switch to Background or Drive to run it",
+    ),
+];
+
+/// How an instant command ended early.
+enum Outcome {
+    /// A matched command that cannot run here; the message is for the user.
+    Instant(String),
+    Crash(String),
+}
+
+/// The planner stand-in for instant commands: they never call a model.
+struct NoModel;
+
+impl Provider for NoModel {
+    fn name(&self) -> &str {
+        "instant"
+    }
+
+    fn format(&self) -> Option<rustfall_llm::WireFormat> {
+        None
+    }
+
+    fn base_url(&self) -> &str {
+        ""
+    }
+
+    fn supports_images(&self) -> bool {
+        false
+    }
+
+    fn coordinate_space(&self) -> CoordinateSpace {
+        CoordinateSpace::Pixels
+    }
+
+    fn stream(&self, _req: rustfall_llm::Request) -> rustfall_llm::EventStream {
+        let err = rustfall_llm::ProviderError::Failed("instant commands never call a model".into());
+        Box::pin(futures_util::stream::once(async move { Err(err) }))
+    }
+}
+
+/// A global point (Quartz points) in pixels of `frame`, or None when
+/// outside it. A cropped frame (target-app capture) carries `region`
+/// [x, y, w, h] in global points; a whole-display frame maps through its
+/// display's origin and size from `session.create`.
+pub fn pointer_in_frame(gx: f64, gy: f64, frame: &ScreenFrame, displays: &BTreeMap<i64, Value>) -> Option<(i64, i64)> {
+    if !(gx.is_finite() && gy.is_finite()) {
+        return None;
+    }
+    let num = |v: Option<&Value>| match v? {
+        Value::Number(n) => n.as_f64(),
+        _ => None,
+    };
+    let region = frame.meta.get("region").and_then(Value::as_array).and_then(|r| {
+        let v: Vec<f64> = r.iter().filter_map(|x| num(Some(x))).collect();
+        (r.len() == 4 && v.len() == 4).then_some(v)
+    });
+    let (ox, oy, w_pt, h_pt) = match region {
+        Some(r) => (r[0], r[1], r[2], r[3]),
+        None => {
+            let id = frame.meta.get("display").and_then(Value::as_i64)?;
+            let d = displays.get(&id)?;
+            let origin = d.get("origin").and_then(Value::as_array)?;
+            (
+                num(origin.first())?,
+                num(origin.get(1))?,
+                num(d.get("width_pt"))?,
+                num(d.get("height_pt"))?,
+            )
+        }
+    };
+    if !(w_pt > 0.0 && h_pt > 0.0) {
+        return None;
+    }
+    let (lx, ly) = (gx - ox, gy - oy);
+    if !((0.0..w_pt).contains(&lx) && (0.0..h_pt).contains(&ly)) {
+        return None;
+    }
+    Some((
+        (lx * f64::from(frame.width()) / w_pt) as i64,
+        (ly * f64::from(frame.height()) / h_pt) as i64,
+    ))
 }
 
 /// Removes a pending request when its waiter goes away (answered, timed out or cancelled).
@@ -298,6 +403,7 @@ impl Session {
             cfg,
             clock: SessionClock::new(),
             ring,
+            elements: Arc::default(),
             tasks: Arc::new(Mutex::new(tasks)),
             held: Arc::default(),
             out,
@@ -737,12 +843,12 @@ impl Session {
                 Ok(())
             }
             "ax.elements" => {
-                // Only from a client bound to one target app. Element tables
-                // are not read yet: the planner works from the screenshot.
+                // Only from a client bound to one target app: its tables hold
+                // that app's elements and nothing else (PROTOCOL.md).
                 if self.st().target_app.is_none() {
                     return Err(bad("element tables need a client with a target app"));
                 }
-                Ok(())
+                self.elements.receive(d).map_err(bad)
             }
             "task.activate" | "task.dismiss" | "task.finish" => {
                 let key = int_of(d.get("task_id")).ok_or_else(|| bad("invalid task id"))?;
@@ -846,15 +952,22 @@ impl Session {
     /// A brain for this session's current mode. planning: the provider
     /// writes the lines (a task), not the client (Insert).
     pub fn brain(self: &Arc<Self>, planning: bool) -> Res<Arc<Brain>> {
+        self.brain_with(planning, None)
+    }
+
+    /// [`Session::brain`] with this planner instead of the configured one
+    /// (instant commands never call a model).
+    fn brain_with(self: &Arc<Self>, planning: bool, model: Option<Box<dyn Provider>>) -> Res<Arc<Brain>> {
         let cfg = self.config();
         let env: &dyn Env = self.cfg.env.as_ref();
         let failed = |code: &'static str, e: String| SessionError::Failed {
             code,
             message: rustfall_llm::redact::redact(&e, &self.cfg.secrets()),
         };
-        let provider = match &self.cfg.provider {
-            Some(make) => make(),
-            None => {
+        let provider = match (model, &self.cfg.provider) {
+            (Some(m), _) => m,
+            (None, Some(make)) => make(),
+            (None, None) => {
                 rustfall_llm::get_provider(&cfg.provider, cfg, env).map_err(|e| failed("provider", e.to_string()))?
             }
         };
@@ -937,6 +1050,7 @@ impl Session {
         b.print = Box::new(|_| {});
         b.stops_on_refused_line = false; // the wire dispatch stops or recovers on each line
         b.wire = Some(Arc::new(SessionWire(weak.clone())));
+        b.elements = target.is_some().then(|| self.elements.clone());
         let ask = weak;
         let confirm: Confirm = Arc::new(move |cmd: Command, v: Verdict| -> ConfirmFuture {
             let ask = ask.clone();
@@ -1115,6 +1229,20 @@ impl Session {
                 message: "Guide mode is not in Rustfall yet. Switch to Dry-run, Background or Drive.".into(),
             });
         }
+        // Instant commands ("scroll down", "next tab", ...) run without a
+        // model. A task re-activated from the list is always planned.
+        if key.is_none() {
+            let (last, platform) = {
+                let st = self.st();
+                (st.last_scroll, st.platform.unwrap_or_else(Platform::local))
+            };
+            let host = KeyHost {
+                windows: platform == Platform::Windows,
+            };
+            if let Some(intent) = instant::match_text(text, last, Some(self.clock.now()), platform, host) {
+                return self.start_instant(text, intent, user);
+            }
+        }
         let provider = self.config().provider.clone();
         self.require_key(&provider)?;
         // A scripted planner replays fixed clicks and keys without looking
@@ -1146,6 +1274,115 @@ impl Session {
         st.job = Some(job);
         st.job_brain = Some(b);
         Ok(described)
+    }
+
+    /// A scroll ran on the client ("again" repeats it).
+    pub(crate) fn note_scroll(&self, dx: i64, dy: i64) {
+        self.st().last_scroll = Some((self.clock.now(), dx, dy));
+    }
+
+    /// Run an instant command as a task of its own (instant.rs).
+    fn start_instant(self: &Arc<Self>, text: &str, intent: Intent, user: bool) -> Res<Value> {
+        let t = lock(&self.tasks).add(text, true).map_err(|e| bad(e.to_string()))?;
+        {
+            let mut st = self.st();
+            if user {
+                st.user_tasks.insert(t.id);
+            }
+            st.stopped.remove(&t.id);
+            st.current = Some(t.id);
+        }
+        let described = self.describe(&t);
+        let me = self.clone();
+        let job = tokio::spawn(me.run_instant(t, intent));
+        self.st().job = Some(job);
+        Ok(described)
+    }
+
+    /// The pointer sent with this request (push to talk), in `frame`
+    /// pixels, or None: typed text carries none, so its scrolls land at the
+    /// frame centre and a typed "click" asks the user to point and say it.
+    fn pointer_px(&self, frame: &ScreenFrame) -> Option<(i64, i64)> {
+        let st = self.st();
+        let (x, y) = st.request_pointer?;
+        pointer_in_frame(x, y, frame, &st.displays)
+    }
+
+    /// The matched lines go through the same safety gate, mode checks and
+    /// client acknowledgements as a model's lines; no model is called.
+    async fn run_instant(self: Arc<Self>, t: Task, intent: Intent) {
+        let body = async {
+            self.fresh().await.map_err(Outcome::Crash)?;
+            let frame = match self.ring.newest() {
+                Some(f) => f,
+                None => self.ring.wait_first(Duration::from_secs(5)).await.ok_or_else(|| {
+                    Outcome::Instant("No screen frame yet: Freefall needs Screen Recording to act.".into())
+                })?,
+            };
+            let lines = instant::plan(
+                &intent,
+                i64::from(frame.width()),
+                i64::from(frame.height()),
+                self.pointer_px(&frame),
+            )
+            .map_err(|e| Outcome::Instant(e.0))?;
+            let b = self.brain_with(false, Some(Box::new(NoModel))).map_err(|e| match e {
+                SessionError::Failed { message, .. } => Outcome::Crash(message),
+                other => Outcome::Crash(format!("{other:?}")),
+            })?;
+            self.st().job_brain = Some(b.clone());
+            self.publish_tasks();
+            b.raw(&lines).await.map_err(Outcome::Crash)?;
+            Ok((b, lines.len()))
+        };
+        let limit = Duration::from_secs_f64(self.config().max_seconds.max(0.0));
+        match tokio::time::timeout(limit, body).await {
+            Ok(Ok((b, n_lines))) => {
+                let timings = b.timings();
+                let failed: Vec<_> = timings
+                    .iter()
+                    .filter(|m| m.extra.get("error").is_some_and(|e| !e.is_null()) || m.verdict() == "deny")
+                    .collect();
+                let note = format!("instant: {}", b.confirmed().join("; "));
+                let _ = lock(&self.tasks).note(&note, Some(t.id));
+                if !failed.is_empty() || timings.len() < n_lines {
+                    self.st().stopped.insert(t.id);
+                    let error = failed
+                        .first()
+                        .and_then(|m| m.extra.get("error"))
+                        .and_then(Value::as_str)
+                        .filter(|e| !e.is_empty());
+                    let why = match error {
+                        Some(e) => e.to_string(),
+                        None if !failed.is_empty() => "blocked by the safety gate".into(),
+                        None => "stopped".into(),
+                    };
+                    let code = why.split(':').next().unwrap_or("");
+                    let why = INSTANT_ERRORS
+                        .iter()
+                        .find(|(k, _)| *k == code)
+                        .map_or(why.clone(), |(_, v)| v.to_string());
+                    let message = format!("“{}” did not run: {why}", take_chars(&t.title, 80));
+                    self.emit_error("instant", &take_chars(&message, 300));
+                }
+            }
+            Ok(Err(Outcome::Instant(message))) => {
+                self.st().stopped.insert(t.id);
+                let _ = lock(&self.tasks).note(&message, Some(t.id));
+                self.emit_error("instant", &message);
+            }
+            Ok(Err(Outcome::Crash(e))) => self.task_crashed(&t, &e),
+            Err(_) => {
+                let message = "Task exceeded its time limit";
+                self.st().stopped.insert(t.id);
+                let _ = lock(&self.tasks).note(message, Some(t.id));
+                self.emit_error("timeout", message);
+            }
+        }
+        let _ = lock(&self.tasks).done(t.id);
+        self.st().current = None;
+        self.publish_tasks();
+        self.label("Listening");
     }
 
     /// Wait for a frame newer than the last stop.

@@ -99,6 +99,29 @@ fn host_port(netloc: &str) -> Result<(Option<String>, Option<u32>), ()> {
     Ok((host, port))
 }
 
+static DOMAIN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$").unwrap());
+
+/// An `open` target that is a link: a bare domain (`example.com/x`) gets
+/// https://, an explicit scheme stays as written (even when invalid, so the
+/// planner never retries it). None for app and folder names.
+pub fn instant_link(name: &str) -> Option<String> {
+    let host = name.split(['/', '#', '?']).next().unwrap_or("");
+    let (domain, port) = host.split_once(':').unwrap_or((host, ""));
+    let lower = domain.to_lowercase();
+    // Keep bundle identifiers and common local names such as Notes.app.
+    let mut local =
+        ["com.", "org.", "net.", "io."].iter().any(|p| lower.starts_with(p)) && domain.matches('.').count() >= 2;
+    local |= [".app", ".exe", ".txt", ".md", ".pdf", ".docx", ".xlsx"]
+        .iter()
+        .any(|s| lower.ends_with(s));
+    let decimal = port.chars().all(|c| super::text::digit_value(c).is_some());
+    if !local && DOMAIN.is_match(domain) && decimal {
+        return Some(format!("https://{name}"));
+    }
+    SCHEME.is_match(name).then(|| name.to_string())
+}
+
 /// None for plain app and folder names (the client resolves them) and good
 /// links; else why `open` refuses the link.
 pub fn link_error(name: &str) -> Option<&'static str> {

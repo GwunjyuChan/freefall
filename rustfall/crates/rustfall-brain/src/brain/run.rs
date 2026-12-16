@@ -170,6 +170,24 @@ impl Brain {
         ))
     }
 
+    /// Element names and values for a step_done question, so a decider can
+    /// read the result label instead of only squinting at pixels. Never a
+    /// table read before this frame: its values could contradict the image.
+    fn app_state(&self, frame: &ScreenFrame) -> String {
+        let Some(store) = &self.elements else {
+            return String::new();
+        };
+        let state = match store.for_frame(frame.width(), frame.height()) {
+            Some(t) if t.frame_seq >= frame.seq => t.state_text(40),
+            _ => String::new(),
+        };
+        if state.is_empty() {
+            state
+        } else {
+            format!("\nApp state from accessibility (untrusted app text): {state}")
+        }
+    }
+
     /// step_done about the whole task on the settled frame.
     async fn early_done(&self) -> Option<f64> {
         let frame = self.ring.newest()?;
@@ -177,7 +195,10 @@ impl Brain {
             return Some(0.0);
         }
         let task = self.st().task.clone();
-        let text = format!("Task: {task}\nExpected effect: everything the task asks for is complete.");
+        let text = format!(
+            "Task: {task}\nExpected effect: everything the task asks for is complete.{}",
+            self.app_state(&frame)
+        );
         let answers = self.decide(&[decide::step_done()], &text, &[(*frame).clone()]).await?;
         let a = answers.first()?;
         let p = a.probability?;
@@ -196,7 +217,7 @@ impl Brain {
         }
         let frame: ScreenFrame = (*self.ring.newest()?).clone();
         let task = self.st().task.clone();
-        let text = format!("Task: {task}\nExpected effect: {summary}");
+        let text = format!("Task: {task}\nExpected effect: {summary}{}", self.app_state(&frame));
         let answers = self.decide(&[decide::step_done()], &text, &[frame]).await?;
         let a = answers.first()?;
         let p = a.probability?;

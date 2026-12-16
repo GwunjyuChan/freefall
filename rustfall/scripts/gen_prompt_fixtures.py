@@ -21,6 +21,8 @@ CASES = [
     {"platform": "windows", "space": "pixels", "language": "zh", "app_client": False, "draw": True},
     {"platform": "linux", "space": "norm1000", "language": "", "app_client": False, "draw": False},
     {"platform": "linux", "space": "pixels", "language": "pt-BR", "app_client": False, "draw": True},
+    {"platform": "macos", "space": "pixels", "language": "", "app_client": True, "draw": True, "elements": True},
+    {"platform": "macos", "space": "norm1000", "language": "fr", "app_client": False, "draw": False, "elements": True},
 ]
 
 CONTEXTS = [
@@ -66,6 +68,26 @@ CONTEXTS = [
         "tasks_summary": "none",
         "cursor": [1, 599],
     },
+    {
+        "task": "send it",
+        "turn": 1,
+        "max_turns": 6,
+        "confirmed": [],
+        "space": "pixels",
+        "dry_run": False,
+        "cursor": [5, 5],
+        "elements": ['#1 button "Send" @30,20', '#2 textfield "To" = "a" @250,212'],
+    },
+    {
+        "task": "send it",
+        "turn": 1,
+        "max_turns": 6,
+        "confirmed": [],
+        "space": "norm1000",
+        "dry_run": False,
+        "elements": ["#1 button @30,20"],
+        "elements_truncated": True,
+    },
 ]
 
 
@@ -74,7 +96,12 @@ def main() -> None:
     prompts = []
     for c in CASES:
         text = system_prompt(
-            c["space"], platform=c["platform"], language=c["language"], app_client=c["app_client"], draw=c["draw"]
+            c["space"],
+            platform=c["platform"],
+            language=c["language"],
+            app_client=c["app_client"],
+            draw=c["draw"],
+            elements=c.get("elements", False),
         )
         prompts.append({**c, "prompt": text})
     contexts = []
@@ -98,6 +125,8 @@ def main() -> None:
             hints=c.get("hints"),
             dry_run=c["dry_run"],
             space=c["space"],
+            elements=c.get("elements"),
+            elements_truncated=c.get("elements_truncated", False),
         )
         contexts.append({**c, "context": text})
     data = {"prompts": prompts, "contexts": contexts}

@@ -34,6 +34,7 @@ use crate::clock::{ActionTiming, SessionClock};
 use crate::commands::draw::DrawBudget;
 use crate::commands::{Command, MUTATING};
 use crate::decide::{Answer, DecideInput, Decider, Question};
+use crate::elements::{ElementStore, ElementTable};
 use crate::prompt::Platform;
 use crate::safety::gate::{MODIFIER_KEYS, SafetyGate, Verdict};
 use crate::safety::killswitch::KillSwitch;
@@ -343,6 +344,8 @@ pub(crate) struct State {
     prev_actions: Vec<String>,
     repeat_streak: u32,
     repeat_blocked: Vec<String>,
+    /// The element table shown to the model this turn.
+    pub(crate) table: Option<Arc<ElementTable>>,
 }
 
 pub struct Brain {
@@ -366,6 +369,8 @@ pub struct Brain {
     pub stops_on_refused_line: bool,
     /// Set when the lines run on a remote client (`serve`).
     pub wire: Option<Arc<dyn Wire>>,
+    /// Accessibility element tables from the client; None: coordinates only.
+    pub elements: Option<Arc<ElementStore>>,
     recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
@@ -412,6 +417,7 @@ impl Brain {
             confirm: None,
             stops_on_refused_line: true,
             wire: None,
+            elements: None,
             recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),

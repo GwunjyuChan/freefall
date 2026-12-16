@@ -310,9 +310,14 @@ impl Brain {
         let Some(frame) = frame.filter(|_| !lines.is_empty()) else {
             return Err("need a frame and at least one command".into());
         };
+        let table = self
+            .elements
+            .as_ref()
+            .and_then(|e| e.for_frame(frame.width(), frame.height()));
+        let elements = table.as_deref().map(|t| t as &dyn crate::commands::Elements);
         let mut commands = vec![];
         for l in lines {
-            match super::dispatch::line(l, &frame, self.cfg.key_host()) {
+            match super::dispatch::line(l, &frame, self.cfg.key_host(), elements) {
                 Some(c) if !l.contains('\n') && !l.contains('\r') => commands.push(c),
                 _ => return Err("invalid command batch".into()),
             }
