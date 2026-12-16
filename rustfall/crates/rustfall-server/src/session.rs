@@ -60,9 +60,12 @@ pub struct ServerConfig {
     pub env: Box<dyn Env + Send + Sync>,
     /// Builds the planner instead of `cfg.provider` (tests, benches).
     pub provider: Option<ProviderFactory>,
+    /// The pointer lane instead of `cfg.pointer` (tests).
+    pub pointer: Option<PointerFactory>,
 }
 
 pub type ProviderFactory = Box<dyn Fn() -> Box<dyn rustfall_llm::Provider> + Send + Sync>;
+pub type PointerFactory = Box<dyn Fn() -> Arc<dyn rustfall_brain::point::Pointer> + Send + Sync>;
 
 impl ServerConfig {
     pub fn new(cfg: Config, env: Box<dyn Env + Send + Sync>) -> Self {
@@ -70,6 +73,7 @@ impl ServerConfig {
             cfg,
             env,
             provider: None,
+            pointer: None,
         }
     }
 
@@ -1138,6 +1142,14 @@ impl Session {
         b.stops_on_refused_line = false; // the wire dispatch stops or recovers on each line
         b.wire = Some(Arc::new(SessionWire(weak.clone())));
         b.elements = target.is_some().then(|| self.elements.clone());
+        // The pointer lane clicks: never in Guide, and only for a client that
+        // captures one target app (Private mode).
+        if mode != "guide" && self.private_capture() {
+            b.pointer = match &self.cfg.pointer {
+                Some(make) => Some(make()),
+                None => rustfall_point::get_pointer(&cfg.pointer, cfg, env).map_err(|e| failed("pointer", e))?,
+            };
+        }
         let ask = weak;
         let confirm: Confirm = Arc::new(move |cmd: Command, v: Verdict| -> ConfirmFuture {
             let ask = ask.clone();

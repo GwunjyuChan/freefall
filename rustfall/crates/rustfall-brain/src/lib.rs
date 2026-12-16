@@ -8,6 +8,7 @@ pub mod decide;
 pub mod dryrun;
 pub mod elements;
 pub mod instant;
+pub mod point;
 pub mod prompt;
 pub mod routines;
 pub mod safety;

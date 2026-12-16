@@ -185,6 +185,17 @@ pub struct Config {
     pub key_envs: BTreeMap<String, Vec<String>>,
     pub base_urls: BTreeMap<String, String>,
     pub providers: BTreeMap<String, CustomProvider>,
+    /// The pointer lane for `point "..."` lines: "" (off), "dexter" or
+    /// "dexter:ws://host:port/ws".
+    pub pointer: String,
+    pub dexter_url: String,
+    pub pointer_max_seconds: f64,
+    /// When the screen does not show the effect, Dexter presses again. Cap it.
+    pub pointer_max_presses: u32,
+    /// "x0,y0,x1,y1": refuse a frame lit outside this box before it leaves.
+    pub pointer_guard_box: String,
+    /// ws:// to another host (frames cross the network unencrypted).
+    pub dexter_allow_cleartext: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -228,6 +239,12 @@ impl Default for Config {
                 .map(|(v, u)| (v.to_string(), u.to_string()))
                 .collect(),
             providers: BTreeMap::new(),
+            pointer: String::new(),
+            dexter_url: String::new(),
+            pointer_max_seconds: 20.0,
+            pointer_max_presses: 2,
+            pointer_guard_box: String::new(),
+            dexter_allow_cleartext: false,
         }
     }
 }
@@ -580,6 +597,12 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "risk_timeout_s" => cfg.risk_timeout_s = as_float(&key, value)?,
             "risk_fast_path" => cfg.risk_fast_path = as_bool(&key, value)?,
             "confirmations" => cfg.confirmations = as_bool(&key, value)?,
+            "pointer" => cfg.pointer = as_str(&key, value)?,
+            "dexter_url" => cfg.dexter_url = as_str(&key, value)?,
+            "pointer_max_seconds" => cfg.pointer_max_seconds = as_float(&key, value)?,
+            "pointer_max_presses" => cfg.pointer_max_presses = as_uint(&key, value)? as u32,
+            "pointer_guard_box" => cfg.pointer_guard_box = as_str(&key, value)?,
+            "dexter_allow_cleartext" => cfg.dexter_allow_cleartext = as_bool(&key, value)?,
             // Every other key belongs to a part of the Python brain that is
             // not ported yet; accepted so one file serves both brains.
             _ => {}
@@ -769,6 +792,20 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     if let Some(v) = env.get("FREEFALL_CONFIRMATIONS") {
         cfg.confirmations = flag(&v);
     }
+    // The pointer lane's variables count only when set to something.
+    let set = |name: &str| env.get(name).filter(|v| !v.is_empty());
+    if let Some(v) = set("FREEFALL_POINTER") {
+        cfg.pointer = v;
+    }
+    if let Some(v) = set("FREEFALL_DEXTER_URL") {
+        cfg.dexter_url = v;
+    }
+    if let Some(v) = set("FREEFALL_POINTER_GUARD_BOX") {
+        cfg.pointer_guard_box = v;
+    }
+    if let Some(v) = set("FREEFALL_DEXTER_ALLOW_CLEARTEXT") {
+        cfg.dexter_allow_cleartext = flag(&v);
+    }
     Ok(())
 }
 
@@ -925,5 +962,38 @@ mod tests {
         let (cfg, _) = load_config(None, None, &env(&[])).unwrap();
         assert_eq!(cfg.turns_for("drive"), 10);
         assert_eq!(cfg.turns_for("guide"), 6);
+    }
+
+    #[test]
+    fn the_pointer_lane_comes_from_the_file_or_the_environment() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("config.toml");
+        std::fs::write(
+            &p,
+            "pointer = \"dexter\"\ndexter_url = \"ws://127.0.0.1:8770/ws\"\npointer_max_seconds = 9.5\n\
+             pointer_max_presses = 3\n",
+        )
+        .unwrap();
+        let (cfg, _) = load_config(Some(&p), None, &env(&[])).unwrap();
+        assert_eq!(
+            (cfg.pointer.as_str(), cfg.dexter_url.as_str()),
+            ("dexter", "ws://127.0.0.1:8770/ws")
+        );
+        assert_eq!((cfg.pointer_max_seconds, cfg.pointer_max_presses), (9.5, 3));
+        assert!(!cfg.dexter_allow_cleartext);
+        let e = env(&[
+            ("FREEFALL_POINTER", "dexter:ws://10.0.0.5:1/ws"),
+            ("FREEFALL_DEXTER_URL", ""),
+            ("FREEFALL_POINTER_GUARD_BOX", "1,2,3,4"),
+            ("FREEFALL_DEXTER_ALLOW_CLEARTEXT", "yes"),
+        ]);
+        let (cfg, _) = load_config(Some(&p), None, &e).unwrap();
+        assert_eq!(cfg.pointer, "dexter:ws://10.0.0.5:1/ws");
+        assert_eq!(
+            cfg.dexter_url, "ws://127.0.0.1:8770/ws",
+            "an empty variable changes nothing"
+        );
+        assert_eq!(cfg.pointer_guard_box, "1,2,3,4");
+        assert!(cfg.dexter_allow_cleartext);
     }
 }

@@ -8,6 +8,7 @@ members = [
     "crates/rustfall-llm",
     "crates/rustfall-brain",
     "crates/rustfall-server",
+    "crates/rustfall-point",
     "crates/rustfall",
 ]
 
@@ -23,6 +24,7 @@ rustfall-config = { path = "crates/rustfall-config" }
 rustfall-llm = { path = "crates/rustfall-llm" }
 rustfall-brain = { path = "crates/rustfall-brain" }
 rustfall-server = { path = "crates/rustfall-server" }
+rustfall-point = { path = "crates/rustfall-point" }
 anyhow = "=1.0.105"
 async-stream = "=0.3.6"
 base64 = "=0.23.1"
@@ -33,6 +35,7 @@ reqwest = { version = "=0.13.5", default-features = false, features = ["native-t
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip", "preserve_order"] }
 regex = "=1.13.2"
+rmpv = "=1.3.1"
 rusqlite = { version = "=0.44.0", features = ["bundled"] }
 fancy-regex = "=0.21.0"
 unicode-normalization = "=0.1.26"
@@ -41,7 +44,7 @@ tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", 
 toml = "=1.2.3"
 getrandom = "=0.4.4"
 libc = "=0.2.191"
-tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake", "connect", "native-tls"] }
 url = "=2.5.9"
 tempfile = "=3.27.0"
 

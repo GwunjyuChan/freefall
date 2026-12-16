@@ -997,3 +997,136 @@ fn keys_read_as_on_the_client_os() {
     );
     assert_eq!(BrainConfig::default().key_host(), KeyHost::local());
 }
+
+// ------------------------------------------------------------ pointer lane
+/// Runs its lines through the brain's dispatch (tests/test_pointer.py).
+struct ScriptedPointer {
+    lines: Vec<&'static str>,
+    calls: std::sync::Mutex<Vec<(String, bool)>>,
+}
+
+impl ScriptedPointer {
+    fn new(lines: &[&'static str]) -> Arc<Self> {
+        Arc::new(Self {
+            lines: lines.to_vec(),
+            calls: std::sync::Mutex::new(Vec::new()),
+        })
+    }
+}
+
+impl crate::point::Pointer for ScriptedPointer {
+    fn name(&self) -> &str {
+        "scripted"
+    }
+
+    fn point<'a>(
+        &'a self,
+        instruction: &'a str,
+        _frames: &'a dyn crate::screen::FrameSource,
+        dispatch: &'a crate::point::Dispatch<'a>,
+        _should_stop: &'a crate::point::ShouldStop<'a>,
+        stop_after_press: bool,
+    ) -> crate::point::PointFuture<'a> {
+        Box::pin(async move {
+            self.calls
+                .lock()
+                .unwrap()
+                .push((instruction.to_string(), stop_after_press));
+            for line in &self.lines {
+                if !dispatch(line.to_string()).await {
+                    return crate::point::PointResult::new("stopped", "command not run");
+                }
+            }
+            crate::point::PointResult::new("done", "")
+        })
+    }
+}
+
+#[tokio::test]
+async fn a_planner_point_line_runs_the_pointer_lines_through_the_gate() {
+    let pointer = ScriptedPointer::new(&["move 150 100", "click 200 150"]);
+    let mut s = make(&["point \"Click the Search button\"\ndone \"ok\"\n"], Opts::default());
+    s.brain.pointer = Some(pointer.clone());
+    let result = s.brain.run("search").await;
+    assert_eq!(result.status, RunStatus::Done);
+    // Dry-run: stop after the press.
+    assert_eq!(
+        *pointer.calls.lock().unwrap(),
+        [("Click the Search button".to_string(), true)]
+    );
+    let gated: Vec<&str> = result.timings.iter().map(|t| t.command.as_str()).collect();
+    assert_eq!(gated[..2], ["move 150 100  [point 1]", "click 200 150  [point 2]"]);
+    assert!(
+        result
+            .timings
+            .iter()
+            .all(|t| matches!(t.verdict(), "allow" | "confirm"))
+    );
+    assert_eq!(
+        s.kinds()[..4],
+        [
+            EventKind::MouseMove,
+            EventKind::MouseMove,
+            EventKind::MouseDown,
+            EventKind::MouseUp
+        ]
+    );
+    assert!(
+        s.provider.calls()[0].messages[0]
+            .content
+            .contains("Pointer lane (available")
+    );
+}
+
+#[tokio::test]
+async fn point_without_a_pointer_feeds_back_and_runs_nothing() {
+    let s = make(&["point \"Click OK\"\n", "done \"ok\"\n"], Opts::default());
+    s.brain.run("t").await;
+    assert!(s.backend.posted().is_empty());
+    assert!(s.contexts()[1].contains("point is unavailable"), "{}", s.contexts()[1]);
+    assert!(!s.provider.calls()[0].messages[0].content.contains("Pointer lane"));
+}
+
+#[tokio::test]
+async fn pointer_lines_cannot_nest_a_point() {
+    let pointer = ScriptedPointer::new(&["point \"again\""]);
+    let mut s = make(&["point \"Click OK\"\ndone \"ok\"\n"], Opts::default());
+    s.brain.pointer = Some(pointer.clone());
+    s.brain.run("t").await;
+    assert!(s.backend.posted().is_empty());
+    assert_eq!(pointer.calls.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_declined_point_line_stops_the_lines_after_it() {
+    // tests/test_point_decline.py: the user declines a line inside the point.
+    for after in ["press return", "click 640 400", "press tab", "type \"ok\""] {
+        let pointer = ScriptedPointer::new(&["type \"delete all my files\""]);
+        let script = format!("point \"the delete field\"\n{after}\ndone \"x\"\n");
+        let mut s = make(
+            &[&script],
+            Opts {
+                decider: Some(Arc::new(crate::decide::local::LocalDecider)),
+                cfg: BrainConfig {
+                    dry_run: false,
+                    app_response_timeout_s: 0.01,
+                    max_turns: 1,
+                    ..cfg()
+                },
+                live_gate: true,
+                ..Default::default()
+            },
+        );
+        let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = asked.clone();
+        s.brain.confirm = Some(Arc::new(move |cmd: Command, _| -> ConfirmFuture {
+            log.lock().unwrap().push(cmd.raw.clone());
+            Box::pin(async { false })
+        }));
+        s.brain.pointer = Some(pointer);
+        let result = s.brain.run("clear it").await;
+        assert_eq!(*asked.lock().unwrap(), ["type \"delete all my files\""], "{after}");
+        assert!(s.backend.posted().is_empty(), "{after}: {:?}", s.kinds());
+        assert_eq!(result.status, RunStatus::Stopped, "{after}");
+    }
+}
