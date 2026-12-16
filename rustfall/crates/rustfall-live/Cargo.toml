@@ -1,0 +1,22 @@
+[package]
+name = "rustfall-live"
+description = "Rustfall Live mode: one always-on realtime session (voice + screen) acting through Freefall lines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustfall-config.workspace = true
+rustfall-llm.workspace = true
+rustfall-brain.workspace = true
+futures-util.workspace = true
+regex.workspace = true
+image.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+tokio.workspace = true

@@ -1,0 +1,1807 @@
+{
+ "sets": {
+  "fixture": [
+   {
+    "role": "AXStaticText",
+    "value": "Fixture",
+    "x": 907,
+    "y": 526,
+    "w": 54,
+    "h": 20
+   },
+   {
+    "role": "AXTextField",
+    "placeholder": "Search",
+    "id": "search-field",
+    "x": 907,
+    "y": 558,
+    "w": 259,
+    "h": 20
+   },
+   {
+    "role": "AXButton",
+    "label": "Search",
+    "id": "search-button",
+    "x": 1172,
+    "y": 558,
+    "w": 57,
+    "h": 20
+   },
+   {
+    "role": "AXStaticText",
+    "id": "result-label",
+    "value": "Results for Jev",
+    "x": 907,
+    "y": 590,
+    "w": 120,
+    "h": 15
+   },
+   {
+    "role": "AXButton",
+    "title": "Jev result 1",
+    "id": "result-1",
+    "x": 907,
+    "y": 612,
+    "w": 90,
+    "h": 16
+   },
+   {
+    "role": "AXButton",
+    "title": "Jev result 2",
+    "id": "result-2",
+    "x": 907,
+    "y": 632,
+    "w": 90,
+    "h": 16
+   },
+   {
+    "role": "AXButton",
+    "title": "Jev result 3",
+    "id": "result-3",
+    "x": 907,
+    "y": 652,
+    "w": 90,
+    "h": 16
+   }
+  ],
+  "mail": [
+   {
+    "role": "AXButton",
+    "title": "Send",
+    "x": 10,
+    "y": 10,
+    "w": 40,
+    "h": 20
+   },
+   {
+    "role": "AXButton",
+    "title": "Send Later",
+    "x": 60,
+    "y": 10,
+    "w": 80,
+    "h": 20
+   },
+   {
+    "role": "AXTextField",
+    "placeholder": "To",
+    "x": 10,
+    "y": 40,
+    "w": 300,
+    "h": 20
+   },
+   {
+    "role": "AXTextField",
+    "placeholder": "Subject",
+    "x": 10,
+    "y": 70,
+    "w": 300,
+    "h": 20
+   },
+   {
+    "role": "AXTextArea",
+    "label": "Message body",
+    "x": 10,
+    "y": 100,
+    "w": 300,
+    "h": 200
+   },
+   {
+    "role": "AXCheckBox",
+    "title": "Remember",
+    "x": 10,
+    "y": 310,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "role": "AXLink",
+    "title": "Unsubscribe",
+    "x": 10,
+    "y": 340,
+    "w": 80,
+    "h": 12.5
+   },
+   {
+    "role": "AXTab",
+    "title": "Inbox",
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 0
+   },
+   {
+    "role": "AXRow",
+    "value": "Meeting notes",
+    "x": 400,
+    "y": 100,
+    "w": 300,
+    "h": 20
+   },
+   {
+    "role": "AXRow",
+    "value": "Meeting agenda",
+    "x": 400,
+    "y": 120,
+    "w": 300,
+    "h": 20
+   },
+   {
+    "role": "AXRow",
+    "value": "Lunch",
+    "x": 400,
+    "y": 140,
+    "w": 300,
+    "h": 20
+   },
+   {
+    "role": "AXGroup",
+    "label": "Toolbar",
+    "x": 0,
+    "y": 0,
+    "w": 800,
+    "h": 40
+   },
+   {
+    "role": "AXMenuItem",
+    "title": "Copy",
+    "x": 500,
+    "y": 4,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "role": "AXMenuItem",
+    "title": "Paste",
+    "x": 560,
+    "y": 4,
+    "w": 60,
+    "h": 20
+   },
+   {
+    "role": "AXImage",
+    "label": "Avatar",
+    "x": 700,
+    "y": 300,
+    "w": 32,
+    "h": 32
+   },
+   {
+    "role": "AXCell",
+    "value": 42,
+    "x": 400,
+    "y": 203.9,
+    "w": 50,
+    "h": 20
+   },
+   {
+    "role": "AXCell",
+    "value": true,
+    "x": 460,
+    "y": 204.1,
+    "w": 50,
+    "h": 20
+   }
+  ]
+ },
+ "words": {
+  "search field": [
+   "search",
+   "field"
+  ],
+  "the Search button": [
+   "the",
+   "search",
+   "button"
+  ],
+  "second result": [
+   "second",
+   "result"
+  ],
+  "the third result": [
+   "the",
+   "third",
+   "result"
+  ],
+  "last result": [
+   "last",
+   "result"
+  ],
+  "first result": [
+   "first",
+   "result"
+  ],
+  "results": [
+   "result"
+  ],
+  "Jev": [
+   "jev"
+  ],
+  "the fixture": [
+   "the",
+   "fixture"
+  ],
+  "tenth result": [
+   "tenth",
+   "result"
+  ],
+  "send": [
+   "send"
+  ],
+  "send later button": [
+   "send",
+   "later",
+   "button"
+  ],
+  "the subject field": [
+   "the",
+   "subject",
+   "field"
+  ],
+  "to field": [
+   "to",
+   "field"
+  ],
+  "message body": [
+   "message",
+   "body"
+  ],
+  "remember checkbox": [
+   "remember",
+   "checkbox"
+  ],
+  "unsubscribe link": [
+   "unsubscribe",
+   "link"
+  ],
+  "inbox tab": [
+   "inbox",
+   "tab"
+  ],
+  "second meeting row": [
+   "second",
+   "meeting",
+   "row"
+  ],
+  "the last meeting": [
+   "the",
+   "last",
+   "meeting"
+  ],
+  "copy menu": [
+   "copy",
+   "menu"
+  ],
+  "paste": [
+   "paste"
+  ],
+  "toolbar": [
+   "toolbar"
+  ],
+  "avatar image": [
+   "avatar",
+   "image"
+  ],
+  "42": [
+   "42"
+  ],
+  "true": [
+   "true"
+  ],
+  "button": [
+   "button"
+  ],
+  "field": [
+   "field"
+  ],
+  "first field": [
+   "first",
+   "field"
+  ],
+  "": [],
+  "nothing here at all": [
+   "nothing",
+   "here",
+   "at",
+   "all"
+  ],
+  "Sending": [
+   "sending"
+  ],
+  "class": [
+   "class"
+  ],
+  "MEETINGS": [
+   "meeting"
+  ],
+  "4th row": [
+   "4th",
+   "row"
+  ],
+  "second cell": [
+   "second",
+   "cell"
+  ],
+  "Héllo WORLD's results": [
+   "h",
+   "llo",
+   "world",
+   "s",
+   "result"
+  ],
+  "glass boxes": [
+   "glass",
+   "boxe"
+  ],
+  "the class's": [
+   "the",
+   "class",
+   "s"
+  ],
+  "ÉCOLE": [
+   "cole"
+  ]
+ },
+ "match_ax": [
+  {
+   "set": "fixture",
+   "target": "search field",
+   "threshold": 0.5,
+   "index": 1,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "search field",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "the Search button",
+   "threshold": 0.5,
+   "index": 2,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "the Search button",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "second result",
+   "threshold": 0.5,
+   "index": 5,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "second result",
+   "threshold": 0.3,
+   "index": 5,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "the third result",
+   "threshold": 0.5,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "the third result",
+   "threshold": 0.3,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "last result",
+   "threshold": 0.5,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "last result",
+   "threshold": 0.3,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "first result",
+   "threshold": 0.5,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "first result",
+   "threshold": 0.3,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "results",
+   "threshold": 0.5,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "results",
+   "threshold": 0.3,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "Jev",
+   "threshold": 0.5,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "Jev",
+   "threshold": 0.3,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "fixture",
+   "target": "the fixture",
+   "threshold": 0.5,
+   "index": 0,
+   "score": 0.8
+  },
+  {
+   "set": "fixture",
+   "target": "the fixture",
+   "threshold": 0.3,
+   "index": 0,
+   "score": 0.8
+  },
+  {
+   "set": "fixture",
+   "target": "tenth result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "tenth result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "send",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "send",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "send later button",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "send later button",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.3
+  },
+  {
+   "set": "fixture",
+   "target": "the subject field",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "the subject field",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 0.3
+  },
+  {
+   "set": "fixture",
+   "target": "to field",
+   "threshold": 0.5,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "to field",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "message body",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "message body",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "remember checkbox",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "remember checkbox",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "unsubscribe link",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "unsubscribe link",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "inbox tab",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "inbox tab",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "second meeting row",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "second meeting row",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "the last meeting",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "the last meeting",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "copy menu",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "copy menu",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "paste",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "paste",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "toolbar",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "toolbar",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "avatar image",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "avatar image",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "42",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "42",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "true",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "true",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "button",
+   "threshold": 0.5,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "button",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "field",
+   "threshold": 0.5,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "field",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "first field",
+   "threshold": 0.5,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "first field",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "fixture",
+   "target": "",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "nothing here at all",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "nothing here at all",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "Sending",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "Sending",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "class",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "class",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "MEETINGS",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "MEETINGS",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "4th row",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "4th row",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "second cell",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "fixture",
+   "target": "second cell",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "search field",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "search field",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.3
+  },
+  {
+   "set": "mail",
+   "target": "the Search button",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "the Search button",
+   "threshold": 0.3,
+   "index": 12,
+   "score": 0.3
+  },
+  {
+   "set": "mail",
+   "target": "second result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "second result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "the third result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "the third result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "last result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "last result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "first result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "first result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "results",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "results",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "Jev",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "Jev",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "the fixture",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "the fixture",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "tenth result",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "tenth result",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "send",
+   "threshold": 0.5,
+   "index": 0,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "send",
+   "threshold": 0.3,
+   "index": 0,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "send later button",
+   "threshold": 0.5,
+   "index": 1,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "send later button",
+   "threshold": 0.3,
+   "index": 1,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "the subject field",
+   "threshold": 0.5,
+   "index": 3,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "the subject field",
+   "threshold": 0.3,
+   "index": 3,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "to field",
+   "threshold": 0.5,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "to field",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "message body",
+   "threshold": 0.5,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "message body",
+   "threshold": 0.3,
+   "index": 4,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "remember checkbox",
+   "threshold": 0.5,
+   "index": 5,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "remember checkbox",
+   "threshold": 0.3,
+   "index": 5,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "unsubscribe link",
+   "threshold": 0.5,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "unsubscribe link",
+   "threshold": 0.3,
+   "index": 6,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "inbox tab",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "inbox tab",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "second meeting row",
+   "threshold": 0.5,
+   "index": 9,
+   "score": 0.5
+  },
+  {
+   "set": "mail",
+   "target": "second meeting row",
+   "threshold": 0.3,
+   "index": 9,
+   "score": 0.5
+  },
+  {
+   "set": "mail",
+   "target": "the last meeting",
+   "threshold": 0.5,
+   "index": 9,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "the last meeting",
+   "threshold": 0.3,
+   "index": 9,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "copy menu",
+   "threshold": 0.5,
+   "index": 12,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "copy menu",
+   "threshold": 0.3,
+   "index": 12,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "paste",
+   "threshold": 0.5,
+   "index": 13,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "paste",
+   "threshold": 0.3,
+   "index": 13,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "toolbar",
+   "threshold": 0.5,
+   "index": 11,
+   "score": 0.6
+  },
+  {
+   "set": "mail",
+   "target": "toolbar",
+   "threshold": 0.3,
+   "index": 11,
+   "score": 0.6
+  },
+  {
+   "set": "mail",
+   "target": "avatar image",
+   "threshold": 0.5,
+   "index": 14,
+   "score": 0.5
+  },
+  {
+   "set": "mail",
+   "target": "avatar image",
+   "threshold": 0.3,
+   "index": 14,
+   "score": 0.5
+  },
+  {
+   "set": "mail",
+   "target": "42",
+   "threshold": 0.5,
+   "index": 15,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "42",
+   "threshold": 0.3,
+   "index": 15,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "true",
+   "threshold": 0.5,
+   "index": 16,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "true",
+   "threshold": 0.3,
+   "index": 16,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "button",
+   "threshold": 0.5,
+   "index": 12,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "button",
+   "threshold": 0.3,
+   "index": 12,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "field",
+   "threshold": 0.5,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "field",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "first field",
+   "threshold": 0.5,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "first field",
+   "threshold": 0.3,
+   "index": 2,
+   "score": 0.8999999999999999
+  },
+  {
+   "set": "mail",
+   "target": "",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "nothing here at all",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "nothing here at all",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "Sending",
+   "threshold": 0.5,
+   "index": 0,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "Sending",
+   "threshold": 0.3,
+   "index": 0,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "class",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "class",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "MEETINGS",
+   "threshold": 0.5,
+   "index": 8,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "MEETINGS",
+   "threshold": 0.3,
+   "index": 8,
+   "score": 1.0
+  },
+  {
+   "set": "mail",
+   "target": "4th row",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "4th row",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "second cell",
+   "threshold": 0.5,
+   "index": null,
+   "score": null
+  },
+  {
+   "set": "mail",
+   "target": "second cell",
+   "threshold": 0.3,
+   "index": null,
+   "score": null
+  }
+ ],
+ "choice": [
+  {
+   "target": "second result",
+   "question": {
+    "instructions": "Elements of the app on screen, in reading order (top to bottom). Which one does the user mean by: 'second result'?",
+    "options": [
+     "1. AXStaticText '' = 'Fixture'",
+     "2. AXTextField 'Search'",
+     "3. AXButton 'Search'",
+     "4. AXStaticText 'result-label' = 'Results for Jev'",
+     "5. AXButton 'Jev result 1'",
+     "6. AXButton 'Jev result 2'",
+     "7. AXButton 'Jev result 3'",
+     "none of these"
+    ]
+   }
+  },
+  {
+   "target": "Bob's 'quoted' value",
+   "question": {
+    "instructions": "Elements of the app on screen, in reading order (top to bottom). Which one does the user mean by: \"Bob's 'quoted' value\"?",
+    "options": [
+     "1. AXGroup 'Toolbar'",
+     "2. AXMenuItem 'Copy'",
+     "3. AXMenuItem 'Paste'",
+     "4. AXButton 'Send'",
+     "5. AXButton 'Send Later'",
+     "6. AXTextField 'To'",
+     "7. AXTextField 'Subject'",
+     "8. AXTextArea 'Message body'",
+     "9. AXRow '' = 'Meeting notes'",
+     "10. AXRow '' = 'Meeting agenda'",
+     "11. AXRow '' = 'Lunch'",
+     "12. AXImage 'Avatar'",
+     "13. AXCheckBox 'Remember'",
+     "14. AXLink 'Unsubscribe'",
+     "none of these"
+    ]
+   }
+  },
+  {
+   "target": "anything",
+   "question": null
+  },
+  {
+   "target": "long value",
+   "question": {
+    "instructions": "Elements of the app on screen, in reading order (top to bottom). Which one does the user mean by: 'long value'?",
+    "options": [
+     "1. AXTextField '' = 'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'",
+     "none of these"
+    ]
+   }
+  }
+ ],
+ "grounder": [
+  {
+   "space": "norm1000",
+   "target": "Search",
+   "w": 1000,
+   "h": 800,
+   "prompt": "Click the center of: Search.\nReply with exactly one line `click X Y` on a 0-1000 grid (0 0 top-left, 1000 1000 bottom-right), or `say \"not found\"` if it is not visible."
+  },
+  {
+   "space": "pixels",
+   "target": "the 'OK' button",
+   "w": 1280,
+   "h": 831,
+   "prompt": "Click the center of: the 'OK' button.\nReply with exactly one line `click X Y` in screenshot pixels (the screenshot is 1280x831), or `say \"not found\"` if it is not visible."
+  }
+ ],
+ "act_failed": [
+  {
+   "status": "type \"busy\" (ok)",
+   "failed": false
+  },
+  {
+   "status": "type \"error log\" (ok, simulated)",
+   "failed": false
+  },
+  {
+   "status": "type \"access denied\" (ok)",
+   "failed": false
+  },
+  {
+   "status": "click 1036 568 (ok)",
+   "failed": false
+  },
+  {
+   "status": "click 1 2 (denied: risk 1.00 (not confirmed))",
+   "failed": true
+  },
+  {
+   "status": "click 1 2 (error: stale_target)",
+   "failed": true
+  },
+  {
+   "status": "press escape (skipped: interrupted)",
+   "failed": true
+  },
+  {
+   "status": "press escape (refused: guide mode never acts)",
+   "failed": true
+  },
+  {
+   "status": "busy: a delegated task is running (task stop to cancel it)",
+   "failed": true
+  },
+  {
+   "status": "denied: scripted",
+   "failed": true
+  },
+  {
+   "status": "no result",
+   "failed": true
+  },
+  {
+   "status": "",
+   "failed": true
+  },
+  {
+   "status": "   ",
+   "failed": true
+  },
+  {
+   "status": "point \"go\" (pointer error (offline), setup 1 ms)",
+   "failed": true
+  },
+  {
+   "status": "point \"go\" (pointer done, 1 steps, setup 1 ms)",
+   "failed": false
+  },
+  {
+   "status": "point \"go\" (pointer pressed, 2 steps)",
+   "failed": false
+  },
+  {
+   "status": "point \"go\" (pointer)",
+   "failed": true
+  },
+  {
+   "status": "press #3 (denied: risky element button \"Send (ok)\" (not confirmed))",
+   "failed": true
+  },
+  {
+   "status": "press #3 (denied: risky element link \"Pay now (ok)\" (not confirmed))",
+   "failed": true
+  },
+  {
+   "status": "press #3 (ok)",
+   "failed": false
+  },
+  {
+   "status": "click 5 5 (denied: risk 1.00 for button \"A (ok\" (not confirmed))",
+   "failed": true
+  },
+  {
+   "status": "press #3 (denied: risky element button \"Send (ok) \\\\\" (not confirmed))",
+   "failed": true
+  },
+  {
+   "status": "press #3 (denied: button \"\\\\\")",
+   "failed": true
+  },
+  {
+   "status": "press #3 (denied: button \"Send (ok) \\\" (not confirmed)",
+   "failed": true
+  },
+  {
+   "status": "something unexpected",
+   "failed": true
+  },
+  {
+   "status": "click 10 10 (skipped: the same action already ran in the last two turns)",
+   "failed": true
+  },
+  {
+   "status": "wait 300 (ok)",
+   "failed": false
+  },
+  {
+   "status": "ends with (ok)",
+   "failed": false
+  },
+  {
+   "status": "(ok) but not at the end",
+   "failed": true
+  },
+  {
+   "status": "press tab (okay then)",
+   "failed": false
+  },
+  {
+   "status": "x (busy)",
+   "failed": true
+  },
+  {
+   "status": "x (refused)",
+   "failed": true
+  }
+ ],
+ "voiced": [
+  {
+   "name": "empty",
+   "pcm": "",
+   "voiced": false,
+   "voiced_005": false
+  },
+  {
+   "name": "one_byte",
+   "pcm": "AQ==",
+   "voiced": false,
+   "voiced_005": false
+  },
+  {
+   "name": "silence",
+   "pcm": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "voiced": false,
+   "voiced_005": false
+  },
+  {
+   "name": "quiet",
+   "pcm": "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",
+   "voiced": false,
+   "voiced_005": false
+  },
+  {
+   "name": "edge",
+   "pcm": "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",
+   "voiced": false,
+   "voiced_005": true
+  },
+  {
+   "name": "loud",
+   "pcm": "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",
+   "voiced": true,
+   "voiced_005": true
+  },
+  {
+   "name": "late",
+   "pcm": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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",
+   "voiced": false,
+   "voiced_005": false
+  },
+  {
+   "name": "odd",
+   "pcm": "mRmoGLgXxxbXFeYU9hMFExUSJBE0EEMPUw5iDXIMgQuRCqAJsAi/B88G3gXuBP4DDQMdAiwBPABM/1z+a/17/Ir7mvqp+bn4yPfY9uf19/QG9BbzJfI18UXwVO9k7nPtg+yS66LqsenB6NDn4Obg5tDnweix6aLqkuuD7HPtZO5U70XwNfEl8hbzBvT39Of12PbI97n4qfma+or7e/xr/Vz+TP88ACwBHQINA/4D7gTeBc8GvwewCKAJkQqBC3IMYg1TDkMPNBAkERUSBRP2E+YU1xXHFrgXqBiZGagYuBfHFtcV5hT2EwUTFRIkETQQQw9TDmINcgyBC5EKoAmwCL8HzwbeBe4E/gMNAx0CLAE8AEz/XP5r/Xv8ivua+qn5ufjI99j25/X39Ab0FvMl8jXxRfBU72Tuc+2D7JLrouqx6cHo0Ofg5uDm0OfB6LHpouqS64Psc+1k7lTvRfA18SXyFvMG9Pf05/XY9sj3ufip+Zr6ivt7/Gv9XP5M/zwALAEdAg0D/gPuBN4Fzwa/B7AIoAmRCoELcgxiDVMOQw80ECQRFRIFE/YT5hTXFccWuBeoGJkZqBi4F8cW1xXmFPYTBRMVEiQRNBBDD1MOYg1yDIELkQqgCbAIvwfPBt4Ffw==",
+   "voiced": true,
+   "voiced_005": true
+  },
+  {
+   "name": "short",
+   "pcm": "MnP3br1qg2ZJYg5e1FmaVWBRJk3rSLFEd0A9PAM4yDOOL1QrGifgIqUeaxoxFvcR",
+   "voiced": true,
+   "voiced_005": true
+  }
+ ],
+ "resample": [
+  {
+   "pcm": "Zib9JJQjKyLDIFof8R2IHCAbtxlOGOUWfRUUFKsSQhHaD3EOCA2gCzcKzghlB/0FlAQrA8IBWgDy/on9IPy4+k/55vd+9hX1rPND8tvwcu8J7qDsOOvP6Wbo/eaV5Szkw+Jb4fLfid4g3bjbT9pP2rjbIN2J3vLfW+HD4izkleX95mboz+k466DsCe5y79vwQ/Ks8xX1fvbm90/5uPog/In98v5aAMIBKwOUBP0FZQfOCDcKoAsIDXEO2g9CEasSFBR9FeUWThi3GSAbiBzxHVofwyArIpQj/SRmJv0klCMrIsMgWh/xHYgcIBu3GU4Y5RZ9FRQUqxJCEdoPcQ4IDaALNwrOCGUH/QWUBCsDwgFaAPL+if0g/Lj6T/nm9372FfWs80Py2/By7wnuoOw468/pZuj95pXlLOTD4lvh8t+J3iDduNtP2k/auNsg3Yne8t9b4cPiLOSV5f3mZujP6TjroOwJ7nLv2/BD8qzzFfV+9ub3T/m4+iD8if3y/loAwgErA5QE/QVlB84INwqgCwgNcQ7aD0IRqxIUFH0V5RZOGLcZIBuIHPEdWh/DICsilCP9JGYm/SSUIysiwyBaH/EdiBwgG7cZThjlFn0VFBSrEkIR2g9xDggNoAs3Cs4I",
+   "src": 24000,
+   "dst": 16000,
+   "out": "ZiZIJCsiDiDxHdQbtxmZF30VXxNCESUPCA3rCs4IsQaUBHYCWgA+/iD8BPrm98r1rPOP8XLvVe046xvp/ebh5MPip+CJ3mzcT9oE2yDdPt9b4XjjleWy58/p7OsJ7ifwQ/Jh9H72m/i4+tX88v4OASsDSAVlB4IJoAu8DdoP9hEUFDEWThhrGogcpR7DIN8i/SSxJZQjdyFaHzwdIBsCGeUWyBSrEo4QcQ5UDDcKGQj9Bd8DwgGm/4n9bPtP+TL3FfX48tvwvu6g7ITqZuhJ5izkD+Ly39XduNtP2rjb1d3y3w/iLORJ5mbohOqg7L7u2/D48hX1MvdP+Wz7if2m/8IB3wP9BRkINwpUDHEOjhCrEsgU5RYCGSAbPB1aH3chlCOxJf0k3yLDIKUeiBxrGk4YMRYUFPYR2g+8DaALggk="
+  },
+  {
+   "pcm": "Zib9JJQjKyLDIFof8R2IHCAbtxlOGOUWfRUUFKsSQhHaD3EOCA2gCzcKzghlB/0FlAQrA8IBWgDy/on9IPy4+k/55vd+9hX1rPND8tvwcu8J7qDsOOvP6Wbo/eaV5Szkw+Jb4fLfid4g3bjbT9pP2rjbIN2J3vLfW+HD4izkleX95mboz+k466DsCe5y79vwQ/Ks8xX1fvbm90/5uPog/In98v5aAMIBKwOUBP0FZQfOCDcKoAsIDXEO2g9CEasSFBR9FeUWThi3GSAbiBzxHVofwyArIpQj/SRmJv0klCMrIsMgWh/xHYgcIBu3GU4Y5RZ9FRQUqxJCEdoPcQ4IDaALNwrOCGUH/QWUBCsDwgFaAPL+if0g/Lj6T/nm9372FfWs80Py2/By7wnuoOw468/pZuj95pXlLOTD4lvh8t+J3iDduNtP2k/auNsg3Yne8t9b4cPiLOSV5f3mZujP6TjroOwJ7nLv2/BD8qzzFfV+9ub3T/m4+iD8if3y/loAwgErA5QE/QVlB84INwqgCwgNcQ7aD0IRqxIUFH0V5RZOGLcZIBuIHPEdWh/DICsilCP9JGYm/SSUIysiwyBaH/EdiBwgG7cZThjlFn0VFBSrEkIR2g9xDggNoAs3Cs4I",
+   "src": 16000,
+   "dst": 24000,
+   "out": "ZiZ1JYQklCOjIrMhwyDSH+Ee8R0AHRAcIBsvGj4ZThhdF20WfRWMFJsTqxK6EcoQ2g/pDvgNCA0YDCcLNwpGCVUIZQd1BoQFlASjA7ICwgHSAOP/8v4C/hH9IPwx+0D6T/lf+G/3fvaO9Z30rPO88szx2/Dr7/ruCe4Z7SnsOOtI6lfpZuh254bmleWl5LTjw+LU4ePg8t8C3xHeIN0w3EDbT9pP2sjauNuo3Jndid5632vgW+FL4jzjLOQd5Q3m/ebu59/oz+nA6rDroOyR7YLucu9j8FPxQ/I08yX0FfUG9vb25vfX+Mj5uPqo+5n8if16/mr/WgBJAToCKwMbBAwF/QXsBt0Hzgi+Ca8KoAuPDIANcQ5hD1EQQhEyEiMTFBQEFfQV5RbVF8YYtxmnGpcbiBx4HWkeWh9KIDohKyIbIwwk/STtJe0l/SQMJBsjKyI7IUogWh9pHngdiByYG6catxnGGNUX5Rb1FQQVFBQjEzISQhFSEGEPcQ6ADZAMoAuvCr4JzgjdB+0G/QUMBRsEKwM6AkoBWgBr/3r+if2Z/Kn7uPrI+df45vf39gb2FfUl9DTzQ/JU8WPwcu+C7pHtoOyx68Dqz+nf6O7n/eYO5h3lLOQ840ziW+Fr4Hrfid6Z3ancuNvI2k/aT9pA2zDcIN0R3gLf8t/j4NPhw+K046XkleWF5nbnZuhX6UjqOOso7BntCe767uvv2/DL8bzyrPOd9I71fvZu91/4T/lA+jD7IPwR/QL+8v7i/9EAwgGyAqMDlASEBXQGZQdVCEYJNwonCxcMCA34DekO2g/JELoRqxKbE4wUfRVsFl0XThg+GS8aIBsPHAAd8R3hHtIfwyCyIaMilCOEJHUlZiZ1JYQklCOjIrMhwyDSH+Ee8R0AHRAcIBsvGj4ZThhdF20WfRWMFJsTqxK6EcoQ2g/pDvgNCA0YDCcLNwpGCc4I"
+  },
+  {
+   "pcm": "ZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yqm5msqr27zszf3fDuAAAQESEiMjNDRFRVZWZUVUNEMjMhIhARAADw7t/dzsy9u6yq",
+   "src": 24000,
+   "dst": 16000,
+   "out": "ZWbLTDIzmBkAAGjmzsw1s5uZNbPOzGjmAACYGTIzy0xlZstMMjOYGQAAaObOzDWzm5k1s87MaOYAAJgZMjPLTGVmy0wyM5gZAABo5s7MNbObmTWzzsxo5gAAmBkyM8tMZWbLTDIzmBkAAGjmzsw1s5uZNbPOzGjmAACYGTIzy0xlZstMMjOYGQAAaObOzDWzm5k1s87MaOYAAJgZMjPLTGVmy0wyM5gZAABo5s7MNbObmTWzzsxo5gAAmBkyM8tMZWbLTDIzmBkAAGjmzsw1s5uZNbPOzGjmAACYGTIzy0xlZstMMjOYGQAAaObOzDWz"
+  },
+  {
+   "pcm": "Zib9JJQjKyLDIFof8R2IHCAbtxlOGOUWfRUUFKsSQhHaD3EOCA2gCzcKzghlB/0FlAQrA8IBWgDy/on9IPy4+k/55vd+9hX1rPND8tvwcu8J7qDsOOvP6Wbo/eaV5Szkw+Jb4fLfid4g3bjbT9pP2rjbIN2J3vLfW+HD4izkleX95mboz+k466DsCe5y79vwQ/Ks8xX1fvbm90/5uPog/In98v5aAMIBKwOUBP0FZQfOCDcKoAsIDXEO2g9CEasSFBR9FeUWThi3GSAbiBzxHVofwyArIpQj/SRmJv0klCMrIsMgWh/xHYgcIBu3GU4Y5RZ9FRQUqxJCEdoPcQ4IDaALNwrOCGUH/QWUBCsDwgFaAPL+if0g/Lj6T/nm9372FfWs80Py2/By7wnuoOw468/pZuj95pXlLOTD4lvh8t+J3iDduNtP2k/auNsg3Yne8t9b4cPiLOSV5f3mZujP6TjroOwJ7nLv2/BD8qzzFfV+9ub3T/m4+iD8if3y/loAwgErA5QE/QVlB84INwqgCwgNcQ7aD0IRqxIUFH0V5RZOGLcZIBuIHPEdWh/DICsilCP9JGYm/SSUIysiwyBaH/EdiBwgG7cZThjlFn0VFBSrEkIR2g9xDggNoAs3Cs4I",
+   "src": 24000,
+   "dst": 24000,
+   "out": "Zib9JJQjKyLDIFof8R2IHCAbtxlOGOUWfRUUFKsSQhHaD3EOCA2gCzcKzghlB/0FlAQrA8IBWgDy/on9IPy4+k/55vd+9hX1rPND8tvwcu8J7qDsOOvP6Wbo/eaV5Szkw+Jb4fLfid4g3bjbT9pP2rjbIN2J3vLfW+HD4izkleX95mboz+k466DsCe5y79vwQ/Ks8xX1fvbm90/5uPog/In98v5aAMIBKwOUBP0FZQfOCDcKoAsIDXEO2g9CEasSFBR9FeUWThi3GSAbiBzxHVofwyArIpQj/SRmJv0klCMrIsMgWh/xHYgcIBu3GU4Y5RZ9FRQUqxJCEdoPcQ4IDaALNwrOCGUH/QWUBCsDwgFaAPL+if0g/Lj6T/nm9372FfWs80Py2/By7wnuoOw468/pZuj95pXlLOTD4lvh8t+J3iDduNtP2k/auNsg3Yne8t9b4cPiLOSV5f3mZujP6TjroOwJ7nLv2/BD8qzzFfV+9ub3T/m4+iD8if3y/loAwgErA5QE/QVlB84INwqgCwgNcQ7aD0IRqxIUFH0V5RZOGLcZIBuIHPEdWh/DICsilCP9JGYm/SSUIysiwyBaH/EdiBwgG7cZThjlFn0VFBSrEkIR2g9xDggNoAs3Cs4I"
+  },
+  {
+   "pcm": "EADw/wCA",
+   "src": 48000,
+   "dst": 16000,
+   "out": "EAA="
+  }
+ ],
+ "cost": [
+  {
+   "model": "gemini-4-live",
+   "usage": {
+    "in_text": 1000,
+    "in_audio": 20000,
+    "in_image": 5000,
+    "out_text": 300,
+    "out_audio": 8000
+   },
+   "cost": 0.1631,
+   "total": 34300
+  },
+  {
+   "model": "gpt-realtime-2.1-mini",
+   "usage": {
+    "in_text": 1,
+    "in_audio": 2,
+    "in_image": 3,
+    "out_text": 4,
+    "out_audio": 5
+   },
+   "cost": 0.0001326,
+   "total": 15
+  },
+  {
+   "model": "unknown",
+   "usage": {
+    "in_text": 10
+   },
+   "cost": 0.0,
+   "total": 10
+  }
+ ],
+ "prompt": "You are Freefall, a voice and screen assistant on the user's Mac. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).\n\nAct with tools as soon as the request is clear, even mid-sentence; harmless steps need no permission. Keep spoken replies to a few words and never read out coordinates.\n\nTools:\n- act(lines): run Freefall command lines in order, one per item:\n    click @\"target\"    double @\"target\"    move @\"target\"    scroll @\"target\" 0 5\n    type \"text\"        press enter         press cmd+a       wait 300\n  @\"target\" is a short description of a visible element (\"search field\", \"Search button\", \"second result\"); Freefall locates it. A ref from find (@t1) also works. Never write pixel coordinates.\n  To fill a field: click @\"the field\", then type \"text\", then press enter if it should submit.\n- find(target): check whether an element exists and where; returns a ref like t1.\n- check(question): yes/no question about the current screen, answered by a fast verifier. Use it to confirm an outcome instead of guessing.\n- say(text): show a short message on screen (for things the user must read).\n- draw(lines): draw on the user's screen to show where, never acting, one line per item:\n    circle @\"target\" 30    step 1 @\"target\" \"Type here\"    label @\"target\" \"This one\"    arrow 40 40 @\"target\"\n    answer \"a written answer with details\"    clear\n  @\"target\" becomes the target's centre. Drawings fade after a few seconds; Esc clears them.\n- task(op, text): op \"delegate\" hands long or multi-app jobs to the planner (it works while you keep talking; you get a note when it ends), \"add\" notes a task for later, \"status\" lists tasks, \"stop\" stops the delegated job.\n\nIf a tool fails, fix it or tell the user in a few words. If the user corrects you, follow the correction. Spelled letters (\"J E V\") mean that exact word.",
+ "tools": [
+  {
+   "name": "act",
+   "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "lines": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "One command per item."
+     }
+    },
+    "required": [
+     "lines"
+    ]
+   }
+  },
+  {
+   "name": "find",
+   "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ]
+   }
+  },
+  {
+   "name": "check",
+   "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "question": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "question"
+    ]
+   }
+  },
+  {
+   "name": "say",
+   "description": "Show a short message to the user on screen.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "draw",
+   "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "lines": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "One draw line per item."
+     }
+    },
+    "required": [
+     "lines"
+    ]
+   }
+  },
+  {
+   "name": "task",
+   "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "op": {
+      "type": "string",
+      "enum": [
+       "delegate",
+       "add",
+       "status",
+       "stop"
+      ]
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "op"
+    ]
+   }
+  }
+ ]
+}

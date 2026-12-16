@@ -1248,6 +1248,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustfall-live"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "futures-util",
+ "image",
+ "regex",
+ "rustfall-brain",
+ "rustfall-config",
+ "rustfall-llm",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "rustfall-llm"
 version = "0.1.0"
 dependencies = [
@@ -1302,6 +1317,7 @@ dependencies = [
  "libc",
  "rustfall-brain",
  "rustfall-config",
+ "rustfall-live",
  "rustfall-llm",
  "rustfall-mcp",
  "rustfall-point",

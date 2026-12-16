@@ -11,6 +11,7 @@ members = [
     "crates/rustfall-point",
     "crates/rustfall-voice",
     "crates/rustfall-mcp",
+    "crates/rustfall-live",
     "crates/rustfall",
 ]
 
@@ -29,6 +30,7 @@ rustfall-server = { path = "crates/rustfall-server" }
 rustfall-point = { path = "crates/rustfall-point" }
 rustfall-voice = { path = "crates/rustfall-voice" }
 rustfall-mcp = { path = "crates/rustfall-mcp" }
+rustfall-live = { path = "crates/rustfall-live" }
 anyhow = "=1.0.105"
 async-stream = "=0.3.6"
 base64 = "=0.23.1"
