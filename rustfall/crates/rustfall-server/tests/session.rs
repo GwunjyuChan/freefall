@@ -485,6 +485,44 @@ async fn push_to_talk_over_the_cap_says_so() {
 }
 
 #[tokio::test]
+async fn errors_follow_the_app_language_and_labels_stay_english() {
+    async fn session(env: &[(&str, &str)], create: Value) -> (Arc<Hub>, Ws, Value) {
+        let (hub, addr) = listen(server_config(config(), env, None)).await;
+        let mut ws = connect(addr).await;
+        let mut data = json!({"mode": "dry-run", "modes": ["dry-run"]});
+        data.as_object_mut()
+            .unwrap()
+            .extend(create.as_object().unwrap().clone());
+        send(&mut ws, "session.create", data).await;
+        let created = until(&mut ws, "session.created", json!({})).await;
+        // A state the app compares, never translated.
+        until(&mut ws, "computer.label.updated", json!({"label": "Listening"})).await;
+        (hub, ws, created)
+    }
+    async fn no_audio(ws: &mut Ws) -> Value {
+        send(ws, "input.audio.end", json!({})).await;
+        until(ws, "error", json!({"code": "audio_empty"})).await["message"].clone()
+    }
+    let (_hub, mut ws, created) = session(&[], json!({"ui_language": "zh-Hans"})).await;
+    assert_eq!(created["ui_language"], "zh-Hans");
+    assert_eq!(no_audio(&mut ws).await, "没有录到声音：请按住说话键");
+    send(&mut ws, "no.such.event", json!({})).await;
+    let e = until(&mut ws, "error", json!({"code": "bad_event"})).await;
+    assert_eq!(e["message"], "事件无效，或会话正忙");
+
+    // No language from the app: the brain's system locale, unless the app names one.
+    let (_hub, mut ws, created) = session(&[("LANG", "zh_CN.UTF-8")], json!({})).await;
+    assert_eq!(created["ui_language"], "zh-Hans");
+    assert_eq!(no_audio(&mut ws).await, "没有录到声音：请按住说话键");
+    let (_hub, mut ws, created) = session(&[("LANG", "zh_CN.UTF-8")], json!({"ui_language": "en-US"})).await;
+    assert_eq!(created["ui_language"], "en");
+    assert_eq!(no_audio(&mut ws).await, "No audio: hold the talk keys");
+    let (_hub, mut ws, created) = session(&[], json!({"ui_language": "tlh"})).await;
+    assert_eq!(created["ui_language"], "en");
+    assert_eq!(no_audio(&mut ws).await, "No audio: hold the talk keys");
+}
+
+#[tokio::test]
 async fn browsers_and_bad_handshakes_are_refused() {
     let (_hub, addr) = listen(server_config(config(), &[], None)).await;
     let mut req = format!("ws://{addr}/v1/session").into_client_request().unwrap();

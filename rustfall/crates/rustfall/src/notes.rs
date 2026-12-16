@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use clap::Subcommand;
 use rustfall_brain::app_notes::{AppNotes, AppNotesError, MAX_APPS, MAX_CHARS, MAX_LINES, Notes};
 use rustfall_brain::decide::structured::py_dumps;
+use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env};
 use serde_json::{Map, Value, json};
 
@@ -35,7 +36,7 @@ fn apps_json(notes: &Notes) -> Value {
     Value::Object(m)
 }
 
-pub fn run(cfg: &Config, env: &dyn Env, cmd: Option<NotesCmd>, as_json: bool) -> ExitCode {
+pub fn run(cfg: &Config, env: &dyn Env, lang: Lang, cmd: Option<NotesCmd>, as_json: bool) -> ExitCode {
     let store = AppNotes::in_data_dir(&cfg.data_path(env));
     let cmd = cmd.unwrap_or(NotesCmd::List);
     if as_json {
@@ -45,23 +46,43 @@ pub fn run(cfg: &Config, env: &dyn Env, cmd: Option<NotesCmd>, as_json: bool) ->
         match cmd {
             NotesCmd::Add { app, text } => {
                 let (app, lines) = store.add(&app, &text)?;
-                println!("{app}: {} of {MAX_LINES} notes", lines.len());
+                let n = lines.len();
+                println!(
+                    "{}",
+                    lang.pick(
+                        format!("{app}: {n} of {MAX_LINES} notes"),
+                        format!("{app}：{n} 条备注（最多 {MAX_LINES} 条）"),
+                    )
+                );
             }
             NotesCmd::Remove { app: name } => match store.remove(&name)? {
-                Some(app) => println!("removed the notes for {app}"),
+                Some(app) => println!(
+                    "{}",
+                    lang.pick(format!("removed the notes for {app}"), format!("已删除 {app} 的备注"))
+                ),
                 None => {
-                    println!("no notes for {}", rustfall_brain::commands::text::py_strip(&name));
+                    let name = rustfall_brain::commands::text::py_strip(&name);
+                    println!(
+                        "{}",
+                        lang.pick(format!("no notes for {name}"), format!("{name} 没有备注"))
+                    );
                     return Ok(ExitCode::from(1));
                 }
             },
             NotesCmd::Clear => {
                 store.clear()?;
-                println!("removed all app notes");
+                println!("{}", lang.pick("removed all app notes", "已删除所有应用备注"));
             }
             NotesCmd::List => {
                 let notes = store.all()?;
                 if notes.is_empty() {
-                    println!("no app notes yet: rustfall notes add <App> \"<note>\"");
+                    println!(
+                        "{}",
+                        lang.pick(
+                            "no app notes yet: rustfall notes add <App> \"<note>\"",
+                            "还没有应用备注：rustfall notes add <应用> \"<备注>\"",
+                        )
+                    );
                 }
                 for (app, lines) in &notes {
                     println!("{app}:");
@@ -69,19 +90,34 @@ pub fn run(cfg: &Config, env: &dyn Env, cmd: Option<NotesCmd>, as_json: bool) ->
                         println!("  - {line}");
                     }
                 }
+                let path = store.path.display();
                 println!(
-                    "(up to {MAX_APPS} apps, {MAX_LINES} notes each, {MAX_CHARS} characters per note; stored in {})",
-                    store.path.display()
+                    "{}",
+                    lang.pick(
+                        format!(
+                            "(up to {MAX_APPS} apps, {MAX_LINES} notes each, {MAX_CHARS} characters per note; \
+                             stored in {path})"
+                        ),
+                        format!(
+                            "（最多 {MAX_APPS} 个应用，每个 {MAX_LINES} 条备注，每条 {MAX_CHARS} 个字符；保存在 {path}）"
+                        ),
+                    )
                 );
                 if !cfg.app_notes {
-                    println!("note: app_notes is off in the config, so these are not sent to the model");
+                    println!(
+                        "{}",
+                        lang.pick(
+                            "note: app_notes is off in the config, so these are not sent to the model",
+                            "注意：配置里关闭了 app_notes，所以这些备注不会发给模型",
+                        )
+                    );
                 }
             }
         }
         Ok(ExitCode::SUCCESS)
     })();
     done.unwrap_or_else(|e| {
-        eprintln!("error: {e}");
+        eprintln!("{}{}", lang.pick("error: ", "错误："), lang.tr(&e.0));
         ExitCode::from(2)
     })
 }

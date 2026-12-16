@@ -248,6 +248,29 @@ fn notes_add_list_remove_and_json() {
 }
 
 #[test]
+fn notes_speak_the_chosen_language() {
+    let home = tempfile::tempdir().unwrap();
+    let cfg = home.path().join("cfg.toml");
+    std::fs::write(&cfg, "ui_language = 'zh'\n").unwrap();
+    let cfg = cfg.to_str().unwrap();
+    let (ok, out) = rustfall(home.path(), 1, &["--config", cfg, "notes", "add", "Mail", "Hi"]);
+    assert!(ok && out.contains("Mail：1 条备注（最多 5 条）"), "{out}");
+    let (ok, out) = rustfall(home.path(), 1, &["--config", cfg, "notes", "add", "Mail", "two\nlines"]);
+    assert!(!ok && out.contains("错误：一条备注只能是一行纯文字"), "{out}");
+    // --lang beats the setting; JSON for the app stays English and ASCII.
+    let (ok, out) = rustfall(
+        home.path(),
+        1,
+        &["--config", cfg, "--lang", "en", "notes", "remove", "Mail"],
+    );
+    assert!(ok && out.contains("removed the notes for Mail"), "{out}");
+    let (ok, out) = rustfall(home.path(), 1, &["--config", cfg, "notes", "--json", "remove", "Nope"]);
+    assert!(!ok && out.contains("\"error\": \"no notes for Nope\""), "{out}");
+    let (ok, out) = rustfall(home.path(), 1, &["--lang", "klingon", "notes"]);
+    assert!(!ok && out.contains("use en or zh"), "{out}");
+}
+
+#[test]
 fn mcp_without_a_brain_says_so() {
     let home = tempfile::tempdir().unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_rustfall"))

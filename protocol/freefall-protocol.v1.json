@@ -148,7 +148,8 @@
         "capture": {"enum": ["screen", "app"]},
         "confirmations": {"type": "boolean"},
         "platform": {"enum": ["macos", "windows", "linux"], "description": "The keyboard the planner writes for: ctrl shortcuts on windows and linux, cmd on macos. Absent: the brain assumes its own OS."},
-        "app_notes": {"type": "boolean"}
+        "app_notes": {"type": "boolean"},
+        "ui_language": {"type": "string", "maxLength": 35, "description": "The app's display language as a BCP 47 tag (\"en\", \"zh-Hans\"). Rustfall writes error and notice texts in it (English or Simplified Chinese); codes and computer.label.updated labels stay English. Absent or unknown: the brain's ui_language setting, else its system locale, else English."}
       },
       "examples": [{"client": "Freefall.app/0.2", "displays": [{"id": 1, "width_pt": 1512, "height_pt": 982, "scale": 2, "origin": [0, 0]}], "modes": ["dry-run"], "mode": "dry-run", "input_backend": "dry-run", "capabilities": ["ax.query", "ax.elements", "live", "voice.out"]}]
     },
@@ -373,7 +374,8 @@
         "provider": {"type": ["string", "null"]},
         "decider": {"type": ["string", "null"]},
         "routines": {"type": "boolean", "description": "The brain accepts routines.set from this client."},
-        "voice_local": {"type": "boolean", "description": "speech-to-text runs on this Mac (whisper-local); Live is refused"}
+        "voice_local": {"type": "boolean", "description": "speech-to-text runs on this Mac (whisper-local); Live is refused"},
+        "ui_language": {"enum": ["en", "zh-Hans"], "description": "The language of this session's error and notice texts (Rustfall)."}
       },
       "examples": [{"session": "s_1", "brain": "freefall/0.2", "provider": "fake:demo", "decider": "local", "voice_local": false}]
     },
