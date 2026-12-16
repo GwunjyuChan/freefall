@@ -1,0 +1,2050 @@
+{
+ "gemini": {
+  "ws_url": {
+   "https://generativelanguage.googleapis.com/v1beta": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+   "https://generativelanguage.googleapis.com/v1alpha/": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent",
+   "https://example.com": "wss://example.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+   "http://127.0.0.1:9/v1": "ws://127.0.0.1:9/ws/google.ai.generativelanguage.v1.GenerativeService.BidiGenerateContent",
+   "https://proxy.example.com/gemini/v1": "wss://proxy.example.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+   "wss://example.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent": "wss://example.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+   "": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+  },
+  "setup": [
+   {
+    "name": "live",
+    "config": {
+     "input_audio_transcription": true,
+     "silence_duration_ms": 300,
+     "media_resolution": "MEDIA_RESOLUTION_LOW"
+    },
+    "system": "sys",
+    "tools": [
+     "act",
+     "find",
+     "check",
+     "say",
+     "draw",
+     "task"
+    ],
+    "max_tokens": null,
+    "handle": null,
+    "setup": {
+     "setup": {
+      "model": "models/gemini-4-live",
+      "generationConfig": {
+       "responseModalities": [
+        "AUDIO"
+       ],
+       "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      },
+      "systemInstruction": {
+       "parts": [
+        {
+         "text": "sys"
+        }
+       ]
+      },
+      "tools": [
+       {
+        "functionDeclarations": [
+         {
+          "name": "act",
+          "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One command per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          }
+         },
+         {
+          "name": "find",
+          "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "target": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "target"
+           ]
+          }
+         },
+         {
+          "name": "check",
+          "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "question": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "question"
+           ]
+          }
+         },
+         {
+          "name": "say",
+          "description": "Show a short message to the user on screen.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "text"
+           ]
+          }
+         },
+         {
+          "name": "draw",
+          "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One draw line per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          }
+         },
+         {
+          "name": "task",
+          "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "op": {
+             "type": "string",
+             "enum": [
+              "delegate",
+              "add",
+              "status",
+              "stop"
+             ]
+            },
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "op"
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "outputAudioTranscription": {},
+      "inputAudioTranscription": {},
+      "realtimeInputConfig": {
+       "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
+       "automaticActivityDetection": {
+        "silenceDurationMs": 300
+       }
+      },
+      "contextWindowCompression": {
+       "slidingWindow": {}
+      },
+      "sessionResumption": {}
+     }
+    }
+   },
+   {
+    "name": "resumed",
+    "config": {
+     "input_audio_transcription": true,
+     "silence_duration_ms": 300,
+     "media_resolution": "MEDIA_RESOLUTION_LOW"
+    },
+    "system": "sys",
+    "tools": [
+     "act",
+     "find",
+     "check",
+     "say",
+     "draw",
+     "task"
+    ],
+    "max_tokens": null,
+    "handle": "h1",
+    "setup": {
+     "setup": {
+      "model": "models/gemini-4-live",
+      "generationConfig": {
+       "responseModalities": [
+        "AUDIO"
+       ],
+       "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      },
+      "systemInstruction": {
+       "parts": [
+        {
+         "text": "sys"
+        }
+       ]
+      },
+      "tools": [
+       {
+        "functionDeclarations": [
+         {
+          "name": "act",
+          "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One command per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          }
+         },
+         {
+          "name": "find",
+          "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "target": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "target"
+           ]
+          }
+         },
+         {
+          "name": "check",
+          "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "question": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "question"
+           ]
+          }
+         },
+         {
+          "name": "say",
+          "description": "Show a short message to the user on screen.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "text"
+           ]
+          }
+         },
+         {
+          "name": "draw",
+          "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One draw line per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          }
+         },
+         {
+          "name": "task",
+          "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "op": {
+             "type": "string",
+             "enum": [
+              "delegate",
+              "add",
+              "status",
+              "stop"
+             ]
+            },
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "op"
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "outputAudioTranscription": {},
+      "inputAudioTranscription": {},
+      "realtimeInputConfig": {
+       "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
+       "automaticActivityDetection": {
+        "silenceDurationMs": 300
+       }
+      },
+      "contextWindowCompression": {
+       "slidingWindow": {}
+      },
+      "sessionResumption": {
+       "handle": "h1"
+      }
+     }
+    }
+   },
+   {
+    "name": "default",
+    "config": {},
+    "system": "",
+    "tools": [],
+    "max_tokens": null,
+    "handle": null,
+    "setup": {
+     "setup": {
+      "model": "models/gemini-4-live",
+      "generationConfig": {
+       "responseModalities": [
+        "AUDIO"
+       ]
+      },
+      "outputAudioTranscription": {},
+      "realtimeInputConfig": {
+       "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+      },
+      "contextWindowCompression": {
+       "slidingWindow": {}
+      },
+      "sessionResumption": {}
+     }
+    }
+   },
+   {
+    "name": "everything",
+    "config": {
+     "input_audio_transcription": true,
+     "silence_duration_ms": 300,
+     "media_resolution": "MEDIA_RESOLUTION_LOW",
+     "thinking_level": "high",
+     "proactive_video": true,
+     "disable_automatic_vad": true,
+     "prefix_padding_ms": 20,
+     "turn_coverage": "TURN_INCLUDES_ALL_INPUT",
+     "compression_trigger_tokens": 25000,
+     "compression_target_tokens": 12000
+    },
+    "system": "sys",
+    "tools": [
+     "act",
+     "find",
+     "check",
+     "say",
+     "draw",
+     "task"
+    ],
+    "max_tokens": 256,
+    "handle": "h2",
+    "setup": {
+     "setup": {
+      "model": "models/gemini-4-live",
+      "generationConfig": {
+       "responseModalities": [
+        "AUDIO"
+       ],
+       "maxOutputTokens": 256,
+       "mediaResolution": "MEDIA_RESOLUTION_LOW",
+       "thinkingConfig": {
+        "thinkingLevel": "high"
+       }
+      },
+      "systemInstruction": {
+       "parts": [
+        {
+         "text": "sys"
+        }
+       ]
+      },
+      "tools": [
+       {
+        "functionDeclarations": [
+         {
+          "name": "act",
+          "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One command per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         },
+         {
+          "name": "find",
+          "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "target": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "target"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         },
+         {
+          "name": "check",
+          "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "question": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "question"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         },
+         {
+          "name": "say",
+          "description": "Show a short message to the user on screen.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "text"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         },
+         {
+          "name": "draw",
+          "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One draw line per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         },
+         {
+          "name": "task",
+          "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "op": {
+             "type": "string",
+             "enum": [
+              "delegate",
+              "add",
+              "status",
+              "stop"
+             ]
+            },
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "op"
+           ]
+          },
+          "behavior": "NON_BLOCKING"
+         }
+        ]
+       }
+      ],
+      "outputAudioTranscription": {},
+      "inputAudioTranscription": {},
+      "realtimeInputConfig": {
+       "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
+       "automaticActivityDetection": {
+        "disabled": true,
+        "silenceDurationMs": 300,
+        "prefixPaddingMs": 20
+       },
+       "turnCoverage": "TURN_INCLUDES_ALL_INPUT"
+      },
+      "contextWindowCompression": {
+       "slidingWindow": {
+        "targetTokens": "12000"
+       },
+       "triggerTokens": "25000"
+      },
+      "sessionResumption": {
+       "handle": "h2"
+      },
+      "proactivity": {
+       "proactiveAudio": true,
+       "proactiveVideo": true
+      }
+     }
+    }
+   },
+   {
+    "name": "minimal",
+    "config": {
+     "enable_context_compression": false,
+     "enable_session_resumption": false
+    },
+    "system": "s",
+    "tools": [
+     "act"
+    ],
+    "max_tokens": 0,
+    "handle": "h",
+    "setup": {
+     "setup": {
+      "model": "models/gemini-4-live",
+      "generationConfig": {
+       "responseModalities": [
+        "AUDIO"
+       ]
+      },
+      "systemInstruction": {
+       "parts": [
+        {
+         "text": "s"
+        }
+       ]
+      },
+      "tools": [
+       {
+        "functionDeclarations": [
+         {
+          "name": "act",
+          "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+          "parameters": {
+           "type": "object",
+           "properties": {
+            "lines": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             },
+             "description": "One command per item."
+            }
+           },
+           "required": [
+            "lines"
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "outputAudioTranscription": {},
+      "realtimeInputConfig": {
+       "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+      }
+     }
+    }
+   }
+  ],
+  "usage": [
+   {
+    "meta": {},
+    "usage": {
+     "in_text": 0,
+     "in_audio": 0,
+     "in_image": 0,
+     "out_text": 0,
+     "out_audio": 0
+    }
+   },
+   {
+    "meta": {
+     "promptTokenCount": 7
+    },
+    "usage": {
+     "in_text": 7,
+     "in_audio": 0,
+     "in_image": 0,
+     "out_text": 0,
+     "out_audio": 0
+    }
+   },
+   {
+    "meta": {
+     "promptTokenCount": 7,
+     "promptTokensDetails": [],
+     "responseTokenCount": 3,
+     "thoughtsTokenCount": 2
+    },
+    "usage": {
+     "in_text": 7,
+     "in_audio": 0,
+     "in_image": 0,
+     "out_text": 5,
+     "out_audio": 0
+    }
+   },
+   {
+    "meta": {
+     "promptTokensDetails": [
+      {
+       "modality": "AUDIO",
+       "tokenCount": 5
+      },
+      {
+       "tokenCount": 2
+      }
+     ]
+    },
+    "usage": {
+     "in_text": 2,
+     "in_audio": 5,
+     "in_image": 0,
+     "out_text": 0,
+     "out_audio": 0
+    }
+   }
+  ],
+  "events": [
+   {
+    "message": {
+     "voiceActivity": {
+      "type": "ACTIVITY_START"
+     }
+    },
+    "events": [
+     {
+      "kind": "activity",
+      "active": true
+     }
+    ]
+   },
+   {
+    "message": {
+     "voiceActivity": {
+      "type": "ACTIVITY_END"
+     }
+    },
+    "events": [
+     {
+      "kind": "activity"
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "inputTranscription": {
+       "text": "search for Jev"
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "transcript_in",
+      "text": "search for Jev"
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "inputTranscription": {
+       "text": "open it",
+       "finished": true
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "transcript_in",
+      "text": "open it",
+      "final": true
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "inputTranscription": {
+       "text": ""
+      }
+     }
+    },
+    "events": []
+   },
+   {
+    "message": {
+     "toolCall": {
+      "functionCalls": [
+       {
+        "id": "c1",
+        "name": "act",
+        "args": {
+         "lines": [
+          "press enter"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "events": [
+     {
+      "kind": "tool_call",
+      "call_id": "c1",
+      "name": "act",
+      "args": {
+       "lines": [
+        "press enter"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "toolCall": {
+      "functionCalls": [
+       {
+        "id": 7,
+        "name": "find"
+       },
+       {
+        "name": "say",
+        "args": {
+         "text": "hi"
+        }
+       }
+      ]
+     }
+    },
+    "events": [
+     {
+      "kind": "tool_call",
+      "call_id": "7",
+      "name": "find"
+     },
+     {
+      "kind": "tool_call",
+      "name": "say",
+      "args": {
+       "text": "hi"
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "toolCallCancellation": {
+      "ids": [
+       "c99",
+       5
+      ]
+     }
+    },
+    "events": [
+     {
+      "kind": "tool_cancel",
+      "args": {
+       "ids": [
+        "c99",
+        "5"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "tool_call_cancellation": {
+      "ids": [
+       "c3"
+      ]
+     }
+    },
+    "events": [
+     {
+      "kind": "tool_cancel",
+      "args": {
+       "ids": [
+        "c3"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "toolCallCancellation": {
+      "ids": []
+     }
+    },
+    "events": []
+   },
+   {
+    "message": {
+     "serverContent": {
+      "interrupted": true
+     }
+    },
+    "events": [
+     {
+      "kind": "interrupted"
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "modelTurn": {
+       "parts": [
+        {
+         "text": "thinking",
+         "thought": true
+        },
+        {
+         "inlineData": {
+          "mimeType": "audio/pcm;rate=24000",
+          "data": "AAECAwQFBgcICQoLDA0ODw=="
+         }
+        },
+        {
+         "text": "Done."
+        },
+        "junk"
+       ]
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "audio_out",
+      "audio": "AAECAwQFBgcICQoLDA0ODw=="
+     },
+     {
+      "kind": "transcript_out",
+      "text": "Done."
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "outputTranscription": {
+       "text": "Done."
+      },
+      "turnComplete": true
+     }
+    },
+    "events": [
+     {
+      "kind": "transcript_out",
+      "text": "Done."
+     },
+     {
+      "kind": "turn_complete"
+     }
+    ]
+   },
+   {
+    "message": {
+     "serverContent": {
+      "turnComplete": true,
+      "interactionStatus": "IN_PROGRESS"
+     }
+    },
+    "events": []
+   },
+   {
+    "message": {
+     "serverContent": {
+      "turnComplete": true,
+      "interactionStatus": "IDLE"
+     }
+    },
+    "events": [
+     {
+      "kind": "turn_complete"
+     }
+    ]
+   },
+   {
+    "message": {
+     "error": {
+      "status": "RESOURCE_EXHAUSTED",
+      "code": 429
+     }
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "RESOURCE_EXHAUSTED"
+     }
+    ]
+   },
+   {
+    "message": {
+     "error": {
+      "code": 400
+     }
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "400"
+     }
+    ]
+   },
+   {
+    "message": {
+     "error": {}
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "error"
+     }
+    ]
+   },
+   {
+    "message": {
+     "usageMetadata": {
+      "promptTokenCount": 10,
+      "responseTokenCount": 2
+     }
+    },
+    "events": [
+     {
+      "kind": "usage",
+      "usage": {
+       "in_text": 10,
+       "in_audio": 0,
+       "in_image": 0,
+       "out_text": 2,
+       "out_audio": 0
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "usageMetadata": {
+      "promptTokenCount": 120,
+      "promptTokensDetails": [
+       {
+        "modality": "AUDIO",
+        "tokenCount": 50
+       },
+       {
+        "modality": "IMAGE",
+        "tokenCount": 30
+       },
+       {
+        "modality": "VIDEO",
+        "tokenCount": 10
+       },
+       {
+        "modality": "TEXT",
+        "tokenCount": 30
+       }
+      ],
+      "responseTokensDetails": [
+       {
+        "modality": "AUDIO",
+        "tokenCount": 9
+       },
+       {
+        "modality": "TEXT",
+        "tokenCount": 4
+       }
+      ],
+      "thoughtsTokenCount": 3
+     },
+     "serverContent": {
+      "outputTranscription": {
+       "text": "ok"
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "transcript_out",
+      "text": "ok"
+     },
+     {
+      "kind": "usage",
+      "usage": {
+       "in_text": 30,
+       "in_audio": 50,
+       "in_image": 40,
+       "out_text": 7,
+       "out_audio": 9
+      }
+     }
+    ]
+   },
+   {
+    "message": {
+     "sessionResumptionUpdate": {
+      "newHandle": "h1",
+      "resumable": true
+     }
+    },
+    "events": []
+   },
+   {
+    "message": {
+     "goAway": {
+      "timeLeft": "10s"
+     }
+    },
+    "events": []
+   },
+   {
+    "message": {
+     "setupComplete": {}
+    },
+    "events": []
+   }
+  ]
+ },
+ "openai": {
+  "url": "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+  "qwen_url": "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen3.8-omni-flash-realtime",
+  "session_update": {
+   "type": "session.update",
+   "session": {
+    "type": "realtime",
+    "instructions": "sys",
+    "output_modalities": [
+     "text"
+    ],
+    "audio": {
+     "input": {
+      "format": {
+       "type": "audio/pcm",
+       "rate": 24000
+      },
+      "turn_detection": {
+       "type": "server_vad",
+       "silence_duration_ms": 300,
+       "create_response": true,
+       "interrupt_response": true
+      },
+      "transcription": {
+       "model": "gpt-4o-mini-transcribe"
+      }
+     }
+    },
+    "tools": [
+     {
+      "type": "function",
+      "name": "act",
+      "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "lines": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "One command per item."
+        }
+       },
+       "required": [
+        "lines"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "find",
+      "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "target": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "target"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "check",
+      "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "question": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "question"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "say",
+      "description": "Show a short message to the user on screen.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "text"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "draw",
+      "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "lines": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "One draw line per item."
+        }
+       },
+       "required": [
+        "lines"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "task",
+      "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string",
+         "enum": [
+          "delegate",
+          "add",
+          "status",
+          "stop"
+         ]
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "op"
+       ]
+      }
+     }
+    ],
+    "tool_choice": "auto"
+   }
+  },
+  "session_update_speak": {
+   "type": "session.update",
+   "session": {
+    "type": "realtime",
+    "instructions": "sys",
+    "output_modalities": [
+     "audio"
+    ],
+    "audio": {
+     "input": {
+      "format": {
+       "type": "audio/pcm",
+       "rate": 24000
+      },
+      "turn_detection": {
+       "type": "server_vad",
+       "silence_duration_ms": 500,
+       "create_response": true,
+       "interrupt_response": true
+      }
+     }
+    },
+    "tools": [],
+    "tool_choice": "auto"
+   }
+  },
+  "qwen_session_update": {
+   "type": "session.update",
+   "session": {
+    "modalities": [
+     "text"
+    ],
+    "instructions": "sys",
+    "input_audio_format": "pcm16",
+    "turn_detection": {
+     "type": "server_vad",
+     "silence_duration_ms": 300
+    },
+    "input_audio_transcription": {
+     "model": "gummy-realtime-v1"
+    },
+    "tools": [
+     {
+      "type": "function",
+      "name": "act",
+      "description": "Run Freefall command lines in order (click @\"target\", type \"text\", press KEY, scroll, wait). Use @\"description\" or a find ref instead of coordinates.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "lines": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "One command per item."
+        }
+       },
+       "required": [
+        "lines"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "find",
+      "description": "Locate a visible UI element by description. Returns a ref (t1, t2...) for act, or found=false.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "target": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "target"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "check",
+      "description": "Ask a fast verifier a yes/no question about the current screen, e.g. 'Does the result list show Jev?'.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "question": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "question"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "say",
+      "description": "Show a short message to the user on screen.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "text"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "draw",
+      "description": "Draw on the user's screen to show where (circle, arrow, step badge, label, answer card, clear). Never acts. Use @\"description\" for a place.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "lines": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "One draw line per item."
+        }
+       },
+       "required": [
+        "lines"
+       ]
+      }
+     },
+     {
+      "type": "function",
+      "name": "task",
+      "description": "Task list and delegation. op: delegate (planner runs a long job in the background), add, status, stop.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string",
+         "enum": [
+          "delegate",
+          "add",
+          "status",
+          "stop"
+         ]
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "op"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "qwen_session_update_bare": {
+   "type": "session.update",
+   "session": {
+    "modalities": [
+     "text",
+     "audio"
+    ],
+    "instructions": "s",
+    "input_audio_format": "pcm16",
+    "turn_detection": {
+     "type": "server_vad",
+     "silence_duration_ms": 300
+    },
+    "input_audio_transcription": {
+     "model": "gummy-realtime-v1"
+    }
+   }
+  },
+  "usage": [
+   {
+    "usage_in": {},
+    "usage": {
+     "in_text": 0,
+     "in_audio": 0,
+     "in_image": 0,
+     "out_text": 0,
+     "out_audio": 0
+    }
+   },
+   {
+    "usage_in": {
+     "input_tokens": 9,
+     "output_tokens": 2
+    },
+    "usage": {
+     "in_text": 9,
+     "in_audio": 0,
+     "in_image": 0,
+     "out_text": 2,
+     "out_audio": 0
+    }
+   },
+   {
+    "usage_in": {
+     "input_tokens": 9,
+     "input_token_details": {
+      "audio_tokens": 4
+     },
+     "output_tokens": 2
+    },
+    "usage": {
+     "in_text": 0,
+     "in_audio": 4,
+     "in_image": 0,
+     "out_text": 2,
+     "out_audio": 0
+    }
+   }
+  ],
+  "events": [
+   {
+    "event": {
+     "type": "response.output_text.delta",
+     "delta": "Do"
+    },
+    "events": [
+     {
+      "kind": "transcript_out",
+      "text": "Do"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.output_audio_transcript.delta",
+     "delta": "ne."
+    },
+    "events": [
+     {
+      "kind": "transcript_out",
+      "text": "ne."
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.output_audio.delta",
+     "delta": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "events": [
+     {
+      "kind": "audio_out",
+      "audio": "AAECAwQFBgcICQoLDA0ODw=="
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "conversation.item.input_audio_transcription.delta",
+     "delta": "search"
+    },
+    "events": [
+     {
+      "kind": "transcript_in",
+      "text": "search"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "conversation.item.input_audio_transcription.completed",
+     "transcript": "search for Jev"
+    },
+    "events": [
+     {
+      "kind": "transcript_in",
+      "text": "search for Jev",
+      "final": true
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "input_audio_buffer.speech_started"
+    },
+    "events": [
+     {
+      "kind": "activity",
+      "active": true
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "input_audio_buffer.speech_stopped"
+    },
+    "events": [
+     {
+      "kind": "activity"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.function_call_arguments.done",
+     "call_id": "c1",
+     "name": "act",
+     "arguments": "{\"lines\": [\"x\"]}"
+    },
+    "events": [
+     {
+      "kind": "tool_call",
+      "call_id": "c1",
+      "name": "act",
+      "args": {
+       "lines": [
+        "x"
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.function_call_arguments.done",
+     "call_id": "c2",
+     "name": "find",
+     "arguments": "{not json"
+    },
+    "events": [
+     {
+      "kind": "tool_call",
+      "call_id": "c2",
+      "name": "find",
+      "args": {
+       "_raw": "{not json"
+      }
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.function_call_arguments.done",
+     "call_id": "c3",
+     "name": "check"
+    },
+    "events": [
+     {
+      "kind": "tool_call",
+      "call_id": "c3",
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.done",
+     "response": {
+      "status": "completed"
+     }
+    },
+    "events": [
+     {
+      "kind": "turn_complete"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.done",
+     "response": {
+      "status": "cancelled",
+      "usage": {
+       "input_tokens": 9,
+       "output_tokens": 2
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "interrupted"
+     },
+     {
+      "kind": "usage",
+      "usage": {
+       "in_text": 9,
+       "in_audio": 0,
+       "in_image": 0,
+       "out_text": 2,
+       "out_audio": 0
+      }
+     },
+     {
+      "kind": "turn_complete"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "response.done",
+     "response": {
+      "status": "completed",
+      "usage": {
+       "input_tokens": 100,
+       "input_token_details": {
+        "text_tokens": 20,
+        "audio_tokens": 50,
+        "image_tokens": 30
+       },
+       "output_token_details": {
+        "text_tokens": 4,
+        "audio_tokens": 8
+       }
+      }
+     }
+    },
+    "events": [
+     {
+      "kind": "usage",
+      "usage": {
+       "in_text": 20,
+       "in_audio": 50,
+       "in_image": 30,
+       "out_text": 4,
+       "out_audio": 8
+      }
+     },
+     {
+      "kind": "turn_complete"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "error",
+     "error": {
+      "code": "invalid_value",
+      "message": "bad"
+     }
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "invalid_value"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "error",
+     "error": {
+      "message": "bad"
+     }
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "bad"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "error",
+     "error": {}
+    },
+    "events": [
+     {
+      "kind": "error",
+      "text": "error"
+     }
+    ]
+   },
+   {
+    "event": {
+     "type": "session.updated"
+    },
+    "events": []
+   }
+  ],
+  "images": [
+   {
+    "keep": 2,
+    "pattern": "FCFFC",
+    "sent": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "messages": [
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000001",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000002",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AQ=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000003",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Ag=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000002"
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000001"
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000004",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Aw=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000005",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,BA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000003"
+     }
+    ]
+   },
+   {
+    "keep": 1,
+    "pattern": "FCF",
+    "sent": [
+     true,
+     false,
+     true
+    ],
+    "messages": [
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000001",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000002",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Ag=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000001"
+     }
+    ]
+   },
+   {
+    "keep": 3,
+    "pattern": "FCCCFCF",
+    "sent": [
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true
+    ],
+    "messages": [
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000001",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000002",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AQ=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000003",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Ag=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000004",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,BA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000003"
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000002"
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000001"
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000005",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,BQ=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000006",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Bg=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000005"
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000004"
+     }
+    ]
+   },
+   {
+    "keep": 2,
+    "pattern": "CFCCF",
+    "sent": [
+     false,
+     true,
+     true,
+     false,
+     true
+    ],
+    "messages": [
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000001",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,AQ=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000002",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "update"
+        },
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,Ag=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.create",
+      "item": {
+       "id": "img_000003",
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_image",
+         "image_url": "data:image/jpeg;base64,BA=="
+        }
+       ]
+      }
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000002"
+     },
+     {
+      "type": "conversation.item.delete",
+      "item_id": "img_000001"
+     }
+    ]
+   }
+  ]
+ }
+}

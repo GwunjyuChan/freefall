@@ -209,8 +209,12 @@ pub const CATALOG: &[(&str, &str)] = &[
         "“语音留在这台 Mac 上”已打开：Live 模式会把你的声音传给它的模型",
     ),
     (
-        "Live with {vendor} is not in Rustfall yet: use fake:fixture to try Live offline, or `freefall serve`",
-        "Rustfall 还不支持用 {vendor} 的 Live：可以先用 fake:fixture 离线试用 Live，或者用 `freefall serve`",
+        "no {vendor} API key (set {env})",
+        "没有 {vendor} 的 API key（请设置 {env}）",
+    ),
+    (
+        "Live cannot use a {scheme}:// proxy; set an http:// or socks5:// proxy",
+        "Live 不能使用 {scheme}:// 代理，请设置 http:// 或 socks5:// 代理",
     ),
     ("live session closed", "Live 会话已关闭"),
     // insert and notices
