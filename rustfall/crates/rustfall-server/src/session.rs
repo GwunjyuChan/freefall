@@ -1,9 +1,7 @@
 //! One app, one task store and at most one acting turn at a time
 //! (`server/session.py`).
 //!
-//! Not here yet: push to talk and Live (M3), instant commands, element
-//! tables, routines, Guide mode, the pointer lane and the MCP control
-//! channel (later M2 steps). Each one answers with a clear error instead.
+//! Not here yet: Live (M3c), which answers with a clear error instead.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Cursor;
@@ -29,6 +27,9 @@ use serde_json::{Map, Value, json};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
+use rustfall_voice::stt::{SttError, make_stt, transcription_error};
+use rustfall_voice::utterance::{clean_transcript, heard_speech, is_stop};
+
 use crate::hints::{self, BACKGROUND_HINT, Earlier, HISTORY_TTL_S, MAX_MEMORY_CHARS, TASK_HISTORY};
 use crate::protocol::{AUDIO_IN, BRAIN, MODES, SCREEN_FRAME, envelope, hex_id, parse_media};
 use crate::routines;
@@ -38,6 +39,12 @@ use crate::sink::WireSink;
 pub const FOCUS_REPORT_LAG_S: f64 = 1.2;
 /// Longest push to talk accepted (24 kHz PCM16).
 pub const MAX_TALK_S: usize = 120;
+
+/// Why a push-to-talk utterance did not become a task.
+enum Heard {
+    Stt(SttError),
+    Start(SessionError),
+}
 pub const CONFIRM_TIMEOUT_S: f64 = 60.0;
 
 pub const DRY_RUN_ONLY: &str = "The Demo model is scripted and runs in dry-run only. Switch to Dry-run, or pick a \
@@ -253,8 +260,12 @@ struct St {
     confirmations: bool,
     platform: Option<Platform>,
     capabilities: BTreeSet<String>,
-    audio_bytes: usize,
+    /// Push-to-talk PCM16 at 24 kHz since the last input.audio.end.
+    audio: Vec<u8>,
+    /// Push to talk ran past MAX_TALK_S: the rest is dropped and input.audio.end says so.
     audio_overflow: bool,
+    /// The utterance being transcribed (at most one at a time).
+    transcription: Option<JoinHandle<()>>,
     memory: String,
     /// Acting modes: (time, mode, earlier task), oldest first; kept only while memory is on.
     history: Vec<(f64, String, Earlier)>,
@@ -732,18 +743,20 @@ impl Session {
         if h.kind == AUDIO_IN {
             let mut st = self.st();
             if payload.len() % 2 == 1 {
-                st.audio_bytes = 0;
+                st.audio.clear();
                 return Err(bad("invalid PCM16"));
             }
             if st.audio_overflow {
                 return Ok(()); // past the cap: dropped until input.audio.end, which says so
             }
-            if st.audio_bytes + payload.len() > 24_000 * 2 * MAX_TALK_S {
-                st.audio_bytes = 0;
+            if st.audio.len() + payload.len() > 24_000 * 2 * MAX_TALK_S {
+                // Not an invalid event: the user just talked long. Nothing of
+                // this recording is transcribed or sent anywhere.
+                st.audio = Vec::new();
                 st.audio_overflow = true;
                 return Ok(());
             }
-            st.audio_bytes += payload.len();
+            st.audio.extend_from_slice(payload);
             return Ok(());
         }
         let seq = u64::from(h.seq);
@@ -786,11 +799,13 @@ impl Session {
         match kind {
             "media.frame.meta" => self.frame_meta(d),
             "input.audio.end" => {
-                let (overflow, bytes) = {
+                let overflow = {
                     let mut st = self.st();
-                    let out = (st.audio_overflow, st.audio_bytes);
-                    st.audio_overflow = false;
-                    st.audio_bytes = 0;
+                    let out = st.audio_overflow;
+                    if out {
+                        st.audio_overflow = false;
+                        st.audio = Vec::new();
+                    }
                     out
                 };
                 if overflow {
@@ -801,11 +816,34 @@ impl Session {
                              Nothing was sent. Say it in shorter parts, or type it."
                         ),
                     );
-                } else if bytes == 0 {
-                    self.emit_error("audio_empty", "No audio: hold the talk keys");
-                } else {
-                    self.emit_error("audio", "Push to talk is not in Rustfall yet. Type the request.");
+                    return Ok(());
                 }
+                // Both are ordinary at the talk keys, not protocol errors: a
+                // tap shorter than the mic's start-up sends no PCM, and a
+                // second utterance can end while the first is transcribing.
+                let pcm = {
+                    let mut st = self.st();
+                    if st.transcription.as_ref().is_some_and(|t| !t.is_finished()) {
+                        st.audio = Vec::new(); // never prepend it to the next utterance
+                        None
+                    } else {
+                        Some(std::mem::take(&mut st.audio))
+                    }
+                };
+                let Some(pcm) = pcm else {
+                    self.emit_error("audio_busy", "Still transcribing, try again");
+                    return Ok(());
+                };
+                if pcm.is_empty() {
+                    self.emit_error("audio_empty", "No audio: hold the talk keys");
+                    return Ok(());
+                }
+                // Where a spoken "click" lands: the pointer when the talk keys
+                // were released (instant commands).
+                self.st().request_pointer = point(d.get("pointer"));
+                let me = self.clone();
+                let job = tokio::spawn(async move { me.listen(pcm).await });
+                self.st().transcription = Some(job);
                 Ok(())
             }
             "input.text.append" => {
@@ -1302,6 +1340,72 @@ impl Session {
         Ok(())
     }
 
+    /// One push-to-talk utterance (24 kHz PCM16): transcribe it, then stop
+    /// on a stop word or start it as a task the user spoke.
+    async fn listen(self: &Arc<Self>, pcm: Vec<u8>) {
+        let mut failure: Option<&str> = None;
+        let out = async {
+            // Silence is never transcribed (nor sent to a cloud speech service).
+            let text = if heard_speech(&pcm, 24_000) {
+                let stt = make_stt(&self.config().stt, self.config(), self.cfg.env.as_ref()).map_err(Heard::Stt)?;
+                stt.transcribe(&pcm, 24_000).await.map_err(Heard::Stt)?
+            } else {
+                String::new()
+            };
+            // Speech-to-text writes noise as tags ("[BLANK_AUDIO]", "(coughing)"):
+            // those are not a request, so nothing is planned for them.
+            let text = clean_transcript(&text);
+            if text.is_empty() {
+                self.emit_error("audio", "No speech heard");
+                return Ok(());
+            }
+            failure = Some("Speech recognized. Task did not start.");
+            if is_stop(&text) {
+                // "stop", "arrête", "توقف" ...: stop like Esc twice, even while
+                // a task runs (a new task would only be refused as busy). This
+                // task lets go of its own handle so the stop does not cancel it.
+                failure = Some("Heard stop. Could not stop the task.");
+                drop(self.st().transcription.take());
+                self.stop(true).await;
+                return Ok(());
+            }
+            self.start(&text, None, true).map(|_| ()).map_err(Heard::Start) // spoken by the user
+        }
+        .await;
+        let Err(e) = out else { return };
+        match e {
+            Heard::Stt(SttError::MissingKey { vendor_label, .. }) => self.emit_error(
+                "audio",
+                &format!(
+                    "No key for {vendor_label} speech to text. Add it in Settings > Models, or pick \
+                     a speech model on this Mac in Settings > Voice. You can still type."
+                ),
+            ),
+            // DeepSeek takes 120 s at most: say so instead of failing silently.
+            Heard::Stt(SttError::TooLong {
+                vendor_label,
+                seconds,
+                limit_s,
+            }) => self.emit_error(
+                "audio",
+                &format!(
+                    "That was {} s of speech; {vendor_label} transcribes at most {limit_s:.0} s at a time. \
+                     Nothing was sent. Say it in shorter parts, or type it.",
+                    seconds.ceil()
+                ),
+            ),
+            Heard::Stt(SttError::Local(m)) => self.emit_error("audio", &m),
+            // Speech was recognized; the model has no key. Same code and words
+            // as a typed request, so the app can send the user to Settings.
+            Heard::Start(e @ SessionError::MissingKey(_)) => self.emit_error(e.code(), &e.message()),
+            Heard::Start(_) => self.emit_error("audio", failure.unwrap_or("Speech recognized. Task did not start.")),
+            Heard::Stt(e) => {
+                let msg = failure.map_or_else(|| transcription_error(&self.config().stt, &e), str::to_string);
+                self.emit_error("audio", &msg);
+            }
+        }
+    }
+
     fn require_key(&self, spec: &str) -> Res<()> {
         let cfg = self.config();
         let Some(vendor) = key_vendor(spec, cfg) else {
@@ -1721,18 +1825,22 @@ impl Session {
     /// Stop the running task (Esc twice, a nack, a stop): cancel it, mark it
     /// stopped, and let go of a held mouse button where it went down.
     pub async fn stop(self: &Arc<Self>, notify: bool) {
-        let (job, brain) = {
+        let (transcription, job, brain) = {
             let mut st = self.st();
             st.stopping = true;
-            st.audio_bytes = 0;
+            st.audio = Vec::new();
             st.audio_overflow = false;
             st.fresh_after = Some(self.clock.now());
             st.planning = None;
-            (st.job.take(), st.job_brain.take())
+            (st.transcription.take(), st.job.take(), st.job_brain.take())
         };
-        if let Some(job) = job {
-            job.abort();
-            let _ = job.await;
+        // Cancel both before waiting so the planner cannot send another
+        // command while the speech recognizer closes.
+        for j in [&transcription, &job].into_iter().flatten() {
+            j.abort();
+        }
+        for j in [transcription, job].into_iter().flatten() {
+            let _ = j.await;
         }
         let current = self.st().current.take();
         if let Some(id) = current {

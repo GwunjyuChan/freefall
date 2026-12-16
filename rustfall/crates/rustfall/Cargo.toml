@@ -17,6 +17,7 @@ rustfall-llm.workspace = true
 rustfall-brain.workspace = true
 rustfall-server.workspace = true
 rustfall-point.workspace = true
+rustfall-voice.workspace = true
 clap.workspace = true
 tokio.workspace = true
 

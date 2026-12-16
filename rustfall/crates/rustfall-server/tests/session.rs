@@ -1053,3 +1053,176 @@ async fn only_a_private_target_app_client_gets_the_pointer_lane() {
     };
     assert!(format!("{e:?}").contains("unencrypted"), "{e:?}");
 }
+
+/// 0.1 s of a loud square wave (24 kHz PCM16) as one AUDIO_IN message.
+fn speech(seq: u32) -> Message {
+    let pcm = b"\x00\x10\x00\xf0".repeat(1_200);
+    Message::binary(pack_media(MediaHeader { kind: 2, ts: 0.0, seq }, &pcm))
+}
+
+fn voice_client(stt: &str, env: &[(&str, &str)], provider: Option<ProviderFactory>) -> Arc<ServerConfig> {
+    let cfg = Config {
+        stt: stt.into(),
+        ..config()
+    };
+    server_config(cfg, env, provider)
+}
+
+#[tokio::test]
+async fn push_to_talk_starts_the_spoken_task() {
+    let mut c = client("dry-run", json!({}), scripted(&["done \"ok\"\n"])).await;
+    c.ws.send(speech(1)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({"pointer": {"x": 3, "y": 4}})).await;
+    until(&mut c.ws, "task.updated", json!({"title": "search", "origin": "user"})).await;
+}
+
+#[tokio::test]
+async fn silence_is_never_transcribed() {
+    let mut c = client("dry-run", json!({}), None).await;
+    let pcm = vec![0u8; 4_800];
+    let msg = pack_media(
+        MediaHeader {
+            kind: 2,
+            ts: 0.0,
+            seq: 1,
+        },
+        &pcm,
+    );
+    c.ws.send(Message::binary(msg)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "audio"})).await;
+    assert_eq!(e["message"], "No speech heard");
+}
+
+#[tokio::test]
+async fn a_spoken_stop_word_stops() {
+    let cfg = voice_client("fake:stop", &[], None);
+    let mut c = client_with(cfg, "dry-run", json!({})).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "test"})).await;
+    command(&mut c.ws).await;
+    c.ws.send(speech(1)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Paused"})).await;
+    until(&mut c.ws, "task.updated", json!({"state": "stopped"})).await;
+    assert!(!c.s.busy());
+}
+
+#[tokio::test]
+async fn missing_speech_key_names_the_configured_vendor() {
+    for (stt, label) in [
+        ("openai:gpt-4o-mini-transcribe", "OpenAI"),
+        ("groq:whisper-large-v3-turbo", "Groq"),
+        ("gemini:gemini-3.5-flash-lite", "Gemini"),
+        ("deepseek:asr", "DeepSeek"),
+    ] {
+        let mut c = client_with(voice_client(stt, &[], None), "dry-run", json!({})).await;
+        c.ws.send(speech(1)).await.unwrap();
+        send(&mut c.ws, "input.audio.end", json!({})).await;
+        let e = until(&mut c.ws, "error", json!({"code": "audio"})).await;
+        let m = e["message"].as_str().unwrap();
+        assert!(
+            m.starts_with(&format!("No key for {label} speech to text.")) && m.ends_with("You can still type."),
+            "{m}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_spoken_task_without_a_model_key_says_missing_key() {
+    let cfg = Config {
+        provider: "openai:gpt-5.2".into(),
+        ..config()
+    };
+    let mut c = client_with(server_config(cfg, &[], None), "dry-run", json!({})).await;
+    c.ws.send(speech(1)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "missing_key"})).await;
+    assert!(e["message"].as_str().unwrap().starts_with("No key for OpenAI."), "{e}");
+}
+
+/// A local Whisper server that answers every transcription with `text`,
+/// or never answers when `text` is None.
+async fn whisper(text: Option<&'static str>) -> String {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        let mut held = Vec::new();
+        loop {
+            let Ok((mut sock, _)) = listener.accept().await else {
+                return;
+            };
+            let Some(text) = text else {
+                held.push(sock);
+                continue;
+            };
+            tokio::spawn(async move {
+                let mut buf = Vec::new();
+                let mut chunk = [0u8; 8192];
+                loop {
+                    let n = sock.read(&mut chunk).await.unwrap_or(0);
+                    if n == 0 {
+                        return;
+                    }
+                    buf.extend_from_slice(&chunk[..n]);
+                    let Some(split) = buf.windows(4).position(|w| w == b"\r\n\r\n") else {
+                        continue;
+                    };
+                    let head = String::from_utf8_lossy(&buf[..split]).to_ascii_lowercase();
+                    let len: usize = head
+                        .lines()
+                        .find_map(|l| l.strip_prefix("content-length:"))
+                        .and_then(|v| v.trim().parse().ok())
+                        .unwrap_or(0);
+                    if buf.len() >= split + 4 + len {
+                        break;
+                    }
+                }
+                let body = json!({ "text": text }).to_string();
+                let reply = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                let _ = sock.write_all(reply.as_bytes()).await;
+            });
+        }
+    });
+    format!("http://{addr}/v1")
+}
+
+#[tokio::test]
+async fn a_local_whisper_server_transcribes_with_no_key() {
+    let base = whisper(Some(" [BLANK_AUDIO] search ")).await;
+    let env = [("FREEFALL_WHISPER_LOCAL_BASE_URL", base.as_str())];
+    let cfg = voice_client("whisper-local", &env, scripted(&["done \"ok\"\n"]));
+    let mut c = client_with(cfg, "dry-run", json!({})).await;
+    c.ws.send(speech(1)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    until(&mut c.ws, "task.updated", json!({"title": "search"})).await;
+}
+
+#[tokio::test]
+async fn a_second_utterance_while_transcribing_is_busy_and_a_stop_cancels() {
+    let base = whisper(None).await;
+    let env = [("FREEFALL_WHISPER_LOCAL_BASE_URL", base.as_str())];
+    let mut c = client_with(voice_client("whisper-local", &env, None), "dry-run", json!({})).await;
+    c.ws.send(speech(1)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    c.ws.send(speech(2)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    let e = until(&mut c.ws, "error", json!({"code": "audio_busy"})).await;
+    assert_eq!(e["message"], "Still transcribing, try again");
+    send(
+        &mut c.ws,
+        "computer.input.nack",
+        json!({"scope": "user-input", "cmd_ids": []}),
+    )
+    .await;
+    until(&mut c.ws, "computer.label.updated", json!({"label": "Paused"})).await;
+    // The cancelled utterance left nothing behind: the next one is heard.
+    c.ws.send(speech(3)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    c.ws.send(speech(4)).await.unwrap();
+    send(&mut c.ws, "input.audio.end", json!({})).await;
+    until(&mut c.ws, "error", json!({"code": "audio_busy"})).await;
+}

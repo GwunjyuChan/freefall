@@ -1,0 +1,21 @@
+[package]
+name = "rustfall-voice"
+description = "Rustfall push to talk: speech to text (cloud, a local Whisper server) and what an utterance asks for"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustfall-config.workspace = true
+rustfall-llm.workspace = true
+rustfall-brain.workspace = true
+base64.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
