@@ -389,6 +389,8 @@ pub struct Brain {
     pub recording: Mutex<Option<Recording>>,
     /// The pointer lane for `point "..."` lines; None: not available here.
     pub pointer: Option<Arc<dyn crate::point::Pointer>>,
+    /// The user's per-app notes; None: none are sent.
+    pub app_notes: Option<crate::app_notes::AppNotes>,
     recoveries: AtomicU32,
     space: CoordinateSpace,
     interrupted: AtomicBool,
@@ -438,6 +440,7 @@ impl Brain {
             elements: None,
             recording: Mutex::new(None),
             pointer: None,
+            app_notes: None,
             recoveries: AtomicU32::new(0),
             space,
             interrupted: AtomicBool::new(false),

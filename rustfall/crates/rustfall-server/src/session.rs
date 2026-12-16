@@ -8,6 +8,7 @@ use std::io::Cursor;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
+use rustfall_brain::app_notes::AppNotes;
 use rustfall_brain::brain::{Brain, BrainConfig, Confirm, ConfirmFuture, RunResult, RunStatus, Wire};
 use rustfall_brain::clock::SessionClock;
 use rustfall_brain::commands::keys::KeyHost;
@@ -258,6 +259,8 @@ struct St {
     target_app: Option<String>,
     capture_mode: String,
     confirmations: bool,
+    /// Per-app notes go to the model (config, unless session.create turns them off).
+    app_notes: bool,
     platform: Option<Platform>,
     capabilities: BTreeSet<String>,
     /// Push-to-talk PCM16 at 24 kHz since the last input.audio.end.
@@ -420,6 +423,7 @@ impl Session {
             status: "Listening".into(),
             capture_mode: "screen".into(),
             confirmations: cfg.cfg.confirmations,
+            app_notes: cfg.cfg.app_notes,
             ..St::default()
         };
         Arc::new(Self {
@@ -711,6 +715,9 @@ impl Session {
         st.target_app = target;
         if d.get("confirmations") == Some(&Value::Bool(false)) {
             st.confirmations = false;
+        }
+        if d.get("app_notes") == Some(&Value::Bool(false)) {
+            st.app_notes = false;
         }
         st.platform = platform;
         let status = st.status.clone();
@@ -1180,6 +1187,9 @@ impl Session {
         b.stops_on_refused_line = false; // the wire dispatch stops or recovers on each line
         b.wire = Some(Arc::new(SessionWire(weak.clone())));
         b.elements = target.is_some().then(|| self.elements.clone());
+        if self.st().app_notes {
+            b.app_notes = Some(AppNotes::in_data_dir(&cfg.data_path(env)));
+        }
         // The pointer lane clicks: never in Guide, and only for a client that
         // captures one target app (Private mode).
         if mode != "guide" && self.private_capture() {
@@ -1873,6 +1883,10 @@ impl Session {
 struct SessionWire(Weak<Session>);
 
 impl Wire for SessionWire {
+    fn target_app(&self) -> Option<String> {
+        self.0.upgrade()?.st().target_app.clone()
+    }
+
     fn next_cmd_id(&self) -> String {
         let Some(s) = self.0.upgrade() else {
             return String::new();

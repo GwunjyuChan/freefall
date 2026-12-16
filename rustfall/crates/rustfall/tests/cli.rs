@@ -206,3 +206,77 @@ fn serve_prints_its_port_answers_sessions_and_exits_with_stdin() {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
+
+#[test]
+fn notes_add_list_remove_and_json() {
+    let home = tempfile::tempdir().unwrap();
+    let data = home.path().join("data");
+    let cfg = home.path().join("cfg.toml");
+    std::fs::write(&cfg, format!("data_dir = '{}'\n", data.display())).unwrap();
+    let cfg = cfg.to_str().unwrap();
+    let run = |args: &[&str]| rustfall(home.path(), 1, &[&["--config", cfg, "notes"], args].concat());
+    let (ok, out) = run(&["add", "Mail", "Sign emails with 'Best, Sam'"]);
+    assert!(ok && out.contains("Mail: 1 of 5 notes"), "{out}");
+    let (ok, out) = run(&["add", "mail.app", "two\nlines"]);
+    assert!(!ok && out.contains("error: a note is one line of plain text"), "{out}");
+    let (ok, out) = run(&[]);
+    assert!(
+        ok && out.contains("Mail:\n  - Sign emails with 'Best, Sam'\n(up to 10 apps"),
+        "{out}"
+    );
+    let (ok, out) = run(&["--json", "add", "Café", "Bonjour"]);
+    assert!(ok, "{out}");
+    let v: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
+    assert_eq!(v["app"], "Café");
+    assert_eq!(v["apps"]["Mail"][0], "Sign emails with 'Best, Sam'");
+    assert!(out.is_ascii(), "the app reads ASCII JSON: {out}");
+    let (ok, out) = run(&["--json", "remove", "Nope"]);
+    assert!(!ok && out.contains("\"error\": \"no notes for Nope\""), "{out}");
+    let (ok, out) = run(&["remove", "MAIL"]);
+    assert!(ok && out.contains("removed the notes for Mail"), "{out}");
+    let (ok, out) = run(&["clear"]);
+    assert!(ok && out.contains("removed all app notes"), "{out}");
+    assert!(!data.join("app-notes.json").exists());
+    // A broken config still answers the app with one JSON line.
+    std::fs::write(home.path().join("bad.toml"), "data_dir = 3\n").unwrap();
+    let bad = home.path().join("bad.toml");
+    let (ok, out) = rustfall(home.path(), 1, &["--config", bad.to_str().unwrap(), "notes", "--json"]);
+    assert!(
+        !ok && out.starts_with("{\"ok\": false, \"error\": \"The brain's config file has an error"),
+        "{out}"
+    );
+}
+
+#[test]
+fn mcp_without_a_brain_says_so() {
+    let home = tempfile::tempdir().unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_rustfall"))
+        .arg("mcp")
+        .env("HOME", home.path())
+        .env("USERPROFILE", home.path())
+        .env("FREEFALL_PORT", "1")
+        .current_dir(home.path())
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    writeln!(
+        stdin,
+        r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"freefall_tasks"}}}}"#
+    )
+    .unwrap();
+    drop(stdin);
+    let out = child.wait_with_output().unwrap();
+    let reply: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(reply["result"]["isError"], true);
+    let text = reply["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(
+        text.starts_with("Error executing tool freefall_tasks: no Freefall brain is running on port 1"),
+        "{text}"
+    );
+    assert!(
+        !home.path().join(".freefall").exists(),
+        "a client never creates the data folder"
+    );
+}

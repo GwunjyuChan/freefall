@@ -159,7 +159,8 @@ build-rustfall:
 # elements.py, instant.py, safety/gate.py, decide/ or redact.py). The Unicode tables
 # (gen_unicode_tables.py) change only with a Python upgrade.
 RUSTFALL_GENERATED := rustfall/crates/rustfall-brain/tests/fixtures rustfall/crates/rustfall-point/tests/fixtures \
-	rustfall/crates/rustfall-voice/tests/fixtures \
+	rustfall/crates/rustfall-voice/tests/fixtures rustfall/crates/rustfall-mcp/tests/fixtures \
+	rustfall/crates/rustfall-mcp/src/tools.json \
 	rustfall/crates/rustfall-brain/src/safety/rules.rs rustfall/crates/rustfall-llm/src/redact_rules.rs
 rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
@@ -173,6 +174,8 @@ rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_routine_fixtures.py
 	$(PY) rustfall/scripts/gen_point_fixtures.py
 	$(PY) rustfall/scripts/gen_voice_fixtures.py
+	$(PY) rustfall/scripts/gen_app_notes_fixtures.py
+	$(PY) rustfall/scripts/gen_mcp_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -263,6 +266,8 @@ ci-rust: venv
 	$(PY) rustfall/scripts/gen_routine_fixtures.py
 	$(PY) rustfall/scripts/gen_point_fixtures.py
 	$(PY) rustfall/scripts/gen_voice_fixtures.py
+	$(PY) rustfall/scripts/gen_app_notes_fixtures.py
+	$(PY) rustfall/scripts/gen_mcp_fixtures.py
 	git diff --exit-code $(RUSTFALL_GENERATED) || \
 		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 

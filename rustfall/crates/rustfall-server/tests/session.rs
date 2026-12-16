@@ -1226,3 +1226,94 @@ async fn a_second_utterance_while_transcribing_is_busy_and_a_stop_cancels() {
     send(&mut c.ws, "input.audio.end", json!({})).await;
     until(&mut c.ws, "error", json!({"code": "audio_busy"})).await;
 }
+
+/// A planner that keeps every request it gets.
+fn recording(calls: Arc<std::sync::Mutex<Vec<rustfall_llm::Request>>>) -> Option<ProviderFactory> {
+    Some(Box::new(move || {
+        let mut p = FakeProvider::scripted(vec!["done \"ok\"\n".into()], 50, Duration::ZERO);
+        p.calls = calls.clone();
+        Box::new(p)
+    }))
+}
+
+/// The user message of the first planner request after `text` was typed.
+async fn context_for(create: Value, state: Option<Value>, app_notes: bool, data: &std::path::Path) -> String {
+    let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let cfg = Config {
+        data_dir: data.to_string_lossy().into_owned(),
+        app_notes,
+        ..config()
+    };
+    let mut c = client_with(server_config(cfg, &[], recording(calls.clone())), "dry-run", create).await;
+    if let Some(state) = state {
+        send(&mut c.ws, "client.state", state).await;
+    }
+    send(&mut c.ws, "input.text.append", json!({"text": "reply to Ana"})).await;
+    let done = command(&mut c.ws).await;
+    ack(&mut c.ws, &done, true).await;
+    until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    let req = calls.lock().unwrap()[0].clone();
+    req.messages.last().unwrap().content.clone()
+}
+
+#[tokio::test]
+async fn app_notes_reach_the_planner_only_in_their_app() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = rustfall_brain::app_notes::AppNotes::in_data_dir(dir.path());
+    store.add("Mail", "Sign emails with 'Best, Sam'").unwrap();
+    store.add("Notes", "Use bullet points").unwrap();
+    let mine = "- Sign emails with 'Best, Sam'";
+    // The target app's notes, never another app's.
+    let ctx = context_for(json!({"target_app": "mail.app"}), None, true, dir.path()).await;
+    assert!(
+        ctx.contains("The user's notes for Mail (their preferences") && ctx.contains(mine),
+        "{ctx}"
+    );
+    assert!(!ctx.contains("bullet"), "{ctx}");
+    // Without a target app: the app the client reports in front.
+    let front = json!({"frontmost_app": "Notes"});
+    let ctx = context_for(json!({}), Some(front.clone()), true, dir.path()).await;
+    assert!(ctx.contains("- Use bullet points") && !ctx.contains(mine), "{ctx}");
+    // Off in the config, or for this session.
+    let ctx = context_for(json!({}), Some(front.clone()), false, dir.path()).await;
+    assert!(!ctx.contains("notes for"), "{ctx}");
+    let ctx = context_for(json!({"app_notes": false}), Some(front), true, dir.path()).await;
+    assert!(!ctx.contains("notes for"), "{ctx}");
+    // No app known: no notes.
+    let ctx = context_for(json!({}), None, true, dir.path()).await;
+    assert!(!ctx.contains("notes for"), "{ctx}");
+}
+
+#[tokio::test]
+async fn mcp_tools_reach_the_session() {
+    use rustfall_mcp::{ControlBridge, call_tool};
+    let mut c = client("dry-run", json!({}), None).await;
+    let path = scratch("mcp");
+    let _ctl = rustfall_server::control::start_tcp(c._hub.clone(), path.clone())
+        .await
+        .unwrap();
+    let bridge = ControlBridge { path, port: 8765 };
+    let args = |v: Value| v.as_object().unwrap().clone();
+    let tasks = call_tool(&bridge, "freefall_tasks", &args(json!({}))).await;
+    assert_eq!(
+        tasks,
+        json!({"content": [], "structuredContent": {"result": []}, "isError": false})
+    );
+    let seen = call_tool(&bridge, "freefall_observe", &args(json!({}))).await;
+    assert_eq!(seen["content"][1]["mimeType"], "image/jpeg");
+    assert!(
+        seen["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .starts_with("{\"seq\": 17, "),
+        "{seen}"
+    );
+    let mode = call_tool(&bridge, "freefall_set_mode", &args(json!({"mode": "drive"}))).await;
+    assert_eq!(mode["isError"], true, "{mode}");
+    let b = bridge;
+    let act = tokio::spawn(async move { call_tool(&b, "freefall_act", &args(json!({"lines": ["click 4 6"]}))).await });
+    let cmd = command(&mut c.ws).await;
+    ack(&mut c.ws, &cmd, true).await;
+    let done = act.await.unwrap();
+    assert_eq!(done["structuredContent"]["result"], json!(["click 4 6 (ok)"]), "{done}");
+}

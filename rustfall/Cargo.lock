@@ -1210,6 +1210,7 @@ dependencies = [
  "rustfall-brain",
  "rustfall-config",
  "rustfall-llm",
+ "rustfall-mcp",
  "rustfall-point",
  "rustfall-server",
  "rustfall-voice",
@@ -1264,6 +1265,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustfall-mcp"
+version = "0.1.0"
+dependencies = [
+ "rustfall-brain",
+ "rustfall-server",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "rustfall-point"
 version = "0.1.0"
 dependencies = [
@@ -1291,9 +1303,11 @@ dependencies = [
  "rustfall-brain",
  "rustfall-config",
  "rustfall-llm",
+ "rustfall-mcp",
  "rustfall-point",
  "rustfall-voice",
  "serde_json",
+ "tempfile",
  "tokio",
  "tokio-tungstenite",
 ]

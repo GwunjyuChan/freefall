@@ -10,6 +10,7 @@ members = [
     "crates/rustfall-server",
     "crates/rustfall-point",
     "crates/rustfall-voice",
+    "crates/rustfall-mcp",
     "crates/rustfall",
 ]
 
@@ -27,6 +28,7 @@ rustfall-brain = { path = "crates/rustfall-brain" }
 rustfall-server = { path = "crates/rustfall-server" }
 rustfall-point = { path = "crates/rustfall-point" }
 rustfall-voice = { path = "crates/rustfall-voice" }
+rustfall-mcp = { path = "crates/rustfall-mcp" }
 anyhow = "=1.0.105"
 async-stream = "=0.3.6"
 base64 = "=0.23.1"
@@ -42,7 +44,7 @@ rusqlite = { version = "=0.44.0", features = ["bundled"] }
 fancy-regex = "=0.21.0"
 unicode-normalization = "=0.1.26"
 thiserror = "=2.0.21"
-tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync"] }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "io-std", "sync"] }
 toml = "=1.2.3"
 getrandom = "=0.4.4"
 libc = "=0.2.191"

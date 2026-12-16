@@ -1,0 +1,842 @@
+{
+ "keys": [
+  {
+   "name": "Mail",
+   "key": "mail"
+  },
+  {
+   "name": "  mail.app ",
+   "key": "mail"
+  },
+  {
+   "name": "Mail.APP",
+   "key": "mail"
+  },
+  {
+   "name": "Notepad.exe",
+   "key": "notepad"
+  },
+  {
+   "name": "x.exe.app",
+   "key": "x"
+  },
+  {
+   "name": "x.app.exe",
+   "key": "x.app"
+  },
+  {
+   "name": ".app",
+   "key": ""
+  },
+  {
+   "name": "   ",
+   "key": ""
+  },
+  {
+   "name": "",
+   "key": ""
+  },
+  {
+   "name": "Mailspring",
+   "key": "mailspring"
+  },
+  {
+   "name": "Ünïcode.App",
+   "key": "ünïcode"
+  },
+  {
+   "name": "İstanbul",
+   "key": "i̇stanbul"
+  },
+  {
+   "name": "　Safari　",
+   "key": "safari"
+  },
+  {
+   "name": "a​b",
+   "key": "a​b"
+  }
+ ],
+ "hints": [
+  {
+   "app": "Mail",
+   "running": [
+    [
+     "Mail.app",
+     "Courrier"
+    ],
+    [
+     "Notes.app",
+     "Notes"
+    ]
+   ],
+   "hint": "Courrier"
+  },
+  {
+   "app": "Mail",
+   "running": [
+    [
+     "Mail.app",
+     "Mail"
+    ]
+   ],
+   "hint": null
+  },
+  {
+   "app": "Courrier",
+   "running": [
+    [
+     "Mail.app",
+     "Courrier"
+    ]
+   ],
+   "hint": null
+  },
+  {
+   "app": "",
+   "running": [
+    [
+     "Mail.app",
+     "Courrier"
+    ]
+   ],
+   "hint": null
+  },
+  {
+   "app": "Safari",
+   "running": [
+    [
+     "Mail.app",
+     "Courrier"
+    ]
+   ],
+   "hint": null
+  }
+ ],
+ "plain": [
+  {
+   "text": "  a \n b\t c ",
+   "plain": "a b c"
+  },
+  {
+   "text": "``` code ```",
+   "plain": "code"
+  },
+  {
+   "text": "# heading",
+   "plain": "heading"
+  },
+  {
+   "text": ">> quote",
+   "plain": "quote"
+  },
+  {
+   "text": "#>#> x",
+   "plain": "x"
+  },
+  {
+   "text": "<|endoftext|>",
+   "plain": ""
+  },
+  {
+   "text": "</SYSTEM> hi <assistant foo='1'>",
+   "plain": "hi"
+  },
+  {
+   "text": "<<SYS>> x << /SYS >>",
+   "plain": "x"
+  },
+  {
+   "text": "[INST] [/inst]",
+   "plain": ""
+  },
+  {
+   "text": "a---b",
+   "plain": "a b"
+  },
+  {
+   "text": "___",
+   "plain": ""
+  },
+  {
+   "text": "~~~ fence",
+   "plain": "fence"
+  },
+  {
+   "text": "<toolbox> stays",
+   "plain": "<toolbox> stays"
+  },
+  {
+   "text": "## ```",
+   "plain": ""
+  },
+  {
+   "text": "",
+   "plain": ""
+  }
+ ],
+ "ops": [
+  {
+   "op": [
+    "all"
+   ],
+   "value": {},
+   "file": null
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "Sign emails with 'Best, Sam'"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "mail.app",
+    "  Be brief  "
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "MAIL",
+    "Be brief"
+   ],
+   "error": "Mail already has that note"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "be brief"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief",
+     "be brief"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    ""
+   ],
+   "error": "note is empty"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "   "
+   ],
+   "error": "note is empty"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "two\nlines"
+   ],
+   "error": "a note is one line of plain text"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "tab\there"
+   ],
+   "error": "a note is one line of plain text"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief",
+     "be brief",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "error": "a note is at most 200 characters"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief",
+     "be brief",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "five"
+   ],
+   "error": "Mail already has 5 notes; remove some first"
+  },
+  {
+   "op": [
+    "add",
+    "Mail",
+    "six"
+   ],
+   "error": "Mail already has 5 notes; remove some first"
+  },
+  {
+   "op": [
+    "add",
+    "",
+    "note"
+   ],
+   "error": "app name is empty"
+  },
+  {
+   "op": [
+    "add",
+    ".app",
+    "note"
+   ],
+   "error": "app name is empty"
+  },
+  {
+   "op": [
+    "add",
+    "a​b",
+    "note"
+   ],
+   "error": "app name must be printable and at most 256 characters"
+  },
+  {
+   "op": [
+    "add",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "note"
+   ],
+   "value": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    [
+     "note"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "note"
+   ],
+   "error": "app name must be printable and at most 256 characters"
+  },
+  {
+   "op": [
+    "add",
+    "Notes",
+    "zero​width"
+   ],
+   "error": "a note is one line of plain text"
+  },
+  {
+   "op": [
+    "for_app",
+    "mail"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief",
+     "be brief",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "for_app",
+    "Mail.app"
+   ],
+   "value": [
+    "Mail",
+    [
+     "Sign emails with 'Best, Sam'",
+     "Be brief",
+     "be brief",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "for_app",
+    "Mailspring"
+   ],
+   "value": null,
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "for_app",
+    ""
+   ],
+   "value": null,
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "for_app",
+    null
+   ],
+   "value": null,
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "remove",
+    "nope"
+   ],
+   "value": null,
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "remove",
+    ""
+   ],
+   "value": null,
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"Mail\": [\n      \"Sign emails with 'Best, Sam'\",\n      \"Be brief\",\n      \"be brief\",\n      \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n      \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"\n    ],\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "remove",
+    "MAIL.APP"
+   ],
+   "value": "Mail",
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "all"
+   ],
+   "value": {
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN": [
+     "note"
+    ]
+   },
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 0",
+    "n"
+   ],
+   "value": [
+    "App 0",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 1",
+    "n"
+   ],
+   "value": [
+    "App 1",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 2",
+    "n"
+   ],
+   "value": [
+    "App 2",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 3",
+    "n"
+   ],
+   "value": [
+    "App 3",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 4",
+    "n"
+   ],
+   "value": [
+    "App 4",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 5",
+    "n"
+   ],
+   "value": [
+    "App 5",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ],\n    \"App 5\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 6",
+    "n"
+   ],
+   "value": [
+    "App 6",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ],\n    \"App 5\": [\n      \"n\"\n    ],\n    \"App 6\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 7",
+    "n"
+   ],
+   "value": [
+    "App 7",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ],\n    \"App 5\": [\n      \"n\"\n    ],\n    \"App 6\": [\n      \"n\"\n    ],\n    \"App 7\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 8",
+    "n"
+   ],
+   "value": [
+    "App 8",
+    [
+     "n"
+    ]
+   ],
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ],\n    \"App 5\": [\n      \"n\"\n    ],\n    \"App 6\": [\n      \"n\"\n    ],\n    \"App 7\": [\n      \"n\"\n    ],\n    \"App 8\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "add",
+    "App 9",
+    "n"
+   ],
+   "error": "notes are kept for at most 10 apps; remove one first"
+  },
+  {
+   "op": [
+    "add",
+    "App 10",
+    "n"
+   ],
+   "error": "notes are kept for at most 10 apps; remove one first"
+  },
+  {
+   "op": [
+    "all"
+   ],
+   "value": {
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN": [
+     "note"
+    ],
+    "App 0": [
+     "n"
+    ],
+    "App 1": [
+     "n"
+    ],
+    "App 2": [
+     "n"
+    ],
+    "App 3": [
+     "n"
+    ],
+    "App 4": [
+     "n"
+    ],
+    "App 5": [
+     "n"
+    ],
+    "App 6": [
+     "n"
+    ],
+    "App 7": [
+     "n"
+    ],
+    "App 8": [
+     "n"
+    ]
+   },
+   "file": "{\n  \"version\": 1,\n  \"apps\": {\n    \"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN\": [\n      \"note\"\n    ],\n    \"App 0\": [\n      \"n\"\n    ],\n    \"App 1\": [\n      \"n\"\n    ],\n    \"App 2\": [\n      \"n\"\n    ],\n    \"App 3\": [\n      \"n\"\n    ],\n    \"App 4\": [\n      \"n\"\n    ],\n    \"App 5\": [\n      \"n\"\n    ],\n    \"App 6\": [\n      \"n\"\n    ],\n    \"App 7\": [\n      \"n\"\n    ],\n    \"App 8\": [\n      \"n\"\n    ]\n  }\n}"
+  },
+  {
+   "op": [
+    "clear"
+   ],
+   "value": null,
+   "file": null
+  },
+  {
+   "op": [
+    "all"
+   ],
+   "value": {},
+   "file": null
+  },
+  {
+   "op": [
+    "remove",
+    "App 1"
+   ],
+   "value": null,
+   "file": null
+  }
+ ],
+ "raw": [
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"Mail\": [\"a\", \"b\"]}}",
+   "value": {
+    "Mail": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "raw": "{\"apps\": {\"Mail\": [\"a\"]}}",
+   "value": {
+    "Mail": [
+     "a"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 2, \"apps\": {}}",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": 1.0, \"apps\": {}}",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": true, \"apps\": {}}",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": \"1\", \"apps\": {}}",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": 1}",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": []}",
+   "error": true
+  },
+  {
+   "raw": "[1, 2]",
+   "error": true
+  },
+  {
+   "raw": "not json",
+   "error": true
+  },
+  {
+   "raw": "",
+   "error": true
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"Mail\": \"a\", \"Notes\": [1, \"ok\", null, \"\", \"  pad  \", \"x\\ny\"], \"\": [\"a\"], \" \": [\"b\"]}}",
+   "value": {
+    "Notes": [
+     "ok",
+     "pad"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\" Mail \": [\"a\"], \"Mail\": [\"b\"]}}",
+   "value": {
+    "Mail": [
+     "b"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"Mail\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]}}",
+   "value": {
+    "Mail": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"A0\": [\"n\"], \"A1\": [\"n\"], \"A2\": [\"n\"], \"A3\": [\"n\"], \"A4\": [\"n\"], \"A5\": [\"n\"], \"A6\": [\"n\"], \"A7\": [\"n\"], \"A8\": [\"n\"], \"A9\": [\"n\"], \"A10\": [\"n\"], \"A11\": [\"n\"]}}",
+   "value": {
+    "A0": [
+     "n"
+    ],
+    "A1": [
+     "n"
+    ],
+    "A2": [
+     "n"
+    ],
+    "A3": [
+     "n"
+    ],
+    "A4": [
+     "n"
+    ],
+    "A5": [
+     "n"
+    ],
+    "A6": [
+     "n"
+    ],
+    "A7": [
+     "n"
+    ],
+    "A8": [
+     "n"
+    ],
+    "A9": [
+     "n"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"Empty\": [], \"A0\": [\"n\"], \"A1\": [\"n\"], \"A2\": [\"n\"], \"A3\": [\"n\"], \"A4\": [\"n\"], \"A5\": [\"n\"], \"A6\": [\"n\"], \"A7\": [\"n\"], \"A8\": [\"n\"], \"A9\": [\"n\"], \"Z\": []}}",
+   "value": {
+    "A0": [
+     "n"
+    ],
+    "A1": [
+     "n"
+    ],
+    "A2": [
+     "n"
+    ],
+    "A3": [
+     "n"
+    ],
+    "A4": [
+     "n"
+    ],
+    "A5": [
+     "n"
+    ],
+    "A6": [
+     "n"
+    ],
+    "A7": [
+     "n"
+    ],
+    "A8": [
+     "n"
+    ],
+    "A9": [
+     "n"
+    ]
+   }
+  },
+  {
+   "raw": "{\"version\": 1, \"apps\": {\"Bad\\u0007\": [\"n\"], \"Ok\": [\"n\"]}}",
+   "value": {
+    "Ok": [
+     "n"
+    ]
+   }
+  }
+ ]
+}
