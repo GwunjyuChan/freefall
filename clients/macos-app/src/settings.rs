@@ -267,6 +267,22 @@ impl Settings {
 
     /// The key variable the chosen cloud provider needs and the environment
     /// lacks; None for local servers.
+    /// The keys the brain needs for these settings: the model's, and the
+    /// speech-to-text service's when it is one of the cloud providers.
+    pub fn needed_keys(&self) -> Vec<&'static str> {
+        let mut out: Vec<&'static str> = self.provider().key_env.into_iter().collect();
+        let stt_vendor = self.stt.trim().split(':').next().unwrap_or_default();
+        if let Some(k) = PROVIDERS
+            .iter()
+            .find(|p| p.vendor == stt_vendor)
+            .and_then(|p| p.key_env)
+            && !out.contains(&k)
+        {
+            out.push(k);
+        }
+        out
+    }
+
     pub fn missing_key(&self, env: &dyn Fn(&str) -> Option<String>) -> Option<&'static str> {
         let k = self.provider().key_env?;
         match env(k) {

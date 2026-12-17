@@ -139,15 +139,31 @@ backends have not yet run against a live macOS desktop.
   Accessibility and Input Monitoring the current mode needs and whether each
   is on (read again every 2 s); picking one asks macOS or opens its System
   Settings pane. The first launch shows a guide with what is missing and why.
+- API keys: saved in the login Keychain (service `ai.freefall.app`, account =
+  the variable name, the same entries the Swift app uses), from Model > API
+  Key… or the settings window; the brain gets only the keys the chosen model
+  and speech service need, as environment variables. A key already in the
+  environment wins.
+- Settings window (Settings…): provider, model, server address, API key,
+  speech to text, talk key, language, mode and the shared app in one form;
+  Save checks every field and applies all of them or none.
 - Settings: `~/Library/Application Support/Freefall/rust-app.json`.
 
 Everything but the AppKit shell (`mac.rs`, `mac/`) is tested on any OS,
 including a typed task and a spoken one (push to talk with a scripted
 speech-to-text) run end to end against the real Rustfall brain
-(`make e2e-rustfall`). Not yet in the Rust app: the settings window,
-Keychain keys, packaging (with the usage strings macOS shows for the
-microphone and screen) and signing (M6c). Run unbundled, macOS attributes
-the permissions to the terminal that started the app.
+(`make e2e-rustfall`).
+
+Packaging: `make rust-app` (`scripts/build_rust_app.sh`) builds
+`build/rust-app/Freefall Rust.app` with the Rustfall brain and ONNX Runtime
+inside (the same staging, signing and leak check as the Swift DMG,
+`scripts/dmg_brain.py`), and `make rust-app-dmg` a DMG next to it. The
+preview variant is named "Freefall Rust" (`ai.freefall.rust-app`), so it
+installs next to the Swift app; `--variant main` takes the Swift app's name
+and identifier. Signing and notarization use the DMG's variables
+(`FREEFALL_SIGN_ID`, `FREEFALL_NOTARY_*`). CI builds the debug bundle on
+macOS. Not yet in the Rust app (M6d): history, app notes, updates, Live,
+speech-model install, the ChatGPT plan.
 
 The AppImage bundles the Rustfall brain (`usr/bin/rustfall`, one native
 binary; no Python). The script remaps build paths in both binaries

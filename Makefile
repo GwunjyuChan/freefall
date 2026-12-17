@@ -2,7 +2,7 @@
 PY := .venv/bin/python
 CLI := $(PY) -m freefall.cli
 
-.PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
+.PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check rust-app rust-app-dmg test test-python test-swift clean help
 
 help:
 	@echo "make app         Python brain + Freefall.app in one go (scripts/install.sh)"
@@ -19,6 +19,7 @@ help:
 	@echo "make test-all    brain, macOS, Windows and Linux clients, protocol (clients/MONOREPO.md)"
 	@echo "make check-windows  type-check the real Windows backends from any OS (rustup target add x86_64-pc-windows-msvc)"
 	@echo "make check-linux type-check the Linux client for x86_64 Linux from any OS (rustup target)"
+	@echo "make rust-app     the Rust macOS app as build/rust-app/Freefall Rust.app (rust-app-dmg: also a DMG)"
 	@echo "make test-rustfall  Rustfall, the brain in Rust (rustfall/README.md)"
 	@echo "make e2e-rustfall   the client end-to-end tests with Rustfall as their brain"
 	@echo "make ci          the merge gate: lint, schema, tests with coverage, Rust, Swift, security (what CI runs)"
@@ -57,6 +58,12 @@ dmg:
 
 dmg-check:
 	scripts/check_dmg.sh
+
+rust-app:
+	scripts/build_rust_app.sh
+
+rust-app-dmg:
+	scripts/build_rust_app.sh --dmg
 
 test: test-python test-swift
 
