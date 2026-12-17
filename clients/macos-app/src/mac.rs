@@ -6,9 +6,11 @@
 //! tap on AVFoundation's audio thread.
 
 mod hotkey;
+mod keychain;
 mod mic;
 mod overlay;
 mod perms;
+mod settings_window;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -151,8 +153,8 @@ fn redraw(sh: &mut Shell) {
     }
 }
 
-/// Ask for one line of text. None when cancelled.
-fn ask_text(lang: Lang, title: Text, hint: &str, current: &str) -> Option<String> {
+/// Ask for one line of text (hidden as typed when `secret`). None when cancelled.
+fn ask_text(lang: Lang, title: Text, hint: &str, current: &str, secret: bool) -> Option<String> {
     let mtm = mtm();
     let alert = NSAlert::new(mtm);
     alert.setMessageText(&NSString::from_str(t(title, lang)));
@@ -160,7 +162,14 @@ fn ask_text(lang: Lang, title: Text, hint: &str, current: &str) -> Option<String
     alert.addButtonWithTitle(&NSString::from_str(t(Text::Send, lang)));
     alert.addButtonWithTitle(&NSString::from_str(t(Text::Cancel, lang)));
     let frame = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(360.0, 24.0));
-    let field = NSTextField::initWithFrame(NSTextField::alloc(mtm), frame);
+    let field: Retained<NSTextField> = if secret {
+        // SAFETY: NSSecureTextField's designated initializer; it is an NSTextField.
+        let f: Retained<objc2_app_kit::NSSecureTextField> =
+            unsafe { msg_send![objc2_app_kit::NSSecureTextField::alloc(mtm), initWithFrame: frame] };
+        Retained::into_super(f)
+    } else {
+        NSTextField::initWithFrame(NSTextField::alloc(mtm), frame)
+    };
     field.setStringValue(&NSString::from_str(current));
     alert.setAccessoryView(Some(&field));
     alert.window().setInitialFirstResponder(Some(&field));
@@ -204,6 +213,11 @@ fn perform(action: Action) {
                 t(Text::SpeechHint, lang).to_string(),
                 current.clone(),
             ),
+            Ask::Key { .. } => (Text::KeyTitle, t(Text::KeyHint, lang).to_string(), String::new()),
+            Ask::Settings(form) => {
+                open_settings(lang, (**form).clone());
+                return after_action();
+            }
             Ask::Permission(p) => {
                 perms::request(*p);
                 return after_action();
@@ -214,7 +228,8 @@ fn perform(action: Action) {
             }
         };
         // The modal runs outside the borrow: the timer may fire meanwhile.
-        if let Some(value) = ask_text(lang, title, &hint, &current) {
+        let secret = matches!(ask, Ask::Key { .. });
+        if let Some(value) = ask_text(lang, title, &hint, &current, secret) {
             let result = SHELL.with(|s| s.borrow_mut().as_mut().map(|sh| sh.app.answer(&ask, &value)));
             if let Some(Err(why)) = result {
                 show_error(lang, why);
@@ -236,6 +251,37 @@ fn after_action() {
     if quit == Some(true) {
         NSApplication::sharedApplication(mtm()).terminate(None::<&AnyObject>);
     }
+}
+
+fn open_settings(lang: Lang, form: crate::form::Form) {
+    let talk_auto = SHELL
+        .with(|s| s.borrow().as_ref().map(|sh| sh.app.talk_auto))
+        .unwrap_or(shortcut::TALK);
+    let hooks = settings_window::Hooks {
+        switch_vendor: Box::new(|f, vendor| {
+            SHELL.with(|s| {
+                if let Some(sh) = s.borrow().as_ref() {
+                    f.switch_vendor(&sh.app.settings, vendor);
+                }
+            });
+        }),
+        save: Box::new(|f| {
+            let r = SHELL
+                .with(|s| {
+                    s.borrow_mut()
+                        .as_mut()
+                        .map(|sh| sh.app.apply_form(f).map_err(str::to_string))
+                })
+                .unwrap_or(Ok(()));
+            after_action();
+            r
+        }),
+        key_state: Box::new(move |vendor| {
+            let saved = SHELL.with(|s| s.borrow().as_ref().is_some_and(|sh| sh.app.key_saved_for(vendor)));
+            t(if saved { Text::KeySaved } else { Text::KeyNone }, lang).to_string()
+        }),
+    };
+    settings_window::open(lang, form, talk_auto, hooks);
 }
 
 /// The permission guide: what is missing and why, with a button to the
@@ -388,7 +434,8 @@ pub fn run() {
         p.is_file()
     });
     let env: Vec<(String, String)> = std::env::vars().collect();
-    let mut app = App::new(settings, path, system_lang(), platform(), brain_exe, env);
+    let mut app = App::new(settings, path, system_lang(), platform(), brain_exe, env)
+        .with_keys(Box::new(keychain::Keychain::new()));
     app.talk_auto = shortcut::default_talk(&read_pref);
     app.granted = perms::read();
     let status = NSStatusBar::systemStatusBar().statusItemWithLength(NSVariableStatusItemLength);

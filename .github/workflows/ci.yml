@@ -111,6 +111,11 @@ jobs:
       - name: Clippy (warnings are errors), every client test end to end with the real brain, Rustfall tests
         if: runner.os != 'Windows'
         run: make ci-rust
+      - name: The Rust macOS app as a signed .app with its brain (debug, ad-hoc)
+        if: runner.os == 'macOS'
+        env:
+          RUSTUP_TOOLCHAIN: ${{ env.RUST_TOOLCHAIN }}  # the toolchain make ci-rust built with: its builds are reused
+        run: scripts/build_rust_app.sh --debug
       - name: Clippy, client and Rustfall tests (Windows)
         if: runner.os == 'Windows'
         run: |

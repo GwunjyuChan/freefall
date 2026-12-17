@@ -115,7 +115,7 @@ texts! {
     LanguageEn => "English", "English";
     LanguageZh => "中文", "中文";
     Quit => "Quit Freefall", "退出 Freefall";
-    NeedsKey => "Set the API key in the environment: ", "请在环境变量中设置 API 密钥：";
+    NeedsKey => "Add the API key (Model > API Key…): ", "请先添加 API 密钥（模型 > API 密钥…）：";
     BadModel => "The model name can not be empty, start with \"-\" or contain spaces.", "模型名称不能为空、不能以“-”开头，也不能包含空格。";
     BadUrl => "The address must start with http:// or https://.", "地址必须以 http:// 或 https:// 开头。";
     NoBrain => "No Rustfall brain found (looked in the app and on PATH).", "没有找到 Rustfall 大脑（已在应用内和 PATH 中查找）。";
@@ -149,6 +149,21 @@ texts! {
     NoMic => "No microphone access. Allow Freefall in System Settings > Privacy & Security > Microphone.", "没有麦克风权限。请在“系统设置 > 隐私与安全性 > 麦克风”里允许 Freefall。";
     MicFailed => "The microphone did not start: ", "麦克风无法启动：";
     HotkeyTaken => "Another app uses this shortcut: ", "这个快捷键已被其他应用占用：";
+    KeyChoose => "API Key…", "API 密钥…";
+    KeySaved => "saved", "已保存";
+    KeyNone => "not set", "未设置";
+    KeyTitle => "API key", "API 密钥";
+    KeyHint => "Saved in the macOS Keychain, never in a file; the Swift app uses the same entry. Leave empty to remove it.", "保存在 macOS 钥匙串里，不会写进文件；和 Swift 版共用同一条。留空即删除。";
+    BadKey => "A key is one line with no spaces.", "密钥应为一行，不能有空格。";
+    KeyFailed => "The Keychain did not take the key: ", "钥匙串没能保存密钥：";
+    SettingsMenu => "Settings…", "设置…";
+    SettingsTitle => "Freefall Settings", "Freefall 设置";
+    Save => "Save", "保存";
+    FieldProvider => "Provider", "服务商";
+    FieldShare => "Only this app", "只共享此应用";
+    FieldShareHint => "empty: the whole screen", "留空：整个屏幕";
+    KeyNotNeeded => "not needed", "不需要";
+    ClearKey => "Remove saved key", "删除已存密钥";
 }
 
 pub fn t(key: Text, lang: Lang) -> &'static str {

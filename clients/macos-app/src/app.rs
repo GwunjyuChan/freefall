@@ -16,7 +16,9 @@ use freefall_client_core::protocol::Mode;
 use freefall_client_core::session::UserMonitor;
 
 use crate::brain::{self, Brain};
+use crate::form::Form;
 use crate::i18n::{Lang, LangChoice, Text, t};
+use crate::keystore::{self, KeyStore, MemStore};
 use crate::permissions::{Granted, Permission};
 use crate::settings::{AppMode, PROVIDERS, Settings};
 use crate::shortcut::{self, Shortcut};
@@ -54,6 +56,8 @@ pub enum Action {
     SetVendor(&'static str),
     ChooseModel,
     ChooseBaseUrl,
+    ChooseKey,
+    OpenSettings,
     SetLanguage(LangChoice),
     /// The hold-to-talk shortcut; None picks one for this Mac.
     SetTalk(Option<Shortcut>),
@@ -83,6 +87,12 @@ pub enum Ask {
     Permission(Permission),
     /// The permission guide, with what is missing (empty: all set).
     Setup(Vec<Permission>),
+    /// The API key of the chosen provider (env var name).
+    Key {
+        account: &'static str,
+    },
+    /// The settings window, filled in.
+    Settings(Box<Form>),
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -172,6 +182,8 @@ pub struct App {
     pub said_at: Option<Instant>,
     /// The last task's title (a spoken task shows what was heard).
     pub task: Option<String>,
+    /// Where API keys are kept (the Keychain on the Mac).
+    keys: Box<dyn KeyStore>,
 }
 
 /// How long the overlay keeps a reply on screen.
@@ -213,7 +225,25 @@ impl App {
             talk_auto: shortcut::TALK,
             said_at: None,
             task: None,
+            keys: Box::new(MemStore::default()),
         }
+    }
+
+    /// Keep API keys in `keys` (the Keychain) instead of memory.
+    pub fn with_keys(mut self, keys: Box<dyn KeyStore>) -> App {
+        self.keys = keys;
+        self
+    }
+
+    /// Whether the chosen provider's key is saved (shown in the menu).
+    pub fn key_saved(&self) -> bool {
+        self.key_saved_for(&self.settings.vendor)
+    }
+
+    pub fn key_saved_for(&self, vendor: &str) -> bool {
+        crate::settings::provider(vendor)
+            .key_env
+            .is_some_and(|k| self.keys.has(k))
     }
 
     pub fn lang(&self) -> Lang {
@@ -256,7 +286,23 @@ impl App {
     /// Open a session (starting the brain first when the app runs its own).
     pub fn connect(&mut self) {
         self.close_session();
-        let lookup = |k: &str| self.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
+        // The environment wins; else the saved key. Only the keys these
+        // settings need are read (each read can be a Keychain prompt).
+        let from_env = |k: &str| {
+            self.env
+                .iter()
+                .find(|(n, v)| n == k && !v.trim().is_empty())
+                .map(|(_, v)| v.clone())
+        };
+        let mut keys = Vec::new();
+        for k in self.settings.needed_keys() {
+            if from_env(k).is_none()
+                && let Some(v) = self.keys.read(k).filter(|v| !v.is_empty())
+            {
+                keys.push((k.to_string(), v));
+            }
+        }
+        let lookup = |k: &str| from_env(k).or_else(|| keys.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone()));
         if let Some(k) = self.settings.missing_key(&lookup) {
             self.phase = Phase::Failed(format!("{}{k}", self.text(Text::NeedsKey)));
             return;
@@ -269,6 +315,7 @@ impl App {
         }
         let mut env = self.env.clone();
         env.extend(self.settings.brain_env());
+        env.extend(keys);
         let args = brain::serve_args(&self.settings);
         let mode = self.settings.effective_mode().mode();
         let private =
@@ -525,6 +572,10 @@ impl App {
                     current: self.settings.stt.clone(),
                 });
             }
+            Action::ChooseKey => {
+                return self.settings.provider().key_env.map(|account| Ask::Key { account });
+            }
+            Action::OpenSettings => return Some(Ask::Settings(Box::new(Form::from_settings(&self.settings)))),
             Action::OpenPermission(p) => return Some(Ask::Permission(p)),
             Action::Setup => return Some(Ask::Setup(self.granted.missing(&self.settings))),
             Action::Quit => {
@@ -563,7 +614,67 @@ impl App {
                 self.save();
                 self.restart_brain();
             }
-            Ask::Permission(_) | Ask::Setup(_) => {}
+            Ask::Key { account } => {
+                let key = keystore::check_key(value).map_err(|k| self.text(k))?;
+                let saved = if key.is_empty() {
+                    self.keys.delete(account)
+                } else {
+                    self.keys.save(account, &key)
+                };
+                if let Err(e) = saved {
+                    self.note = Some(format!("{}{e}", self.text(Text::KeyFailed)));
+                    return Err(self.text(Text::KeyFailed));
+                }
+                self.note = None;
+                self.restart_brain();
+            }
+            Ask::Permission(_) | Ask::Setup(_) | Ask::Settings(_) => {}
+        }
+        Ok(())
+    }
+
+    /// The settings window's Save: check every field, then apply them all
+    /// (or none). Err is the text to show for the first bad field.
+    pub fn apply_form(&mut self, f: &Form) -> Result<(), &'static str> {
+        let mut next = self.settings.clone();
+        next.vendor = f.vendor.to_string();
+        next.set_model(&f.model).map_err(|k| self.text(k))?;
+        if f.has_base_url() {
+            next.set_base_url(&f.base_url).map_err(|k| self.text(k))?;
+        }
+        next.stt = crate::settings::check_stt(&f.stt).map_err(|k| self.text(k))?;
+        next.talk = f.talk.map(Shortcut::combo).unwrap_or_default();
+        next.language = f.language;
+        next.mode = f.mode;
+        next.private_app = f.share_app.trim().to_string();
+        let key = keystore::check_key(&f.key).map_err(|k| self.text(k))?;
+        if let Some(account) = f.key_env() {
+            let saved = if f.remove_key {
+                self.keys.delete(account)
+            } else if !key.is_empty() {
+                self.keys.save(account, &key)
+            } else {
+                Ok(())
+            };
+            if let Err(e) = saved {
+                self.note = Some(format!("{}{e}", self.text(Text::KeyFailed)));
+                return Err(self.text(Text::KeyFailed));
+            }
+        }
+        let brain_changed = next.provider_spec() != self.settings.provider_spec()
+            || next.brain_env() != self.settings.brain_env()
+            || next.stt != self.settings.stt
+            || !key.is_empty()
+            || f.remove_key;
+        let session_changed =
+            next.effective_mode() != self.settings.effective_mode() || next.private_app != self.settings.private_app;
+        self.settings = next;
+        self.save();
+        if brain_changed {
+            self.restart_brain();
+        } else if session_changed {
+            self.close_session();
+            self.phase = Phase::Off;
         }
         Ok(())
     }
@@ -724,6 +835,17 @@ pub fn menu(app: &App) -> Vec<Item> {
             Action::ChooseBaseUrl,
         ));
     }
+    if s.provider().key_env.is_some() {
+        let state = if app.key_saved() {
+            tx(Text::KeySaved)
+        } else {
+            tx(Text::KeyNone)
+        };
+        models.push(Item::action(
+            format!("{} ({state})", tx(Text::KeyChoose)),
+            Action::ChooseKey,
+        ));
+    }
     items.push(Item::submenu(
         format!("{}: {}", tx(Text::ModelMenu), s.provider_spec()),
         models,
@@ -784,6 +906,7 @@ pub fn menu(app: &App) -> Vec<Item> {
     perms.push(Item::separator());
     perms.push(Item::action(tx(Text::SetupMenu), Action::Setup));
     items.push(Item::submenu(tx(Text::PermissionsMenu), perms));
+    items.push(Item::action(tx(Text::SettingsMenu), Action::OpenSettings));
     items.push(Item::separator());
     items.push(Item::label(tx(Text::Disclosure)));
     items.push(Item::action(tx(Text::Quit), Action::Quit));
@@ -940,6 +1063,87 @@ mod tests {
         // The guide comes once, on first launch.
         assert_eq!(a.onboarding(), Some(Ask::Setup(vec![Permission::Microphone])));
         assert_eq!(a.onboarding(), None);
+    }
+
+    #[test]
+    fn keys_are_saved_and_given_to_the_brain_only() {
+        let mut a = app(Lang::En);
+        a.act(Action::SetVendor("openai"));
+        a.connect();
+        assert!(a.status_line().contains("Add the API key"), "{}", a.status_line());
+        let item = |a: &App| {
+            let m = menu(a);
+            let models = m.iter().find(|i| i.title.starts_with("Model: ")).unwrap().clone();
+            models
+                .children
+                .iter()
+                .find(|c| c.title.starts_with("API Key"))
+                .unwrap()
+                .title
+                .clone()
+        };
+        assert_eq!(item(&a), "API Key… (not set)");
+        let ask = a.act(Action::ChooseKey).unwrap();
+        assert_eq!(
+            ask,
+            Ask::Key {
+                account: "OPENAI_API_KEY"
+            }
+        );
+        assert_eq!(
+            a.answer(&ask, "sk with space"),
+            Err("A key is one line with no spaces.")
+        );
+        a.answer(&ask, " sk-test-0000 ").unwrap();
+        assert_eq!(item(&a), "API Key… (saved)");
+        assert_eq!(a.keys.read("OPENAI_API_KEY").as_deref(), Some("sk-test-0000"));
+        // Saved, the key no longer blocks; the brain is still missing here.
+        a.connect();
+        assert_eq!(a.phase, Phase::Failed(a.text(Text::NoBrain).into()));
+        a.answer(&ask, "").unwrap();
+        assert_eq!(item(&a), "API Key… (not set)");
+        // Local servers have no key item.
+        a.act(Action::SetVendor("ollama"));
+        assert_eq!(a.act(Action::ChooseKey), None);
+    }
+
+    #[test]
+    fn the_settings_window_applies_all_fields_or_none() {
+        let mut a = app(Lang::En);
+        let Some(Ask::Settings(mut f)) = a.act(Action::OpenSettings) else {
+            panic!("no form")
+        };
+        f.switch_vendor(&a.settings, "lmstudio");
+        f.model = "qwen3-vl-8b".into();
+        f.base_url = "ftp://nope".into();
+        f.language = LangChoice::ZhHans;
+        assert_eq!(
+            a.apply_form(&f),
+            Err("The address must start with http:// or https://.")
+        );
+        assert_eq!(a.settings, Settings::default(), "nothing applied");
+        f.base_url = "http://127.0.0.1:4321/v1".into();
+        f.talk = Some(shortcut::TALK_FALLBACK);
+        f.stt = "whisper-local:base".into();
+        f.share_app = " TextEdit ".into();
+        f.mode = AppMode::Background;
+        a.apply_form(&f).unwrap();
+        assert_eq!(a.settings.provider_spec(), "lmstudio:qwen3-vl-8b");
+        assert_eq!(a.settings.base_url(), Some("http://127.0.0.1:4321/v1"));
+        assert_eq!(a.settings.talk, "ctrl+shift+space");
+        assert_eq!(a.settings.private_app, "TextEdit");
+        assert_eq!(a.settings.effective_mode(), AppMode::Background);
+        assert_eq!(a.lang(), Lang::ZhHans);
+        let mut f = Form::from_settings(&a.settings);
+        f.switch_vendor(&a.settings, "anthropic");
+        f.key = "sk-ant-test".into();
+        a.apply_form(&f).unwrap();
+        assert!(a.key_saved());
+        let mut f = Form::from_settings(&a.settings);
+        f.remove_key = true;
+        a.apply_form(&f).unwrap();
+        assert!(!a.key_saved());
+        assert!(titles(&menu(&a)).contains(&"设置…".to_string()));
     }
 
     #[test]
