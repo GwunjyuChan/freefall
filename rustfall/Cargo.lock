@@ -1377,6 +1377,7 @@ dependencies = [
  "fancy-regex",
  "futures-util",
  "image",
+ "libc",
  "reqwest",
  "rustfall-config",
  "serde_json",

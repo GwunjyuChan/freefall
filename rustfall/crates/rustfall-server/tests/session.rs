@@ -1355,3 +1355,80 @@ async fn mcp_tools_reach_the_session() {
     let done = act.await.unwrap();
     assert_eq!(done["structuredContent"]["result"], json!(["click 4 6 (ok)"]), "{done}");
 }
+
+/// The ChatGPT plan's Codex app-server starts when the session opens, before
+/// any task (test_provider_warm.py), with tests/codex_stub.py as Codex.
+#[cfg(unix)]
+#[tokio::test]
+async fn the_codex_app_server_starts_when_the_session_opens() {
+    use std::os::unix::fs::PermissionsExt;
+    let Some(py) = std::env::var("PATH")
+        .unwrap_or_default()
+        .split(':')
+        .map(|d| std::path::Path::new(d).join("python3"))
+        .find(|p| p.is_file())
+    else {
+        eprintln!("skipped: no python3 on PATH");
+        return;
+    };
+    let stub = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tests/codex_stub.py")
+        .canonicalize()
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().canonicalize().unwrap();
+    let exe = home.join("bin/codex");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    let log = home.join("codex.jsonl");
+    let settings = home.join("settings.json");
+    std::fs::write(&settings, json!({"CODEX_STUB_LOG": log.to_string_lossy()}).to_string()).unwrap();
+    std::fs::write(
+        &exe,
+        format!(
+            "#!{}\nimport json, os, runpy\nos.environ.update(json.load(open({:?}, encoding='utf-8')))\n\
+             runpy.run_path({:?}, run_name='__main__')\n",
+            py.display(),
+            settings.display().to_string(),
+            stub.display().to_string()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let cfg = Config {
+        provider: "chatgpt:".into(),
+        codex_bin: exe.to_string_lossy().into_owned(),
+        data_dir: home.join("data").to_string_lossy().into_owned(),
+        ..config()
+    };
+    let home_s = home.to_string_lossy().into_owned();
+    let scfg = server_config(cfg, &[("HOME", &home_s), ("PATH", "/usr/bin:/bin")], None);
+    let (_hub, addr) = listen(scfg).await;
+    let mut ws = connect(addr).await;
+    send(
+        &mut ws,
+        "session.create",
+        json!({"mode": "dry-run", "modes": ["dry-run"]}),
+    )
+    .await;
+    until(&mut ws, "session.created", json!({"provider": "chatgpt:"})).await;
+    let entries = || -> Vec<Value> {
+        std::fs::read_to_string(&log)
+            .unwrap_or_default()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
+    };
+    let ready = async {
+        loop {
+            // The app-server answered account/read: it is up and signed in.
+            if entries().iter().any(|e| e["in"]["method"] == "mcpServerStatus/list") {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(10), ready).await.unwrap();
+    // Nothing about the screen: no thread, no turn.
+    assert!(!entries().iter().any(|e| e["in"]["method"] == "thread/start"));
+    rustfall_llm::chatgpt::client::close_all().await;
+}

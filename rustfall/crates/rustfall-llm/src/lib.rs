@@ -10,8 +10,10 @@
 //! and `openai-compatible:` are presets of the OpenAI Chat Completions format,
 //! and any server can be added in config with `[providers.NAME]`.
 
+pub mod accounts;
 pub mod adapters;
 pub mod catalog;
+pub mod chatgpt;
 pub mod frame;
 pub mod http;
 pub mod models;
@@ -153,4 +155,10 @@ pub trait Provider: Send + Sync {
     fn supports_images(&self) -> bool;
     fn coordinate_space(&self) -> CoordinateSpace;
     fn stream(&self, req: Request) -> EventStream;
+    /// Get ready before the first request (the ChatGPT plan starts its
+    /// Codex app-server). Nothing about the screen is sent. Most providers
+    /// have nothing to do.
+    fn warm(&self) -> futures_util::future::BoxFuture<'_, Result<(), ProviderError>> {
+        Box::pin(async { Ok(()) })
+    }
 }

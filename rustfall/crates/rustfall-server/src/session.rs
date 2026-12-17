@@ -41,6 +41,8 @@ use crate::sink::WireSink;
 
 /// A client.state this long after a line moved focus reflects it.
 pub const FOCUS_REPORT_LAG_S: f64 = 1.2;
+/// Planners that get ready when the session opens.
+const WARM_VENDORS: &[&str] = &["chatgpt", "codex"];
 /// Longest push to talk accepted (24 kHz PCM16).
 pub const MAX_TALK_S: usize = 120;
 
@@ -250,6 +252,8 @@ struct St {
     cmd_id: String,
     sent_cmd_id: Option<String>,
     job: Option<JoinHandle<()>>,
+    /// The chosen planner getting ready (the ChatGPT plan's Codex app-server).
+    warming: Option<JoinHandle<()>>,
     job_brain: Option<Arc<Brain>>,
     /// The running task's brain, for draw.event feedback.
     planning: Option<Arc<Brain>>,
@@ -794,7 +798,30 @@ impl Session {
         }
         self.emit("session.created", created);
         self.emit("computer.label.updated", json!({"label": status}));
+        self.warm_provider();
         Ok(())
+    }
+
+    /// Get the configured planner ready while the user is still speaking:
+    /// for the ChatGPT plan, start its Codex app-server now (shared, so a
+    /// request that comes first waits for this start instead of a second
+    /// one). Only that local process starts; nothing about the screen is
+    /// sent. A failure is left for the first request to report.
+    fn warm_provider(&self) {
+        let cfg = self.config();
+        let vendor = rustfall_config::split_spec(&cfg.provider).0;
+        if !WARM_VENDORS.contains(&vendor.as_str()) || self.cfg.provider.is_some() || self.st().warming.is_some() {
+            return;
+        }
+        let Ok(provider) = rustfall_llm::get_provider(&cfg.provider, cfg, self.cfg.env.as_ref()) else {
+            return;
+        };
+        let job = tokio::spawn(async move {
+            if provider.warm().await.is_err() {
+                eprintln!("provider warm-up skipped: ProviderError");
+            }
+        });
+        self.st().warming = Some(job);
     }
 
     // --------------------------------------------------------------- media
@@ -2006,6 +2033,12 @@ impl Session {
     }
 
     pub async fn close(self: &Arc<Self>) {
+        // A half-started app-server is closed when its start is dropped.
+        let warming = self.st().warming.take();
+        if let Some(j) = warming {
+            j.abort();
+            let _ = j.await;
+        }
         self.live_stop(false, false).await;
         self.stop(false).await;
     }
