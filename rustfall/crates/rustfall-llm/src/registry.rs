@@ -3,6 +3,7 @@
 
 use rustfall_config::{Config, Env, WireFormat, split_spec};
 
+use crate::adapters::computer_use::ComputerUseProvider;
 use crate::adapters::fake::FakeProvider;
 use crate::adapters::gemini::default_thinking;
 use crate::adapters::{ChatQuirks, HttpProvider};
@@ -23,6 +24,7 @@ pub const VENDORS: &[&str] = &[
     "deepseek",
     "fake",
     "gemini",
+    "gemini-computer-use",
     "google",
     "lmstudio",
     "ollama",
@@ -57,7 +59,7 @@ pub fn resolve_vendor(vendor: &str, cfg: &Config) -> Option<(WireFormat, String)
     let (format, key_vendor) = match vendor {
         "openai" | "openai-responses" => (WireFormat::OpenAiResponses, "openai"),
         "anthropic" | "claude" => (WireFormat::Anthropic, "anthropic"),
-        "gemini" | "google" => (WireFormat::Gemini, "gemini"),
+        "gemini" | "google" | "gemini-computer-use" => (WireFormat::Gemini, "gemini"),
         "openrouter" | "deepseek" | "vercel" | "openai-compatible" | "ollama" | "lmstudio" | "vllm" => {
             (WireFormat::OpenAiChat, vendor)
         }
@@ -70,6 +72,15 @@ pub fn get_provider(spec: &str, cfg: &Config, env: &dyn Env) -> Result<Box<dyn P
     let (vendor, model) = split_spec(spec);
     if vendor == "fake" {
         return Ok(Box::new(FakeProvider::new(&model)));
+    }
+    if vendor == "gemini-computer-use" {
+        // The model may be left out (gemini-4-neon); Gemini's key and base URL.
+        let base_url = cfg.base_url("gemini", env).map_err(cfg_err)?;
+        return Ok(Box::new(ComputerUseProvider::new(
+            &model,
+            cfg.api_key("gemini", env),
+            &base_url,
+        )));
     }
     if vendor == "chatgpt" || vendor == "codex" {
         // chatgpt: = Codex's default model; no key, no base URL.

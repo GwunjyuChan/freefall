@@ -1,0 +1,6347 @@
+{
+ "default_model": "gemini-4-neon",
+ "actions": [
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click_at",
+   "args": {
+    "x": 0,
+    "y": 999
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 0 799"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 0 799"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 0 899"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 639 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 719 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "  CLICK ",
+   "args": {
+    "x": 500,
+    "y": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "double_click",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "double 128 160"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "triple_click",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 128 160 left x3"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "right_click",
+   "args": {
+    "x": 250,
+    "y": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 320 400 right"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "middle_click",
+   "args": {
+    "x": 250,
+    "y": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 320 400 middle"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "move",
+   "args": {
+    "x": 750,
+    "y": 125
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 960 100"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hover_at",
+   "args": {
+    "x": 750,
+    "y": 125
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 960 100"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hover_at",
+   "args": {
+    "x": 750
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hover_at; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "drag_and_drop",
+   "args": {
+    "start_x": 100,
+    "start_y": 200,
+    "end_x": 500,
+    "end_y": 600
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "drag 128 160 640 480"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "drag_and_drop",
+   "args": {
+    "x": 100,
+    "y": 200,
+    "destination_x": 500,
+    "destination_y": 600
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "drag 128 160 640 480"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "drag_and_drop",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action drag_and_drop; missing or invalid drag coordinates\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 270"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 -200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 -225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 -1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 320 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 360 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 1 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 -320 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 -360 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 -1 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 800"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 900"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 2"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 2"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 270"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll_at",
+   "args": {
+    "x": "bad",
+    "y": 1,
+    "direction": "down"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll_document",
+   "args": {
+    "direction": "down",
+    "magnitude": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 400"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "scroll_document",
+   "args": {
+    "x": 10,
+    "direction": "up"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 -240"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type",
+   "args": {
+    "text": "hello \"world\"",
+    "press_enter": true
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"hello \\\"world\\\"\"",
+    "press return"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type",
+   "args": {
+    "text": "a\\b\r\nc\td\re"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"a\\\\b\\nc\\td\\ne\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type_text_at",
+   "args": {
+    "x": 500,
+    "y": 100,
+    "text": "Freefall",
+    "clear_before_typing": true
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 80",
+    "press cmd+a",
+    "press delete",
+    "type \"Freefall\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type_text_at",
+   "args": {
+    "x": 500,
+    "y": null,
+    "text": "x"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type_text_at; invalid x/y for type\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type",
+   "args": {
+    "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"",
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"",
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type",
+   "args": {
+    "text": ""
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type; empty type text\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "type",
+   "args": {
+    "text": 5,
+    "press_enter": 0
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type; empty type text\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "Enter"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press return"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "BackSpace"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press delete"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "Delete"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press forwarddelete"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "ArrowUp"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press up"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": " "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press space"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "  "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key ' '\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "HyperKey999"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key 'HyperKey999'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": 7
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key 7\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key None\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "Prior"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press pageup"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "press_key",
+   "args": {
+    "key": "audio_mute"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press mute"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "Meta",
+     "Shift",
+     "t"
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press cmd+shift+t"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "key_combination",
+   "args": {
+    "keys": "Control_L+c"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press control+c"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "key_combination",
+   "args": {
+    "keys": "+"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action key_combination; missing keys\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "cmd",
+     "NotARealKey"
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; unknown key 'NotARealKey' in ['cmd', 'NotARealKey']\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "cmd",
+     1
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press cmd+1"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hotkey",
+   "args": {
+    "keys": {
+     "a": 1
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; missing keys\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "hotkey",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; missing keys\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "key_down",
+   "args": {
+    "key": "Shift_L"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "hold shift"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "key_up",
+   "args": {
+    "key": "Shift_L"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "release shift"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "key_up",
+   "args": {
+    "key": null
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action key_up; unknown key None\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": 1.5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 1500"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": 99
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 10000"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": -3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": 0.0025
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 2"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": 0.0015
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 2"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action wait; invalid seconds '2'\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {
+    "seconds": false
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action wait; invalid seconds False\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 1000"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "wait_5_seconds",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 5000"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "mouse_down",
+   "args": {
+    "x": 100,
+    "y": 100,
+    "button": "Right"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 128 80",
+    "hold mouse right"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "mouse_down",
+   "args": {
+    "button": "side"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "hold mouse left"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "mouse_up",
+   "args": {
+    "x": 100
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action mouse_up; invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "mouse_up",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "release mouse"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "take_screenshot",
+   "args": {
+    "intent": "Refresh view"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action take_screenshot; intent: Refresh view\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "navigate",
+   "args": {
+    "url": "https://example.com"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action navigate; url=https://example.com\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "navigate",
+   "args": {
+    "url": 5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action navigate\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "go_back",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action go_back\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "open_app",
+   "args": {
+    "app_name": "Safari"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action open_app; app=Safari\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "long_press",
+   "args": {
+    "x": 200,
+    "y": 300,
+    "seconds": 2
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action long_press; at (256, 240)\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "long_press",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action long_press\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "completely_unknown_future_action",
+   "args": {
+    "foo": "bar",
+    "intent": "  Try   new\nthing "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action completely_unknown_future_action; intent: Try new thing\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action unknown\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": null,
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": null,
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": null,
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": false,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "intent": "Click search"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click_at",
+   "args": {
+    "x": 0,
+    "y": 999
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 0 799"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 0 799"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 0 899"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": -25,
+    "y": 1500
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 639 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 719 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 499.9,
+    "y": 0.4
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": true,
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": "500",
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": null,
+    "y": 3
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "Missing coordinates"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y; intent: Missing coordinates\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "intent": "   "
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "  CLICK ",
+   "args": {
+    "x": 500,
+    "y": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "double_click",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "double 128 160"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "triple_click",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 128 160 left x3"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "right_click",
+   "args": {
+    "x": 250,
+    "y": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 320 400 right"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "middle_click",
+   "args": {
+    "x": 250,
+    "y": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 320 400 middle"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "move",
+   "args": {
+    "x": 750,
+    "y": 125
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 960 100"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hover_at",
+   "args": {
+    "x": 750,
+    "y": 125
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 960 100"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hover_at",
+   "args": {
+    "x": 750
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hover_at; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "drag_and_drop",
+   "args": {
+    "start_x": 100,
+    "start_y": 200,
+    "end_x": 500,
+    "end_y": 600
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "drag 128 160 640 480"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "drag_and_drop",
+   "args": {
+    "x": 100,
+    "y": 200,
+    "destination_x": 500,
+    "destination_y": 600
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "drag 128 160 640 480"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "drag_and_drop",
+   "args": {
+    "x": 100,
+    "y": 200
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action drag_and_drop; missing or invalid drag coordinates\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 270"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude_in_pixels": 300
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 -200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 -225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "up",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 -1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 320 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 360 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "right",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 1 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 -320 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 -360 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "left",
+    "magnitude_in_pixels": 250
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 -1 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 800"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 900"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": " Down ",
+    "magnitude": -2000
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 0.5
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 2"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 2"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": 1.875
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": "lots"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: 'lots'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "down",
+    "magnitude": [
+     1,
+     2.5
+    ]
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; invalid scroll magnitude: [1, 2.5]\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": "diagonal"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'diagonal'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": 5
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction '5'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "x": 500,
+    "y": 500,
+    "direction": null
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action scroll; unknown scroll direction 'none'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "scroll 720 450 0 270"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll",
+   "args": {
+    "direction": "down"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "scroll 0 0 0 1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll_at",
+   "args": {
+    "x": "bad",
+    "y": 1,
+    "direction": "down"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 240"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll_document",
+   "args": {
+    "direction": "down",
+    "magnitude": 500
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 400"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "scroll_document",
+   "args": {
+    "x": 10,
+    "direction": "up"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "scroll 640 400 0 -240"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type",
+   "args": {
+    "text": "hello \"world\"",
+    "press_enter": true
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"hello \\\"world\\\"\"",
+    "press return"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type",
+   "args": {
+    "text": "a\\b\r\nc\td\re"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"a\\\\b\\nc\\td\\ne\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type_text_at",
+   "args": {
+    "x": 500,
+    "y": 100,
+    "text": "Freefall",
+    "clear_before_typing": true
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 80",
+    "press ctrl+a",
+    "press delete",
+    "type \"Freefall\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type_text_at",
+   "args": {
+    "x": 500,
+    "y": null,
+    "text": "x"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type_text_at; invalid x/y for type\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type",
+   "args": {
+    "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"",
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"",
+    "type \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type",
+   "args": {
+    "text": ""
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type; empty type text\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "type",
+   "args": {
+    "text": 5,
+    "press_enter": 0
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action type; empty type text\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "Enter"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press return"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "BackSpace"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press backspace"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "Delete"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press forwarddelete"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "ArrowUp"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press up"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": " "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press space"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "  "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key ' '\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "HyperKey999"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key 'HyperKey999'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": 7
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key 7\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action press_key; unknown key None\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "Prior"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press pageup"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "press_key",
+   "args": {
+    "key": "audio_mute"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press mute"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "Meta",
+     "Shift",
+     "t"
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press cmd+shift+t"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "key_combination",
+   "args": {
+    "keys": "Control_L+c"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press control+c"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "key_combination",
+   "args": {
+    "keys": "+"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action key_combination; missing keys\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "cmd",
+     "NotARealKey"
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; unknown key 'NotARealKey' in ['cmd', 'NotARealKey']\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hotkey",
+   "args": {
+    "keys": [
+     "cmd",
+     1
+    ]
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "press cmd+1"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hotkey",
+   "args": {
+    "keys": {
+     "a": 1
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; missing keys\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "hotkey",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action hotkey; missing keys\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "key_down",
+   "args": {
+    "key": "Shift_L"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "hold shift"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "key_up",
+   "args": {
+    "key": "Shift_L"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "release shift"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "key_up",
+   "args": {
+    "key": null
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action key_up; unknown key None\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": 1.5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 1500"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": 99
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 10000"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": -3
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": 0.0025
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 2"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": 0.0015
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 2"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action wait; invalid seconds '2'\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {
+    "seconds": false
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action wait; invalid seconds False\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 1000"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "wait_5_seconds",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "wait 5000"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "mouse_down",
+   "args": {
+    "x": 100,
+    "y": 100,
+    "button": "Right"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "move 128 80",
+    "hold mouse right"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "mouse_down",
+   "args": {
+    "button": "side"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "hold mouse left"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "mouse_up",
+   "args": {
+    "x": 100
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action mouse_up; invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "mouse_up",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "release mouse"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "take_screenshot",
+   "args": {
+    "intent": "Refresh view"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action take_screenshot; intent: Refresh view\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "navigate",
+   "args": {
+    "url": "https://example.com"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action navigate; url=https://example.com\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "navigate",
+   "args": {
+    "url": 5
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action navigate\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "go_back",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action go_back\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "open_app",
+   "args": {
+    "app_name": "Safari"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action open_app; app=Safari\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "long_press",
+   "args": {
+    "x": 200,
+    "y": 300,
+    "seconds": 2
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action long_press; at (256, 240)\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "long_press",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action long_press\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "completely_unknown_future_action",
+   "args": {
+    "foo": "bar",
+    "intent": "  Try   new\nthing "
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action completely_unknown_future_action; intent: Try new thing\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "",
+   "args": {},
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action unknown\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": null,
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": null,
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": null,
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": [
+    1,
+    2
+   ],
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Unsupported Gemini action click; missing or invalid x/y\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "blocked",
+     "explanation": "Disallowed site"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click: Disallowed site\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": " BLOCKED ",
+     "explanation": null
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "say \"Blocked action click\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "say \"Confirmation required for click: Sends payment\""
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "require_confirmation",
+     "explanation": "Sends payment"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": "allowed"
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": "blocked"
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": true,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1280,
+   "height": 800,
+   "confirm": false,
+   "lines": [
+    "click 640 200"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": true,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1440,
+   "height": 900,
+   "confirm": false,
+   "lines": [
+    "click 720 225"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": true,
+   "lines": [
+    "click 0 0"
+   ]
+  },
+  {
+   "windows": true,
+   "name": "click",
+   "args": {
+    "x": 500,
+    "y": 250,
+    "safety_decision": {
+     "decision": 3
+    }
+   },
+   "width": 1,
+   "height": 1,
+   "confirm": false,
+   "lines": [
+    "click 0 0"
+   ]
+  }
+ ],
+ "payloads": [
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "S1"
+    },
+    {
+     "role": "system",
+     "content": ""
+    },
+    {
+     "role": "user",
+     "content": "U"
+    },
+    {
+     "role": "assistant",
+     "content": "A"
+    }
+   ],
+   "images": [],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "U"
+       }
+      ]
+     },
+     {
+      "role": "model",
+      "parts": [
+       {
+        "text": "A"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "S1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "S1"
+    },
+    {
+     "role": "system",
+     "content": ""
+    },
+    {
+     "role": "user",
+     "content": "U"
+    },
+    {
+     "role": "assistant",
+     "content": "A"
+    }
+   ],
+   "images": [],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "U"
+       }
+      ]
+     },
+     {
+      "role": "model",
+      "parts": [
+       {
+        "text": "A"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "S1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "look"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hh",
+     "width": 1440,
+     "height": 900
+    }
+   ],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hh"
+        }
+       },
+       {
+        "text": "look"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "look"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hh",
+     "width": 1440,
+     "height": 900
+    }
+   ],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hh"
+        }
+       },
+       {
+        "text": "look"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "assistant",
+     "content": "b"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hh",
+     "width": 1440,
+     "height": 900
+    },
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hi",
+     "width": 320,
+     "height": 200
+    }
+   ],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "a"
+       }
+      ]
+     },
+     {
+      "role": "model",
+      "parts": [
+       {
+        "text": "b"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hh"
+        }
+       },
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hi"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "a"
+    },
+    {
+     "role": "assistant",
+     "content": "b"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hh",
+     "width": 1440,
+     "height": 900
+    },
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hi",
+     "width": 320,
+     "height": 200
+    }
+   ],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "a"
+       }
+      ]
+     },
+     {
+      "role": "model",
+      "parts": [
+       {
+        "text": "b"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hh"
+        }
+       },
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hi"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "only system"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hi",
+     "width": 320,
+     "height": 200
+    }
+   ],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hi"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "only system"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "only system"
+    }
+   ],
+   "images": [
+    {
+     "mime": "image/jpeg",
+     "b64": "/9hi",
+     "width": 320,
+     "height": 200
+    }
+   ],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "image/jpeg",
+         "data": "/9hi"
+        }
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "only system"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "messages": [],
+   "images": [],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Inspect the screen and choose the next action."
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    }
+   }
+  },
+  {
+   "messages": [],
+   "images": [],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Inspect the screen and choose the next action."
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": ""
+    }
+   ],
+   "images": [],
+   "thinking_level": null,
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321
+    }
+   }
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": ""
+    }
+   ],
+   "images": [],
+   "thinking_level": "minimal",
+   "payload": {
+    "contents": [
+     {
+      "role": "user",
+      "parts": [
+       {
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "computerUse": {
+       "environment": "ENVIRONMENT_DESKTOP"
+      }
+     }
+    ],
+    "generationConfig": {
+     "maxOutputTokens": 321,
+     "thinkingConfig": {
+      "thinkingLevel": "minimal"
+     }
+    }
+   }
+  }
+ ],
+ "streams": [
+  {
+   "name": "actions",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 500,
+            "y": 500
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "type_text_at",
+           "args": {
+            "x": 10,
+            "y": 10,
+            "text": "hi",
+            "press_enter": true
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "click 720 450\n",
+    "click 14 9\n",
+    "type \"hi\"\n",
+    "press return\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "actions",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 500,
+            "y": 500
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "type_text_at",
+           "args": {
+            "x": 10,
+            "y": 10,
+            "text": "hi",
+            "press_enter": true
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "click 640 400\n",
+    "click 12 8\n",
+    "type \"hi\"\n",
+    "press return\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "text then action",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "I will "
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "click it"
+         },
+         {
+          "functionCall": {
+           "name": "click_at",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "done\n"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "say \"I will click it\"\n",
+    "click 1 0\n",
+    "say \"done\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "text then action",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "I will "
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "click it"
+         },
+         {
+          "functionCall": {
+           "name": "click_at",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "done\n"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "say \"I will click it\"\n",
+    "click 1 0\n",
+    "say \"done\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "text at the end",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "  first part "
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "second\tpart"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "say \"first part second part\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "text at the end",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "  first part "
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "second\tpart"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "say \"first part second part\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "thoughts skipped",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "secret",
+          "thought": true
+         },
+         {
+          "functionCall": {
+           "name": "wait_5_seconds",
+           "args": {}
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "wait 5000\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "thoughts skipped",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "secret",
+          "thought": true
+         },
+         {
+          "functionCall": {
+           "name": "wait_5_seconds",
+           "args": {}
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "wait 5000\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "snake case call",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "function_call": {
+           "name": "press_key",
+           "args": {
+            "key": "Enter"
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "press return\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "snake case call",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "function_call": {
+           "name": "press_key",
+           "args": {
+            "key": "Enter"
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "press return\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "empty call is text",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {},
+          "text": "x\n"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "say \"x\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "empty call is text",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {},
+          "text": "x\n"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "say \"x\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "usage",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 12,
+      "candidatesTokenCount": 3
+     }
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "click 1 0\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "usage",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 12,
+      "candidatesTokenCount": 3
+     }
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "click 1 0\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "error event",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "error": {
+      "code": 429,
+      "status": "RESOURCE_EXHAUSTED"
+     }
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "click 1 0\n"
+   ],
+   "error": "Gemini Computer Use error: RESOURCE_EXHAUSTED"
+  },
+  {
+   "name": "error event",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "click",
+           "args": {
+            "x": 1,
+            "y": 1
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "error": {
+      "code": 429,
+      "status": "RESOURCE_EXHAUSTED"
+     }
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "click 1 0\n"
+   ],
+   "error": "Gemini Computer Use error: RESOURCE_EXHAUSTED"
+  },
+  {
+   "name": "error with code only",
+   "events": [
+    {
+     "error": {
+      "code": 500
+     }
+    }
+   ],
+   "with_image": true,
+   "chunks": [],
+   "error": "Gemini Computer Use error: 500"
+  },
+  {
+   "name": "error with code only",
+   "events": [
+    {
+     "error": {
+      "code": 500
+     }
+    }
+   ],
+   "with_image": false,
+   "chunks": [],
+   "error": "Gemini Computer Use error: 500"
+  },
+  {
+   "name": "no candidates",
+   "events": [
+    {
+     "candidates": []
+    },
+    {}
+   ],
+   "with_image": true,
+   "chunks": [],
+   "error": null
+  },
+  {
+   "name": "no candidates",
+   "events": [
+    {
+     "candidates": []
+    },
+    {}
+   ],
+   "with_image": false,
+   "chunks": [],
+   "error": null
+  },
+  {
+   "name": "unknown action",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "navigate",
+           "args": {
+            "url": "https://example.com"
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": true,
+   "chunks": [
+    "say \"Unsupported Gemini action navigate; url=https://example.com\"\n"
+   ],
+   "error": null
+  },
+  {
+   "name": "unknown action",
+   "events": [
+    {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "functionCall": {
+           "name": "navigate",
+           "args": {
+            "url": "https://example.com"
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "with_image": false,
+   "chunks": [
+    "say \"Unsupported Gemini action navigate; url=https://example.com\"\n"
+   ],
+   "error": null
+  }
+ ],
+ "frame": {
+  "width": 1440,
+  "height": 900
+ }
+}

@@ -11,7 +11,7 @@
 //! runs a corpus written by `scripts/gen_command_fixtures.py`.
 
 pub mod draw;
-pub mod keys;
+pub use rustfall_llm::keys;
 pub mod links;
 pub mod text;
 

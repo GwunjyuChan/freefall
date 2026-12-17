@@ -6,6 +6,7 @@
 
 pub mod anthropic;
 pub mod chat;
+pub mod computer_use;
 pub mod fake;
 pub mod gemini;
 pub mod responses;
