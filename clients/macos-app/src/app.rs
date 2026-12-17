@@ -978,6 +978,7 @@ mod tests {
     }
 
     /// One second of a loud 440 Hz triangle wave, in 40 ms chunks.
+    #[cfg(unix)]
     fn speech_chunks() -> Vec<Vec<u8>> {
         let mut talk = voice::Talk::new(48_000.0);
         let samples: Vec<f32> = (0..48_000)
