@@ -1,0 +1,1086 @@
+{
+ "ttl_s": 86400,
+ "user_agent": "freefall-catalog/1",
+ "parse": [
+  {
+   "vendor": "openrouter",
+   "body": {
+    "data": [
+     {
+      "id": "google/gemini-3.1-flash-lite",
+      "name": "Gemini 3.1 Flash Lite",
+      "context_length": 1000000,
+      "architecture": {
+       "input_modalities": [
+        "text",
+        "image"
+       ],
+       "output_modalities": [
+        "text"
+       ]
+      },
+      "supported_parameters": [
+       "tools",
+       "max_tokens"
+      ]
+     },
+     {
+      "id": "text/only",
+      "name": "Text only",
+      "architecture": {
+       "input_modalities": [
+        "text"
+       ],
+       "output_modalities": [
+        "text"
+       ]
+      },
+      "supported_parameters": [
+       "tools"
+      ]
+     },
+     {
+      "id": "vision/no-tools",
+      "architecture": {
+       "input_modalities": [
+        "image",
+        "text"
+       ],
+       "output_modalities": [
+        "text"
+       ]
+      },
+      "supported_parameters": [
+       "max_tokens"
+      ]
+     },
+     {
+      "id": "image/maker",
+      "architecture": {
+       "output_modalities": [
+        "image"
+       ]
+      },
+      "supported_parameters": [
+       "tools"
+      ]
+     },
+     {
+      "id": "a/strings",
+      "architecture": {
+       "input_modalities": "text+image",
+       "output_modalities": "text"
+      }
+     },
+     {
+      "id": "b/context-text",
+      "context_length": "131072",
+      "architecture": null
+     },
+     {
+      "id": "b/context-float",
+      "context_length": 8192.9,
+      "name": ""
+     },
+     {
+      "id": "b/context-bad",
+      "context_length": "lots"
+     },
+     {
+      "id": "b/context-bool",
+      "context_length": true
+     },
+     {
+      "id": "b/context-list",
+      "context_length": [
+       1
+      ]
+     },
+     {
+      "id": 42,
+      "name": 7
+     },
+     {
+      "id": ""
+     },
+     {
+      "name": "no id"
+     },
+     "not an object",
+     {
+      "id": "z/unicode",
+      "name": "Modèle ✓ 中文",
+      "supported_parameters": [
+       "tools"
+      ]
+     },
+     {
+      "id": "c/dup",
+      "name": "first"
+     },
+     {
+      "id": "c/dup",
+      "name": "second"
+     }
+    ]
+   },
+   "models": [
+    {
+     "id": "42",
+     "name": "7",
+     "vision": false,
+     "tools": false,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "a/strings",
+     "name": "a/strings",
+     "vision": true,
+     "tools": false,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "b/context-bool",
+     "name": "b/context-bool",
+     "vision": false,
+     "tools": false,
+     "context": 1,
+     "tested": false
+    },
+    {
+     "id": "b/context-float",
+     "name": "b/context-float",
+     "vision": false,
+     "tools": false,
+     "context": 8192,
+     "tested": false
+    },
+    {
+     "id": "b/context-text",
+     "name": "b/context-text",
+     "vision": false,
+     "tools": false,
+     "context": 131072,
+     "tested": false
+    },
+    {
+     "id": "c/dup",
+     "name": "first",
+     "vision": false,
+     "tools": false,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "c/dup",
+     "name": "second",
+     "vision": false,
+     "tools": false,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "google/gemini-3.1-flash-lite",
+     "name": "Gemini 3.1 Flash Lite",
+     "vision": true,
+     "tools": true,
+     "context": 1000000,
+     "tested": false
+    },
+    {
+     "id": "text/only",
+     "name": "Text only",
+     "vision": false,
+     "tools": true,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "vision/no-tools",
+     "name": "vision/no-tools",
+     "vision": true,
+     "tools": false,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "z/unicode",
+     "name": "Modèle ✓ 中文",
+     "vision": false,
+     "tools": true,
+     "context": 0,
+     "tested": false
+    }
+   ]
+  },
+  {
+   "vendor": "vercel",
+   "body": {
+    "object": "list",
+    "data": [
+     {
+      "id": "openai/gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "type": "language",
+      "context_window": 400000,
+      "tags": [
+       "vision",
+       "tool-use",
+       "reasoning"
+      ],
+      "modalities": {
+       "input": [
+        "text",
+        "image"
+       ],
+       "output": [
+        "text"
+       ]
+      }
+     },
+     {
+      "id": "alibaba/qwen-3-14b",
+      "type": "language",
+      "tags": [
+       "tool-use"
+      ],
+      "modalities": {
+       "input": [
+        "text"
+       ]
+      }
+     },
+     {
+      "id": "alibaba/happywan",
+      "type": "video",
+      "tags": [
+       "vision"
+      ]
+     },
+     {
+      "id": "xai/grok-vision",
+      "type": "language",
+      "tags": [
+       "vision"
+      ],
+      "supported_parameters": [
+       "tools"
+      ]
+     },
+     {
+      "id": "no/type",
+      "modalities": {
+       "output": [
+        "image"
+       ]
+      }
+     },
+     {
+      "id": "no/type-text",
+      "modalities": null,
+      "tags": null,
+      "context_window": "2048"
+     }
+    ]
+   },
+   "models": [
+    {
+     "id": "alibaba/qwen-3-14b",
+     "name": "alibaba/qwen-3-14b",
+     "vision": false,
+     "tools": true,
+     "context": 0,
+     "tested": false
+    },
+    {
+     "id": "no/type-text",
+     "name": "no/type-text",
+     "vision": false,
+     "tools": false,
+     "context": 2048,
+     "tested": false
+    },
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "vision": true,
+     "tools": true,
+     "context": 400000,
+     "tested": false
+    },
+    {
+     "id": "xai/grok-vision",
+     "name": "xai/grok-vision",
+     "vision": true,
+     "tools": true,
+     "context": 0,
+     "tested": false
+    }
+   ]
+  },
+  {
+   "vendor": "openrouter",
+   "body": {
+    "data": []
+   },
+   "models": []
+  },
+  {
+   "vendor": "openrouter",
+   "body": {
+    "models": []
+   },
+   "error": "openrouter catalog: no model list in the answer"
+  },
+  {
+   "vendor": "vercel",
+   "body": [
+    "not",
+    "an",
+    "object"
+   ],
+   "error": "vercel catalog: no model list in the answer"
+  },
+  {
+   "vendor": "vercel",
+   "body": {
+    "data": {
+     "id": "x"
+    }
+   },
+   "error": "vercel catalog: no model list in the answer"
+  }
+ ],
+ "cache": [
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": {
+    "fetched_at": 100.0,
+    "models": [
+     {
+      "id": "saved",
+      "name": "Saved",
+      "vision": true,
+      "tools": true,
+      "context": 4096,
+      "tested": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "{\"fetched_at\": 100.5, \"models\": []}",
+   "read": {
+    "fetched_at": 100.5,
+    "models": []
+   }
+  },
+  {
+   "file": "{\"fetched_at\": \"100\", \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": {
+    "fetched_at": 100.0,
+    "models": [
+     {
+      "id": "saved",
+      "name": "Saved",
+      "vision": true,
+      "tools": true,
+      "context": 4096,
+      "tested": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "{\"fetched_at\": true, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": {
+    "fetched_at": 1.0,
+    "models": [
+     {
+      "id": "saved",
+      "name": "Saved",
+      "vision": true,
+      "tools": true,
+      "context": 4096,
+      "tested": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "{\"fetched_at\": \"soon\", \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": {}}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}, {\"id\": [\"bad\"], \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"  \", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": null, \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": \"false\", \"tools\": true, \"context\": 4096}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": true}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": -1}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 5.0}]}",
+   "read": null
+  },
+  {
+   "file": "{\"fetched_at\": 100, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096, \"extra\": 1}]}",
+   "read": {
+    "fetched_at": 100.0,
+    "models": [
+     {
+      "id": "saved",
+      "name": "Saved",
+      "vision": true,
+      "tools": true,
+      "context": 4096,
+      "tested": false
+     }
+    ]
+   }
+  },
+  {
+   "file": "not json",
+   "read": null
+  },
+  {
+   "file": "[]",
+   "read": null
+  }
+ ],
+ "tested": {
+  "models": {
+   "openrouter": [
+    "fresh",
+    "saved",
+    5
+   ],
+   "vercel": "fresh"
+  }
+ },
+ "runs": [
+  {
+   "name": "fresh fetch, then the cache",
+   "vendor": "openrouter",
+   "cached": null,
+   "steps": [
+    {
+     "now": 5000,
+     "refresh": false,
+     "reply": {
+      "status": 200,
+      "body": "{\"data\": [{\"id\": \"fresh\", \"supported_parameters\": [\"tools\"]}]}"
+     },
+     "result": {
+      "source": "network",
+      "fetched_at": 5000,
+      "date": "1970-01-01 01:23 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 5000,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    },
+    {
+     "now": 5001,
+     "refresh": false,
+     "reply": null,
+     "result": {
+      "source": "cache",
+      "fetched_at": 5000.0,
+      "date": "1970-01-01 01:23 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 5000,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "cache under a day old",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87399,
+     "refresh": false,
+     "reply": null,
+     "result": {
+      "source": "cache",
+      "fetched_at": 1000.0,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1000,
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "cache a day old is fetched again",
+   "vendor": "vercel",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87400,
+     "refresh": false,
+     "reply": {
+      "status": 200,
+      "body": "{\"data\": [{\"id\": \"fresh\", \"supported_parameters\": [\"tools\"]}]}"
+     },
+     "result": {
+      "source": "network",
+      "fetched_at": 87400,
+      "date": "1970-01-02 00:16 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": false
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 87400,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "cache from the future is fetched again",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 999,
+     "refresh": false,
+     "reply": {
+      "status": 200,
+      "body": "{\"data\": [{\"id\": \"fresh\", \"supported_parameters\": [\"tools\"]}]}"
+     },
+     "result": {
+      "source": "network",
+      "fetched_at": 999,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 999,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "refresh skips the cache",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 1001,
+     "refresh": true,
+     "reply": {
+      "status": 200,
+      "body": "{\"data\": [{\"id\": \"fresh\", \"supported_parameters\": [\"tools\"]}]}"
+     },
+     "result": {
+      "source": "network",
+      "fetched_at": 1001,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1001,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "HTTP error, stale cache",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87400,
+     "refresh": false,
+     "reply": {
+      "status": 503,
+      "body": "busy"
+     },
+     "result": {
+      "source": "stale cache (network failed: HTTP 503 from openrouter.ai)",
+      "fetched_at": 1000.0,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1000,
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "not JSON, stale cache",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87400,
+     "refresh": true,
+     "reply": {
+      "status": 200,
+      "body": "<html>"
+     },
+     "result": {
+      "source": "stale cache (network failed: catalog from openrouter.ai is not JSON)",
+      "fetched_at": 1000.0,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1000,
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "no list, stale cache",
+   "vendor": "vercel",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87400,
+     "refresh": true,
+     "reply": {
+      "status": 200,
+      "body": "{}"
+     },
+     "result": {
+      "source": "stale cache (network failed: vercel catalog: no model list in the answer)",
+      "fetched_at": 1000.0,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096,
+        "tested": false
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1000,
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "refused, stale cache",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": \"saved\", \"name\": \"Saved\", \"vision\": true, \"tools\": true, \"context\": 4096}]}",
+   "steps": [
+    {
+     "now": 87400,
+     "refresh": true,
+     "reply": "refused",
+     "result": {
+      "source": "stale cache (network failed: ConnectError)",
+      "fetched_at": 1000.0,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1000,
+      "models": [
+       {
+        "id": "saved",
+        "name": "Saved",
+        "vision": true,
+        "tools": true,
+        "context": 4096
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "HTTP error, no cache",
+   "vendor": "openrouter",
+   "cached": null,
+   "steps": [
+    {
+     "now": 5000,
+     "refresh": false,
+     "reply": {
+      "status": 404,
+      "body": ""
+     },
+     "result": {
+      "error": "could not fetch the openrouter catalog (HTTP 404 from openrouter.ai) and there is no cached copy"
+     },
+     "cache": null
+    }
+   ]
+  },
+  {
+   "name": "refused, no cache",
+   "vendor": "vercel",
+   "cached": null,
+   "steps": [
+    {
+     "now": 5000,
+     "refresh": false,
+     "reply": "refused",
+     "result": {
+      "error": "could not fetch the vercel catalog (ConnectError) and there is no cached copy"
+     },
+     "cache": null
+    }
+   ]
+  },
+  {
+   "name": "redirect is not followed",
+   "vendor": "openrouter",
+   "cached": null,
+   "steps": [
+    {
+     "now": 5000,
+     "refresh": false,
+     "reply": {
+      "status": 302,
+      "body": ""
+     },
+     "result": {
+      "error": "could not fetch the openrouter catalog (catalog from openrouter.ai is not JSON) and there is no cached copy"
+     },
+     "cache": null
+    }
+   ]
+  },
+  {
+   "name": "bad cache is fetched again",
+   "vendor": "openrouter",
+   "cached": "{\"fetched_at\": 1000, \"models\": [{\"id\": 1}]}",
+   "steps": [
+    {
+     "now": 1001,
+     "refresh": false,
+     "reply": {
+      "status": 200,
+      "body": "{\"data\": [{\"id\": \"fresh\", \"supported_parameters\": [\"tools\"]}]}"
+     },
+     "result": {
+      "source": "network",
+      "fetched_at": 1001,
+      "date": "1970-01-01 00:16 UTC",
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0,
+        "tested": true
+       }
+      ]
+     },
+     "cache": {
+      "fetched_at": 1001,
+      "models": [
+       {
+        "id": "fresh",
+        "name": "fresh",
+        "vision": false,
+        "tools": true,
+        "context": 0
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "output_catalog": {
+  "fetched_at": 1765000000.25,
+  "source": "stale cache (network failed: ConnectError)",
+  "models": [
+   {
+    "id": "google/gemini-3.1-flash-lite",
+    "name": "Gemini 3.1 Flash Lite",
+    "vision": true,
+    "tools": true,
+    "context": 1000000,
+    "tested": true
+   },
+   {
+    "id": "text/only",
+    "name": "Text only",
+    "vision": false,
+    "tools": true,
+    "context": 0,
+    "tested": false
+   },
+   {
+    "id": "vision/no-tools",
+    "name": "vision/no-tools",
+    "vision": true,
+    "tools": false,
+    "context": 0,
+    "tested": false
+   },
+   {
+    "id": "x/none",
+    "name": "Modèle ✓",
+    "vision": false,
+    "tools": false,
+    "context": 12,
+    "tested": false
+   }
+  ]
+ },
+ "output": [
+  {
+   "vision": false,
+   "tools": false,
+   "json": false,
+   "code": 0,
+   "stdout": "openrouter models: 4 of 4 (catalog from 2025-12-06 05:46 UTC, stale cache (network failed: ConnectError))\n  openrouter:google/gemini-3.1-flash-lite                     images,tools   tested with Freefall\n  openrouter:text/only                                        tools        \n  openrouter:vision/no-tools                                  images       \n  openrouter:x/none                                           -            \nFreefall needs both: freefall models --provider openrouter --vision --tools\n"
+  },
+  {
+   "vision": true,
+   "tools": false,
+   "json": false,
+   "code": 0,
+   "stdout": "openrouter models that take images: 2 of 4 (catalog from 2025-12-06 05:46 UTC, stale cache (network failed: ConnectError))\n  openrouter:google/gemini-3.1-flash-lite                     images,tools   tested with Freefall\n  openrouter:vision/no-tools                                  images       \nFreefall needs both: freefall models --provider openrouter --vision --tools\n"
+  },
+  {
+   "vision": true,
+   "tools": true,
+   "json": false,
+   "code": 0,
+   "stdout": "openrouter models that take images and call tools: 1 of 4 (catalog from 2025-12-06 05:46 UTC, stale cache (network failed: ConnectError))\n  openrouter:google/gemini-3.1-flash-lite                     images,tools   tested with Freefall\n"
+  },
+  {
+   "vision": false,
+   "tools": true,
+   "json": true,
+   "code": 0,
+   "stdout": "{\n \"vendor\": \"openrouter\",\n \"fetched_at\": \"2025-12-06 05:46 UTC\",\n \"source\": \"stale cache (network failed: ConnectError)\",\n \"models\": [\n  {\n   \"id\": \"google/gemini-3.1-flash-lite\",\n   \"name\": \"Gemini 3.1 Flash Lite\",\n   \"vision\": true,\n   \"tools\": true,\n   \"context\": 1000000,\n   \"tested\": true\n  },\n  {\n   \"id\": \"text/only\",\n   \"name\": \"Text only\",\n   \"vision\": false,\n   \"tools\": true,\n   \"context\": 0,\n   \"tested\": false\n  }\n ]\n}\n"
+  },
+  {
+   "vision": true,
+   "tools": true,
+   "json": true,
+   "code": 0,
+   "stdout": "{\n \"vendor\": \"openrouter\",\n \"fetched_at\": \"2025-12-06 05:46 UTC\",\n \"source\": \"stale cache (network failed: ConnectError)\",\n \"models\": [\n  {\n   \"id\": \"google/gemini-3.1-flash-lite\",\n   \"name\": \"Gemini 3.1 Flash Lite\",\n   \"vision\": true,\n   \"tools\": true,\n   \"context\": 1000000,\n   \"tested\": true\n  }\n ]\n}\n"
+  }
+ ],
+ "dates": [
+  {
+   "fetched_at": 0,
+   "date": "1970-01-01 00:00 UTC"
+  },
+  {
+   "fetched_at": 1765000000.25,
+   "date": "2025-12-06 05:46 UTC"
+  },
+  {
+   "fetched_at": 951782400,
+   "date": "2000-02-29 00:00 UTC"
+  },
+  {
+   "fetched_at": 4102444799.999,
+   "date": "2099-12-31 23:59 UTC"
+  },
+  {
+   "fetched_at": 1709164800,
+   "date": "2024-02-29 00:00 UTC"
+  }
+ ]
+}

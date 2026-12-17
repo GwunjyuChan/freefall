@@ -11,6 +11,7 @@
 //! and any server can be added in config with `[providers.NAME]`.
 
 pub mod adapters;
+pub mod catalog;
 pub mod frame;
 pub mod http;
 pub mod models;
