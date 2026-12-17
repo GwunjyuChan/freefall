@@ -300,6 +300,7 @@ public final class ClientSession {
         var data = (try? JSONValue.from(create)) ?? [:]
         if case .object(var o) = data {
             o["drive_consent"] = .bool(config.driveConsent)
+            o["ui_language"] = .string(UIText.language.code)
             data = .object(o)
         }
         connection.send(Envelope(type: EventType.sessionCreate, ts: clock.now(), data: data))

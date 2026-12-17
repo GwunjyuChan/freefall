@@ -11,37 +11,37 @@ struct ShareConsent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(state.disclosureText)
+            Text(L(state.disclosureText))
                 .font(T.body).foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
                 .padding(.bottom, state.disclosureNewLine == nil ? 10 : 4)
             if let new = state.disclosureNewLine {
-                Text(new).font(T.callout.weight(.semibold)).foregroundStyle(P.ink).padding(.bottom, 10)
+                Text(L(new)).font(T.callout.weight(.semibold)).foregroundStyle(P.ink).padding(.bottom, 10)
             }
             if state.captureMode == .app {
                 HStack(spacing: 8) {
-                    Text("App to share").font(T.callout).foregroundStyle(P.ink2)
+                    Text(L("App to share")).font(T.callout).foregroundStyle(P.ink2)
                     Picker("", selection: $state.privateApp) {
-                        Text("Pick an app").tag("")
-                        ForEach(apps, id: \.self) { Text($0).tag($0) }
+                        Text(L("Pick an app")).tag("")
+                        ForEach(apps, id: \.self) { Text(L($0)).tag($0) }
                     }
                     .labelsHidden().frame(width: 200)
-                    .accessibilityLabel("App to share in Private mode")
+                    .accessibilityLabel(L("App to share in Private mode"))
                 }
                 .padding(.bottom, 6)
-                Text(state.sendingText).font(T.callout).foregroundStyle(P.ink2).padding(.bottom, 12)
+                Text(L(state.sendingText)).font(T.callout).foregroundStyle(P.ink2).padding(.bottom, 12)
             } else {
-                Text(Disclosure.privateModeHint).font(T.callout).foregroundStyle(P.ink2).padding(.bottom, 12)
+                Text(L(Disclosure.privateModeHint)).font(T.callout).foregroundStyle(P.ink2).padding(.bottom, 12)
             }
             HStack(spacing: 10) {
-                Button("I understand") {
+                Button(L("I understand")) {
                     state.acceptDisclosure()
                     accepted()
                 }
                 .buttonStyle(PrimaryButton())
                 .disabled(state.captureMode == .app && state.sharedApp == nil)
-                Button(state.captureMode == .screen ? "Use Private mode instead" : "Share the whole screen") {
+                Button(L(state.captureMode == .screen ? "Use Private mode instead" : "Share the whole screen")) {
                     state.captureMode = state.captureMode == .screen ? .app : .screen
                 }
                 .buttonStyle(LinkButton())
@@ -61,7 +61,7 @@ struct DisclosureView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 DropMark(size: 28)
-                Text("Before Freefall starts").font(T.title).foregroundStyle(P.ink)
+                Text(L("Before Freefall starts")).font(T.title).foregroundStyle(P.ink)
             }
             .padding(.bottom, 14)
             ShareConsent(state: state, accepted: done)

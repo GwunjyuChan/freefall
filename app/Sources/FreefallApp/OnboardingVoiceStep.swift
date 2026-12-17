@@ -13,7 +13,7 @@ extension OnboardingView {
     @ViewBuilder var voiceStep: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text("Hold").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L("Hold")).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
                 if state.companion.talk == .defaultTalk {
                     OBKeycap(text: "⌃ control")
                     Text("+").font(.title3).foregroundStyle(OB.ink2)
@@ -21,29 +21,29 @@ extension OnboardingView {
                 } else {
                     OBKeycap(text: state.companion.talk.display)
                 }
-                Text("to talk, in any app.").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L("to talk, in any app.")).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
             }
             .accessibilityElement(children: .ignore)
             .obLabel("Hold \(state.companion.talk.words) to talk, in any app. Change it in Settings > Shortcuts.")
 
             speechModelList
 
-            OBSwitch(title: "Also speak replies", detail: "Off by default. Answers are always written on screen; this reads them out loud too.",
-                     isOn: $state.voiceOn, hint: "Turns spoken replies on or off. Answers stay written on screen either way.")
+            OBSwitch(title: L("Also speak replies"), detail: L("Off by default. Answers are always written on screen; this reads them out loud too."),
+                     isOn: $state.voiceOn, hint: L("Turns spoken replies on or off. Answers stay written on screen either way."))
             if state.voiceOn {
                 HStack(spacing: 12) {
-                    OBSegments(label: "Reply voice", options: [(SpeechSettings.Engine.system, "On this Mac"), (.openai, "OpenAI")],
+                    OBSegments(label: L("Reply voice"), options: [(SpeechSettings.Engine.system, "On this Mac"), (.openai, "OpenAI")],
                                selection: Binding(get: { state.voiceEngine }, set: { e in
                                    state.voiceEngine = e
                                    state.voiceName = ""
                                }))
                     Button { state.playTestReply() } label: {
-                        Label("Play a test reply", systemImage: "speaker.wave.2.fill").labelStyle(.titleAndIcon)
+                        Label(L("Play a test reply"), systemImage: "speaker.wave.2.fill").labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(OBSecondaryButton())
-                    .obControl("Play a test reply", hint: "Speaks one sample line in the chosen voice. No microphone needed.")
+                    .obControl("Play a test reply", hint: L("Speaks one sample line in the chosen voice. No microphone needed."))
                 }
-                Text(voiceNote).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(L(voiceNote)).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .onAppear { if !isStatic { speech.refresh() } }
@@ -59,13 +59,13 @@ extension OnboardingView {
 
     @ViewBuilder var speechModelList: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Speech to text").font(.system(.headline)).foregroundStyle(OB.ink)
+            Text(L("Speech to text")).font(.system(.headline)).foregroundStyle(OB.ink)
                 .obLabel("Speech to text").accessibilityAddTraits(.isHeader)
             if !speech.available {
-                Text("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice.")
+                Text(L("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             } else if speech.needsRuntime {
-                Text("On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud.")
+                Text(L("On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 0) {
@@ -78,7 +78,7 @@ extension OnboardingView {
             }
             .background(RoundedRectangle(cornerRadius: 14).fill(OB.card))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(OB.line, lineWidth: 1))
-            Text(speechNote).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(L(speechNote)).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -98,18 +98,18 @@ extension OnboardingView {
                 .frame(width: 22).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(m.name).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
-                    Text(m.isDefault ? "Recommended · \(m.size)" : m.size).font(.callout).foregroundStyle(OB.ink2)
+                    Text(L(m.name)).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                    Text(L(m.isDefault ? "Recommended · \(m.size)" : m.size)).font(.callout).foregroundStyle(OB.ink2)
                 }
                 if case .downloading(let p) = s {
                     HStack(spacing: 8) {
                         OBProgressBar(value: p).frame(width: 180)
-                        Text("Downloading \(Int(p * 100))%").font(.callout.monospacedDigit()).foregroundStyle(OB.ink2)
+                        Text(L("Downloading \(Int(p * 100))%")).font(.callout.monospacedDigit()).foregroundStyle(OB.ink2)
                     }
                 } else if case .failed(let why) = s {
-                    Text(why).font(.callout).foregroundStyle(OB.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(L(why)).font(.callout).foregroundStyle(OB.ink).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(m.note).font(.callout).foregroundStyle(OB.ink2).lineLimit(1)
+                    Text(L(m.note)).font(.callout).foregroundStyle(OB.ink2).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -125,21 +125,21 @@ extension OnboardingView {
         case .checking, .unavailable:
             if speech.available && !speech.needsRuntime && !isStatic { ProgressView().controlSize(.small) }
         case .missing, .failed:
-            Button(s == .missing ? "Download" : "Try again") { download(m) }
+            Button(L(s == .missing ? "Download" : "Try again")) { download(m) }
                 .buttonStyle(OBSecondaryButton())
                 .disabled(speech.working != nil || speech.needsRuntime || !speech.available)
-                .obControl("Download \(m.name)", hint: "Downloads \(m.size) once from Hugging Face, checks every file, then keeps your voice on this Mac")
+                .obControl("Download \(m.name)", hint: L("Downloads \(m.size) once from Hugging Face, checks every file, then keeps your voice on this Mac"))
         case .downloading:
-            Button("Cancel") { speech.cancel() }
+            Button(L("Cancel")) { speech.cancel() }
                 .buttonStyle(OBSecondaryButton())
-                .obControl("Cancel download", hint: "Stops the \(m.name) download. Nothing half-downloaded is kept.")
+                .obControl("Cancel download", hint: L("Stops the \(m.name) download. Nothing half-downloaded is kept."))
         case .ready:
             if inUse {
-                OBStatusTag(on: true, onText: "In use").obLabel("\(m.name): in use")
+                OBStatusTag(on: true, onText: L("In use")).obLabel("\(m.name): in use")
             } else {
-                Button("Use") { state.speechModel = m.id }
+                Button(L("Use")) { state.speechModel = m.id }
                     .buttonStyle(OBSecondaryButton())
-                    .obControl("Use \(m.name)", hint: "Already on this Mac. Turns your speech into text here.")
+                    .obControl("Use \(m.name)", hint: L("Already on this Mac. Turns your speech into text here."))
             }
         }
     }
@@ -155,18 +155,18 @@ extension OnboardingView {
                 .font(.system(size: 15, weight: .semibold)).foregroundStyle(on ? OB.accentText : OB.ink2)
                 .frame(width: 22).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Cloud").font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
-                Text("No download. Your voice goes with your request, to the companies you agreed to.")
+                Text(L("Cloud")).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L("No download. Your voice goes with your request, to the companies you agreed to."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             if on {
-                OBStatusTag(on: true, onText: "In use").obLabel("Cloud speech to text: in use")
+                OBStatusTag(on: true, onText: L("In use")).obLabel("Cloud speech to text: in use")
             } else {
-                Button("Use") { state.speechModel = "" }
+                Button(L("Use")) { state.speechModel = "" }
                     .buttonStyle(OBSecondaryButton())
-                    .obControl("Use cloud speech to text", hint: "Sends your voice with your request instead of keeping it on this Mac")
+                    .obControl("Use cloud speech to text", hint: L("Sends your voice with your request instead of keeping it on this Mac"))
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -185,7 +185,7 @@ struct OBProgressBar: View {
         }
         .frame(height: 6)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Download progress")
-        .accessibilityValue("\(Int(value * 100)) percent")
+        .accessibilityLabel(L("Download progress"))
+        .accessibilityValue(L("\(Int(value * 100)) percent"))
     }
 }

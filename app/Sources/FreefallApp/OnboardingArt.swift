@@ -20,7 +20,7 @@ private struct SkyChip: View {
     var body: some View {
         HStack(spacing: 6) {
             if let icon { Image(systemName: icon).font(.system(size: 12, weight: .semibold)) }
-            Text(text).font(.system(size: 13, weight: .semibold))
+            Text(L(text)).font(.system(size: 13, weight: .semibold))
             if on { Image(systemName: "checkmark.circle.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(orange) }
         }
         .foregroundStyle(paperInk)
@@ -79,7 +79,7 @@ struct ShareArt: View {
                     }
                     .padding(10)
                 }
-                Text(privateApp.map { "Only \($0)" } ?? "Your screen")
+                Text(L(privateApp.map { "Only \($0)" } ?? "Your screen"))
                     .font(.system(size: 12, weight: .bold)).foregroundStyle(paperInk)
                     .padding(.horizontal, 9).frame(height: 22)
                     .background(Capsule().fill(paper)).overlay(Capsule().stroke(paperLine))
@@ -91,7 +91,7 @@ struct ShareArt: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 if recipients.isEmpty {
-                    SkyChip(text: "This Mac only", icon: "desktopcomputer", on: true)
+                    SkyChip(text: L("This Mac only"), icon: "desktopcomputer", on: true)
                 } else {
                     ForEach(recipients.prefix(3), id: \.self) { SkyChip(text: $0, icon: "building.2.fill") }
                 }
@@ -125,7 +125,7 @@ struct PermissionsArt: View {
                         .offset(x: 7, y: -7)
                 }
                 .shadow(color: .black.opacity(0.14), radius: 10, y: 5)
-            Text(word).font(.system(size: 13, weight: .bold)).foregroundStyle(paperInk)
+            Text(L(word)).font(.system(size: 13, weight: .bold)).foregroundStyle(paperInk)
                 .padding(.horizontal, 9).frame(height: 22).background(Capsule().fill(paper.opacity(0.9)))
         }
     }
@@ -171,12 +171,12 @@ struct PracticeStage: View {
                     ForEach([0xFF5F57, 0xFEBC2E, 0x28C840] as [UInt32], id: \.self) {
                         Circle().fill(Color(nsColor: NSColor(hex: $0))).frame(width: 9, height: 9)
                     }
-                    Text("Practice: Directory").font(.system(size: 13, weight: .semibold)).foregroundStyle(paperInk).padding(.leading, 8)
+                    Text(L("Practice: Directory")).font(.system(size: 13, weight: .semibold)).foregroundStyle(paperInk).padding(.leading, 8)
                 }
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(paperInk2)
-                        Text(query.isEmpty ? "Search people" : query).font(.system(size: 13))
+                        Text(L(query.isEmpty ? "Search people" : query)).font(.system(size: 13))
                             .foregroundStyle(query.isEmpty ? paperInk2 : paperInk)
                         Spacer()
                     }
@@ -184,7 +184,7 @@ struct PracticeStage: View {
                     .background(RoundedRectangle(cornerRadius: 7).fill(paper))
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(phase == .clickField || phase == .typing ? orange : paperLine,
                                                                       lineWidth: phase == .clickField || phase == .typing ? 2 : 1))
-                    Text("Search").font(.system(size: 13, weight: .semibold)).foregroundStyle(paperInk)
+                    Text(L("Search")).font(.system(size: 13, weight: .semibold)).foregroundStyle(paperInk)
                         .frame(width: 76, height: 28)
                         .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: NSColor(hex: 0xEEF0F3))))
                         .overlay(RoundedRectangle(cornerRadius: 7).stroke(phase == .pressSearch ? orange : paperLine,
@@ -194,7 +194,7 @@ struct PracticeStage: View {
                     if phase == .done {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(nsColor: NSColor(hex: 0x137A50)))
                     }
-                    Text(result).font(.system(size: 12, design: .monospaced)).foregroundStyle(paperInk2)
+                    Text(L(result)).font(.system(size: 12, design: .monospaced)).foregroundStyle(paperInk2)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 14)
@@ -204,7 +204,7 @@ struct PracticeStage: View {
             .offset(x: Self.card.minX, y: Self.card.minY)
 
             if phase == .asked {
-                Text("\u{201C}Search the directory for Jev\u{201D}")
+                Text(L("\u{201C}Search the directory for Jev\u{201D}"))
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(paperInk)
                     .padding(.horizontal, 12).frame(height: 32)
                     .background(Capsule().fill(paper))
@@ -217,7 +217,7 @@ struct PracticeStage: View {
                 .frame(width: 28, height: 28)
                 .offset(x: target.x - 4, y: target.y - 4)
             if phase.running && phase != .asked {
-                Text(phase.caption).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                Text(L(phase.caption)).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
                     .padding(.horizontal, 10).frame(height: 26)
                     .background(Capsule().fill(orange))
                     .fixedSize()

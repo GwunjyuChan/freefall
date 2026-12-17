@@ -353,7 +353,7 @@ public final class DrawOverlayController {
     }
 
     func menu(for id: String, event: NSEvent, in panel: DrawPanel) {
-        let m = NSMenu(title: "Drawing")
+        let m = NSMenu(title: L("Drawing"))
         m.addItem(BlockMenuItem("Erase this drawing") { [weak self] in self?.store.dismiss(id: id) })
         if let w = store.items.first(where: { $0.id == id })?.window {
             m.addItem(BlockMenuItem("Erase drawings in this window") { [weak self] in self?.store.dismiss(window: w, byUser: true) })
@@ -472,7 +472,7 @@ final class BlockMenuItem: NSMenuItem {
     let block: () -> Void
     init(_ title: String, _ block: @escaping () -> Void) {
         self.block = block
-        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        super.init(title: L(title), action: #selector(run), keyEquivalent: "")
         target = self
     }
 

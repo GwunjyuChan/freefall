@@ -128,11 +128,14 @@ public enum Disclosure {
     }
 
     /// "OpenAI", "OpenAI and Google", "OpenRouter, Google and OpenAI".
-    public static func list(_ names: [String]) -> String {
+    public static func list(_ names: [String], language: UILanguage = UIText.language) -> String {
         switch names.count {
         case 0: return ""
         case 1: return names[0]
-        default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+        default:
+            // Names stay as they are; only the joining words follow the display language.
+            let zh = language == .chinese
+            return names.dropLast().joined(separator: zh ? "、" : ", ") + (zh ? " 和 " : " and ") + names[names.count - 1]
         }
     }
 

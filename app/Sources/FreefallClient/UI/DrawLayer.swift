@@ -383,7 +383,7 @@ struct CardButton: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: symbol).font(.system(size: 10, weight: .bold))
-            if let title { Text(title).font(Theme.Typography.caption) }
+            if let title { Text(L(title)).font(Theme.Typography.caption) }
         }
         .foregroundStyle(Theme.Palette.ink2)
         .padding(.horizontal, title == nil ? 6 : 8)
@@ -392,9 +392,9 @@ struct CardButton: View {
         .contentShape(Capsule())
         .onHover { hover = $0 }
         .onTapGesture(perform: action)
-        .help(help)
+        .help(L(help))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(help)
+        .accessibilityLabel(L(help))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, action)
     }
@@ -417,7 +417,7 @@ struct NoteCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Freefall note: \(text)")
+        .accessibilityLabel(L("Freefall note: \(text)"))
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
         .overlay(alignment: .leading) {
@@ -466,7 +466,7 @@ struct AnswerCard: View {
         // Belt and braces with attributed(): no URL ever opens from the card.
         .environment(\.openURL, OpenURLAction { _ in .discarded })
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Freefall's answer")
+        .accessibilityLabel(L("Freefall's answer"))
     }
 
     var blocks: some View {
