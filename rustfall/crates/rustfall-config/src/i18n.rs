@@ -96,6 +96,27 @@ pub const CATALOG: &[(&str, &str)] = &[
         "No key for {vendor}. Add it in Settings > Models, or set {env}.",
         "没有 {vendor} 的密钥。请在 Settings > Models 中添加，或设置环境变量 {env}。",
     ),
+    // ChatGPT plan (Codex CLI)
+    (
+        "the Codex CLI is not signed in. Run `codex login` in Terminal and choose Sign in with ChatGPT.",
+        "Codex CLI 还没有登录。请在终端里运行 `codex login`，然后选择 Sign in with ChatGPT。",
+    ),
+    (
+        "Freefall could not find a trusted Codex CLI. Install it yourself (see developers.openai.com/codex), run \
+         `codex login`, or set codex_bin / FREEFALL_CODEX_BIN to its absolute path.",
+        "Freefall 找不到可信的 Codex CLI。请自行安装（见 developers.openai.com/codex），运行 `codex login`，或把 \
+         codex_bin / FREEFALL_CODEX_BIN 设为它的绝对路径。",
+    ),
+    ("the Codex turn took longer than {n} s", "Codex 这一轮用了超过 {n} 秒"),
+    (
+        "the Codex CLI stopped mid-turn: {why}",
+        "Codex CLI 在这一轮中途停止了：{why}",
+    ),
+    ("the Codex CLI stopped mid-turn", "Codex CLI 在这一轮中途停止了"),
+    (
+        "Codex started a {kind} step, which Freefall does not allow; the step was stopped",
+        "Codex 开始了一个 {kind} 步骤，Freefall 不允许这样做；这一步已停止",
+    ),
     // model catalogs
     (
         "could not fetch the {vendor} catalog ({reason}) and there is no cached copy",

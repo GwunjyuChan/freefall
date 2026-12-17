@@ -478,7 +478,14 @@ async fn run(
     };
     let (name, format, space) = (
         p.name(),
-        p.format().map_or("scripted", |f| f.as_str()),
+        p.format().map_or(
+            if p.name().starts_with("chatgpt:") {
+                "Codex CLI"
+            } else {
+                "scripted"
+            },
+            |f| f.as_str(),
+        ),
         p.coordinate_space().as_str(),
     );
     let (w, h) = (o.frame.width, o.frame.height);
@@ -678,7 +685,14 @@ async fn doctor(
         "{}{} ({})",
         t("provider: ", "模型："),
         p.name(),
-        p.format().map_or("scripted", |f| f.as_str())
+        p.format().map_or(
+            if matches!(vendor.as_str(), "chatgpt" | "codex") {
+                "Codex CLI"
+            } else {
+                "scripted"
+            },
+            |f| f.as_str()
+        )
     );
     if !p.base_url().is_empty() {
         println!("{}{}", t("base URL: ", "接口地址："), p.base_url());
@@ -707,12 +721,34 @@ async fn doctor(
         }
     }
     println!("{}{}", t("coordinates: ", "坐标系："), p.coordinate_space().as_str());
+    // Local status commands only: nothing is sent anywhere.
+    let selected = Config {
+        provider: spec.clone(),
+        ..cfg.clone()
+    };
+    let (line, fix) = rustfall_llm::chatgpt::plan_check(&selected, env).await;
+    println!("{}{line}", t("ChatGPT plan: ", "ChatGPT 订阅："));
+    if let Some(fix) = fix {
+        println!("{}{}", t("  fix: ", "  修复："), lang.tr(&fix));
+    }
+    println!(
+        "{}",
+        t(
+            "Agent CLIs signed in on this computer (their own status command only):",
+            "这台电脑上已登录的代理 CLI（只运行它们自己的状态命令）："
+        )
+    );
+    let home = rustfall_llm::chatgpt::trust::home(env);
+    let found = rustfall_llm::accounts::detect(&cfg.codex_bin, env, &home, rustfall_llm::accounts::TIMEOUT).await;
+    for line in rustfall_llm::accounts::summary(&found) {
+        println!("  {line}");
+    }
     if offline {
         return Ok(ExitCode::SUCCESS);
     }
     let r = rustfall_llm::probe::probe(p.as_ref()).await;
     if let Some(err) = r.error {
-        println!("{}{err}", t("model: FAIL ", "模型：失败 "));
+        println!("{}{}", t("model: FAIL ", "模型：失败 "), lang.tr(&err));
         return Ok(ExitCode::FAILURE);
     }
     let first = r.first_token.map_or("-".into(), ms);

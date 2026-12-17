@@ -6,24 +6,20 @@ use rustfall_config::{Config, Env, WireFormat, split_spec};
 use crate::adapters::fake::FakeProvider;
 use crate::adapters::gemini::default_thinking;
 use crate::adapters::{ChatQuirks, HttpProvider};
+use crate::chatgpt::ChatGptProvider;
 use crate::{CoordinateSpace, Provider, ProviderError, model_space};
 
 pub const OLLAMA_PORT: u16 = 11434;
 
 /// Vendors of the Python brain that Rustfall does not speak yet.
-const NOT_PORTED: &[&str] = &[
-    "openai-realtime",
-    "realtime",
-    "gemini-live",
-    "gemini-computer-use",
-    "chatgpt",
-    "codex",
-];
+const NOT_PORTED: &[&str] = &["openai-realtime", "realtime", "gemini-live", "gemini-computer-use"];
 
 /// Every vendor name `get_provider` takes, built in.
 pub const VENDORS: &[&str] = &[
     "anthropic",
+    "chatgpt",
     "claude",
+    "codex",
     "deepseek",
     "fake",
     "gemini",
@@ -74,6 +70,10 @@ pub fn get_provider(spec: &str, cfg: &Config, env: &dyn Env) -> Result<Box<dyn P
     let (vendor, model) = split_spec(spec);
     if vendor == "fake" {
         return Ok(Box::new(FakeProvider::new(&model)));
+    }
+    if vendor == "chatgpt" || vendor == "codex" {
+        // chatgpt: = Codex's default model; no key, no base URL.
+        return Ok(Box::new(ChatGptProvider::new(&model, cfg, env)));
     }
     if NOT_PORTED.contains(&vendor.as_str()) {
         return Err(cfg_err(format!(
@@ -222,7 +222,10 @@ mod tests {
         let err = |s: &str| get_provider(s, &cfg, &e).err().unwrap().to_string();
         assert!(err("nope:x").contains("[providers.NAME]"));
         assert!(err("ollama").contains("needs a model"));
-        assert!(err("chatgpt:default").contains("Python brain"));
+        assert!(err("gemini-live:x").contains("Python brain"));
+        // The ChatGPT plan needs no model and no key.
+        assert_eq!(get_provider("chatgpt:", &cfg, &e).unwrap().name(), "chatgpt:default");
+        assert_eq!(get_provider("codex:gpt-6", &cfg, &e).unwrap().name(), "chatgpt:gpt-6");
         let bad = env(&[("FREEFALL_OLLAMA_BASE_URL", "http://10.0.0.5:11434/v1")]);
         assert!(
             get_provider("ollama:x", &cfg, &bad)

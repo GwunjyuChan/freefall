@@ -198,6 +198,12 @@ pub struct Config {
     /// "dexter:ws://host:port/ws".
     pub pointer: String,
     pub dexter_url: String,
+    /// ChatGPT plan (provider `chatgpt:`): the user's own Codex CLI. "" =
+    /// find a trusted `codex` in the usual install folders, then absolute
+    /// PATH folders; else an absolute path. Never set by ./freefall.toml.
+    pub codex_bin: String,
+    /// Reasoning effort per Codex planner turn; "" = the model's default.
+    pub codex_effort: String,
     pub pointer_max_seconds: f64,
     /// When the screen does not show the effect, Dexter presses again. Cap it.
     pub pointer_max_presses: u32,
@@ -261,6 +267,8 @@ impl Default for Config {
             providers: BTreeMap::new(),
             pointer: String::new(),
             dexter_url: String::new(),
+            codex_bin: String::new(),
+            codex_effort: "low".into(),
             pointer_max_seconds: 20.0,
             pointer_max_presses: 2,
             pointer_guard_box: String::new(),
@@ -276,6 +284,11 @@ impl Default for Config {
 /// the process environment.
 pub trait Env {
     fn get(&self, name: &str) -> Option<String>;
+    /// Every variable name (for a trimmed child environment that keeps
+    /// whole families such as `LC_*`). Empty when unknown.
+    fn names(&self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 pub struct ProcessEnv;
@@ -284,11 +297,17 @@ impl Env for ProcessEnv {
     fn get(&self, name: &str) -> Option<String> {
         std::env::var(name).ok()
     }
+    fn names(&self) -> Vec<String> {
+        std::env::vars_os().filter_map(|(k, _)| k.into_string().ok()).collect()
+    }
 }
 
 impl Env for BTreeMap<String, String> {
     fn get(&self, name: &str) -> Option<String> {
         BTreeMap::get(self, name).cloned()
+    }
+    fn names(&self) -> Vec<String> {
+        self.keys().cloned().collect()
     }
 }
 
@@ -625,6 +644,8 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "confirmations" => cfg.confirmations = as_bool(&key, value)?,
             "pointer" => cfg.pointer = as_str(&key, value)?,
             "dexter_url" => cfg.dexter_url = as_str(&key, value)?,
+            "codex_bin" => cfg.codex_bin = as_str(&key, value)?,
+            "codex_effort" => cfg.codex_effort = as_str(&key, value)?,
             "pointer_max_seconds" => cfg.pointer_max_seconds = as_float(&key, value)?,
             "pointer_max_presses" => cfg.pointer_max_presses = as_uint(&key, value)? as u32,
             "pointer_guard_box" => cfg.pointer_guard_box = as_str(&key, value)?,
@@ -828,6 +849,12 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     }
     if let Some(v) = env.get("FREEFALL_STT_LANGUAGE") {
         cfg.stt_language = v;
+    }
+    if let Some(v) = env.get("FREEFALL_CODEX_BIN") {
+        cfg.codex_bin = v;
+    }
+    if let Some(v) = env.get("FREEFALL_CODEX_EFFORT") {
+        cfg.codex_effort = v;
     }
     let float = |name: &str, raw: &str| -> Result<f64, ConfigError> {
         raw.trim()
