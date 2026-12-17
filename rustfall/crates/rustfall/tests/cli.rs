@@ -308,13 +308,19 @@ fn mcp_without_a_brain_says_so() {
 fn speech_model_lines_for_the_app() {
     let home = tempfile::tempdir().unwrap();
     let models = home.path().join("models");
-    let m = |args: &[&str]| {
+    // status and install only look for the file; nothing loads it here.
+    let runtime = home.path().join("libonnxruntime-stand-in");
+    std::fs::write(&runtime, b"").unwrap();
+    let m = |args: &[&str], with_runtime: bool| {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_rustfall"));
         cmd.env_clear();
         for keep in ["SYSTEMROOT", "WINDIR", "PATH", "TEMP", "TMP"] {
             if let Some(v) = std::env::var_os(keep) {
                 cmd.env(keep, v);
             }
+        }
+        if with_runtime {
+            cmd.env("FREEFALL_ONNXRUNTIME", &runtime);
         }
         let out = cmd
             .args(args)
@@ -329,13 +335,12 @@ fn speech_model_lines_for_the_app() {
             String::from_utf8_lossy(&out.stderr).to_string(),
         )
     };
-    let (ok, out, err) = m(&["speech-model", "status"]);
+    let (ok, out, err) = m(&["speech-model", "status"], true);
     assert!(ok, "{err}");
     assert_eq!(
         out,
-        "needs-runtime\nparakeet:v3 missing\ncanary:180m-flash missing\nwhisper:small missing\nwhisper:turbo missing\n"
+        "parakeet:v3 missing\ncanary:180m-flash missing\nwhisper:small missing\nwhisper:turbo missing\n"
     );
-    assert!(err.contains("cannot run in Rustfall yet"), "{err}");
     // Sizes are what status checks: sparse files of the right length.
     let folder = models.join("whisper-small-quantized");
     std::fs::create_dir_all(&folder).unwrap();
@@ -348,17 +353,30 @@ fn speech_model_lines_for_the_app() {
     ] {
         std::fs::File::create(folder.join(name)).unwrap().set_len(size).unwrap();
     }
-    let (_, out, _) = m(&["speech-model", "status"]);
+    let (_, out, _) = m(&["speech-model", "status"], true);
     assert!(out.contains("\nwhisper:small ready\n"), "{out}");
-    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"]);
+    // Without ONNX Runtime nothing can run, so every model is offered again,
+    // and nothing is downloaded.
+    let (ok, out, err) = m(&["speech-model", "status"], false);
+    assert!(
+        ok && out.starts_with("needs-runtime\n") && out.contains("whisper:small missing"),
+        "{out}"
+    );
+    assert!(err.contains("ONNX Runtime"), "{err}");
+    let (ok, out, _) = m(&["speech-model", "install", "whisper:turbo"], false);
+    assert!(
+        !ok && out.starts_with("error On-device speech needs ONNX Runtime"),
+        "{out}"
+    );
+    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"], false);
     assert!(ok && out == "missing\n" && !folder.exists(), "{out}");
-    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"]);
+    let (ok, out, _) = m(&["speech-model", "remove", "whisper:small"], false);
     assert!(ok && out == "missing\n", "{out}");
     // An unusable folder: the reason, in the chosen language, after "error ".
     std::fs::remove_dir(&models).unwrap();
     std::fs::write(&models, b"occupied").unwrap();
-    let (ok, out, _) = m(&["--lang", "zh", "speech-model", "install", "whisper:small"]);
+    let (ok, out, _) = m(&["--lang", "zh", "speech-model", "install", "whisper:small"], true);
     assert!(!ok && out.starts_with("error 无法创建语音模型文件夹："), "{out}");
-    let (ok, _, err) = m(&["speech-model", "install", "parakeet:v9"]);
+    let (ok, _, err) = m(&["speech-model", "install", "parakeet:v9"], true);
     assert!(!ok && err.contains("parakeet:v3"), "{err}");
 }

@@ -57,6 +57,9 @@ libc = "=0.2.191"
 tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake", "connect", "native-tls"] }
 url = "=2.5.9"
 tempfile = "=3.27.0"
+# ONNX Runtime for on-device speech, loaded at run time (no download or link at build time).
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-17"] }
+rustfft = "=6.4.1"
 
 [profile.release]
 lto = true

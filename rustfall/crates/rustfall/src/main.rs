@@ -342,6 +342,16 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
             Err(e) => writeln!(out, "speech-to-text {} is refused: {e}", cfg.stt),
         };
     }
+    if rustfall_voice::stt::is_local_model(&cfg.stt) {
+        // As `freefall serve`: say why push to talk cannot work yet, else
+        // load the model now so the first utterance does not wait.
+        match rustfall_voice::local::problem(&cfg.stt, &ProcessEnv) {
+            Some(why) => {
+                let _ = writeln!(out, "note: push to talk will not work yet. {why}");
+            }
+            None => rustfall_voice::stt::LocalModel::new(&cfg.stt, &cfg.stt_language, &ProcessEnv).preload(),
+        }
+    }
     if let Some(url) = pointer {
         let _ = writeln!(
             out,
