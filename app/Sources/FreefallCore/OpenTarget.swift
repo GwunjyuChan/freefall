@@ -58,8 +58,12 @@ public enum OpenTarget: Equatable, Sendable {
     /// - Parameters:
     ///   - isFolder: true when `path` is an existing plain folder (not a package).
     ///   - list: the entry names of a directory.
+    ///   - aliases: other names of the app at a path, such as its localized
+    ///     display names ("QQ音乐" for QQMusic.app). Asked only when no file
+    ///     name matches, so a plain name never reads any app's bundle.
     public static func resolve(_ name: String, home: String, isFolder: (String) -> Bool,
-                               list: (String) -> [String]) -> OpenTarget? {
+                               list: (String) -> [String],
+                               aliases: (String) -> [String] = { _ in [] }) -> OpenTarget? {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty, !n.contains("\0") else { return nil }
         if n.hasPrefix("/") || n == "~" || n.hasPrefix("~/") {
@@ -77,6 +81,20 @@ public enum OpenTarget: Equatable, Sendable {
         for dir in appDirectories(home: home) {
             if let hit = list(dir).first(where: { $0.lowercased() == want }) { return .app(path: dir + "/" + hit) }
         }
+        let key = aliasKey(n)
+        for dir in appDirectories(home: home) {
+            for entry in list(dir) where entry.lowercased().hasSuffix(".app") {
+                let path = dir + "/" + entry
+                if aliases(path).contains(where: { aliasKey($0) == key }) { return .app(path: path) }
+            }
+        }
         return nil
+    }
+
+    /// Case, spaces and a trailing ".app" do not matter: "QQ 音乐" finds "QQ音乐".
+    static func aliasKey(_ name: String) -> String {
+        var s = name.lowercased().filter { !$0.isWhitespace }
+        if s.hasSuffix(".app") { s.removeLast(4) }
+        return s
     }
 }

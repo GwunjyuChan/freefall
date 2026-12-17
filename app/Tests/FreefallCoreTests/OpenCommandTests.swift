@@ -28,6 +28,25 @@ import Testing
         OpenTarget.resolve(name, home: home, isFolder: { folders.contains($0) }, list: { apps[$0] ?? [] })
     }
 
+    @Test func resolvesAnAppByItsLocalizedName() {
+        let list: [String: [String]] = ["/Applications": ["Safari.app", "QQMusic.app"]]
+        var asked: [String] = []
+        let names: (String) -> [String] = { path in
+            asked.append(path)
+            return path == "/Applications/QQMusic.app" ? ["QQMusic", "QQ音乐"] : ["Safari"]
+        }
+        func find(_ n: String) -> OpenTarget? {
+            OpenTarget.resolve(n, home: home, isFolder: { _ in false }, list: { list[$0] ?? [] }, aliases: names)
+        }
+        #expect(find("QQ音乐") == .app(path: "/Applications/QQMusic.app"))
+        #expect(find("qq 音乐") == .app(path: "/Applications/QQMusic.app"))
+        #expect(find("QQ音乐.app") == .app(path: "/Applications/QQMusic.app"))
+        #expect(find("网易云音乐") == nil)
+        asked = []
+        #expect(find("safari") == .app(path: "/Applications/Safari.app"))
+        #expect(asked.isEmpty)  // a file name match reads no bundle
+    }
+
     @Test func resolvesFoldersAndApps() {
         #expect(resolve("downloads") == .folder(path: "/Homes/me/Downloads"))
         #expect(resolve("Desktop") == .folder(path: "/Homes/me/Desktop"))
