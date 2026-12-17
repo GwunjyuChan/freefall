@@ -20,6 +20,10 @@ use freefall_client_core::transport::{Transport, WsTransport};
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cmd {
     Text(String),
+    /// Push to talk: a chunk of PCM16 24 kHz mono.
+    Audio(Vec<u8>),
+    /// The user let go of the talk key.
+    AudioEnd,
     /// Stop everything now (the same as Esc twice).
     Stop,
     /// End the session quietly (settings changed, app quits).
@@ -119,23 +123,34 @@ pub fn drive<T: Transport>(c: &mut Client<T>, cmds: &Receiver<Cmd>, events: &Sen
     let mut busy = false;
     let (mut said, mut labels) = (c.said.len(), c.labels.len());
     loop {
-        match cmds.try_recv() {
-            Ok(Cmd::Text(text)) => {
-                c.capture_once()?;
-                last_frame = Instant::now();
-                c.send_text(&text)?;
-                busy = true;
-            }
-            Ok(Cmd::Stop) => {
-                for e in escape_twice() {
-                    c.on_user_event(e)?;
+        // Every command waiting, so push-to-talk audio never falls behind.
+        loop {
+            match cmds.try_recv() {
+                Ok(Cmd::Text(text)) => {
+                    c.capture_once()?;
+                    last_frame = Instant::now();
+                    c.send_text(&text)?;
+                    busy = true;
                 }
+                Ok(Cmd::Audio(pcm)) => c.send_audio(&pcm)?,
+                Ok(Cmd::AudioEnd) => {
+                    // A fresh frame first: the spoken task plans on it.
+                    c.capture_once()?;
+                    last_frame = Instant::now();
+                    c.end_audio()?;
+                    busy = true;
+                }
+                Ok(Cmd::Stop) => {
+                    for e in escape_twice() {
+                        c.on_user_event(e)?;
+                    }
+                }
+                Ok(Cmd::Close) | Err(TryRecvError::Disconnected) => {
+                    c.release_input();
+                    return Ok(false);
+                }
+                Err(TryRecvError::Empty) => break,
             }
-            Ok(Cmd::Close) | Err(TryRecvError::Disconnected) => {
-                c.release_input();
-                return Ok(false);
-            }
-            Err(TryRecvError::Empty) => {}
         }
         c.poll_user()?;
         if c.stopped() {
@@ -179,6 +194,7 @@ pub fn drive<T: Transport>(c: &mut Client<T>, cmds: &Receiver<Cmd>, events: &Sen
 mod tests {
     use super::*;
     use freefall_client_core::fakes;
+    use freefall_client_core::media::{self, MediaKind};
     use freefall_client_core::transport::{Incoming, mem_pair};
     use std::sync::mpsc::channel;
 
@@ -236,6 +252,43 @@ mod tests {
         assert!(all.contains("\"ui_language\":\"zh-Hans\""), "{all}");
         assert!(all.contains("open notes"));
         assert!(all.contains("computer.input.nack"));
+    }
+
+    #[test]
+    fn push_to_talk_sends_audio_frames_then_the_end_event() {
+        let (client_end, mut brain) = mem_pair();
+        brain.send_text(created()).unwrap();
+        let mut c = Client::new(
+            ClientConfig::new("freefall-macos/0.1"),
+            client_end,
+            fakes::backends(None).0,
+        );
+        c.start(Duration::from_secs(1)).unwrap();
+        let (cmd_tx, cmd_rx) = channel();
+        let (ev_tx, _ev_rx) = channel();
+        cmd_tx.send(Cmd::Audio(vec![1, 0, 2, 0])).unwrap();
+        cmd_tx.send(Cmd::Audio(vec![3, 0])).unwrap();
+        cmd_tx.send(Cmd::AudioEnd).unwrap();
+        cmd_tx.send(Cmd::Close).unwrap();
+        assert_eq!(drive(&mut c, &cmd_rx, &ev_tx), Ok(false));
+        let mut audio = Vec::new();
+        let mut end_after_audio = false;
+        while let Ok(Some(m)) = brain.recv(Duration::from_millis(50)) {
+            match m {
+                Incoming::Binary(b) => {
+                    let (kind, _, seq, payload) = media::decode(&b).unwrap();
+                    if kind == MediaKind::AudioIn {
+                        audio.push((seq, payload.to_vec()));
+                    }
+                }
+                Incoming::Text(t) if t.contains("input.audio.end") => end_after_audio = audio.len() == 2,
+                Incoming::Text(_) => {}
+                Incoming::Closed => break,
+            }
+        }
+        assert_eq!(audio, vec![(1, vec![1, 0, 2, 0]), (2, vec![3, 0])]);
+        assert!(end_after_audio, "input.audio.end follows the audio");
+        assert!(c.send_audio(&[1]).is_err(), "half a sample");
     }
 
     #[test]

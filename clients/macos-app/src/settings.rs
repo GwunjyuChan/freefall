@@ -147,6 +147,12 @@ pub struct Settings {
     pub language: LangChoice,
     /// A brain the user runs themselves (`ws://…`); empty: the app starts its own.
     pub brain_url: String,
+    /// The hold-to-talk shortcut ("ctrl+space"); empty: picked for this Mac.
+    pub talk: String,
+    /// Speech to text for push to talk (`--stt`); empty: the brain's default.
+    pub stt: String,
+    /// The permission guide was shown once.
+    pub onboarded: bool,
 }
 
 impl Default for Settings {
@@ -159,6 +165,9 @@ impl Default for Settings {
             private_app: String::new(),
             language: LangChoice::System,
             brain_url: String::new(),
+            talk: String::new(),
+            stt: String::new(),
+            onboarded: false,
         }
     }
 }
@@ -182,6 +191,15 @@ pub fn check_model(model: &str) -> Result<String, crate::i18n::Text> {
         return Err(crate::i18n::Text::BadModel);
     }
     Ok(m.to_string())
+}
+
+/// A speech model spec for `--stt`: empty (the brain's default) or one word.
+pub fn check_stt(spec: &str) -> Result<String, crate::i18n::Text> {
+    let s = spec.trim();
+    if s.starts_with('-') || s.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(crate::i18n::Text::BadSpeech);
+    }
+    Ok(s.to_string())
 }
 
 pub fn check_base_url(url: &str) -> Result<String, crate::i18n::Text> {

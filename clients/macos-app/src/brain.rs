@@ -45,7 +45,7 @@ pub fn find(
 /// `rustfall serve` arguments. The provider spec is one argument and was
 /// checked (no flag, no whitespace) when the user set it.
 pub fn serve_args(settings: &Settings) -> Vec<String> {
-    vec![
+    let mut args = vec![
         "serve".into(),
         "--host".into(),
         "127.0.0.1".into(),
@@ -54,7 +54,12 @@ pub fn serve_args(settings: &Settings) -> Vec<String> {
         "--provider".into(),
         settings.provider_spec(),
         "--exit-with-stdin".into(),
-    ]
+    ];
+    let stt = settings.stt.trim();
+    if !stt.is_empty() {
+        args.extend(["--stt".to_string(), stt.to_string()]);
+    }
+    args
 }
 
 pub fn parse_port(line: &str) -> Option<u16> {

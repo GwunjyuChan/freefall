@@ -169,6 +169,16 @@ fn ansi(key: &str) -> Option<u16> {
     CODES.iter().find(|(n, _)| *n == key).map(|(_, c)| *c)
 }
 
+/// The ANSI key code of a key name or alias ("space", "k", "esc"), any case.
+pub fn code_of(key: &str) -> Option<u16> {
+    ansi(&canonical(key))
+}
+
+/// The key name of an ANSI key code ("space", "k"), the first name listed.
+pub fn name_of(code: u16) -> Option<&'static str> {
+    CODES.iter().find(|(_, c)| *c == code).map(|(n, _)| *n)
+}
+
 /// Character to stroke on the user's layout (lowercase keys). Empty means
 /// "ANSI positions only".
 #[derive(Debug, Clone, Default, PartialEq)]
