@@ -164,9 +164,12 @@ public enum BrainLaunch {
     public struct Install: Codable, Equatable, Sendable {
         public var python: String?
         public var root: String?
-        public init(python: String? = nil, root: String? = nil) {
+        /// The Rustfall brain binary `scripts/install.sh` built, when it did.
+        public var rustfall: String?
+        public init(python: String? = nil, root: String? = nil, rustfall: String? = nil) {
             self.python = python
             self.root = root
+            self.rustfall = rustfall
         }
     }
 
@@ -175,6 +178,20 @@ public enum BrainLaunch {
         public var arguments: [String]
         /// True for the brain shipped inside Freefall.app (the DMG build).
         public var bundled = false
+        /// True for the Rustfall brain: a native binary that takes the
+        /// subcommand directly (no interpreter flags, no `-m freefall.cli`).
+        public var native = false
+    }
+
+    /// The Rustfall brain shipped inside Freefall.app by scripts/build_dmg.sh,
+    /// with ONNX Runtime next to it.
+    public static func bundledRustfall(bundlePath: String) -> String {
+        bundlePath + "/" + bundledBrainDir + "/rustfall"
+    }
+
+    /// `python -m freefall.cli ARGS` becomes `rustfall ARGS`.
+    public static func nativeArguments(_ pythonArguments: [String]) -> [String] {
+        Array(pythonArguments.starts(with: ["-m", "freefall.cli"]) ? pythonArguments.dropFirst(2) : pythonArguments[...])
     }
 
     /// The brain shipped inside Freefall.app by scripts/build_dmg.sh: a
@@ -250,9 +267,10 @@ public enum BrainLaunch {
         public static func staysLocal(brainReported: Bool?) -> Bool { brainReported == true }
     }
 
-    /// Pick the command: the brain bundled in the app (DMG build), then the
-    /// recorded venv Python, then the venv next to the app, then `uv run` in
-    /// the repo. `exists` is injected for tests.
+    /// Pick the command: the brain bundled in the app (DMG build: Rustfall,
+    /// or an older build's Python), then the Rustfall binary scripts/install.sh
+    /// recorded, then the recorded venv Python, then the venv next to the app,
+    /// then `uv run` in the repo. `exists` is injected for tests.
     public static func command(install: Install?, bundlePath: String, uvCandidates: [String],
                                host: String, port: Int, providerSpec: String, extraArguments: [String] = [],
                                exists: (String) -> Bool) throws -> Command {
@@ -275,6 +293,13 @@ public enum BrainLaunch {
     public static func pythonCommand(_ pythonArguments: [String], install: Install?, bundlePath: String,
                                      uvCandidates: [String], exists: (String) -> Bool) throws -> Command {
         let cli = pythonArguments
+        let rustfall = bundledRustfall(bundlePath: bundlePath)
+        if exists(rustfall) {
+            return Command(executable: rustfall, arguments: nativeArguments(cli), bundled: true, native: true)
+        }
+        if let built = install?.rustfall, exists(built) {
+            return Command(executable: built, arguments: nativeArguments(cli), native: true)
+        }
         let bundled = bundledPython(bundlePath: bundlePath)
         if exists(bundled) {
             return Command(executable: bundled, arguments: bundledFlags + cli, bundled: true)
@@ -300,7 +325,7 @@ public enum BrainLaunch {
     public static func explain(logTail: String, port: Int, bundled: Bool = false) -> String {
         let t = logTail
         if bundled && (t.contains("No module named") || t.contains("ModuleNotFoundError")
-            || t.contains("Library not loaded") || t.contains("code signature")) {
+            || t.contains("Library not loaded") || t.contains("code signature") || t.contains("Killed: 9")) {
             return "Freefall's built-in brain is damaged. Download Freefall again and replace the app."
         }
         if t.contains("No module named") || t.contains("ModuleNotFoundError") {

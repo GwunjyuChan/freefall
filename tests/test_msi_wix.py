@@ -14,7 +14,7 @@ def test_wix_cache_follows_the_requested_version(tmp_path):
     build = script.read_text(encoding="utf-8")
     # Run just the tool selection. The fake installer records the version
     # as plain text instead of downloading or executing any binaries.
-    setup = build[build.index('Write-Host "4/4 MSI') : build.index("$Msi = ")]
+    setup = build[build.index('Write-Host "3/3 MSI') : build.index("$Msi = ")]
     old = tmp_path / "tools/wix.exe"
     old.parent.mkdir()
     old.write_text("previous", encoding="ascii")

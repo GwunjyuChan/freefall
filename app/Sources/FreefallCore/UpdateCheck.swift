@@ -192,6 +192,8 @@ public enum UpdateCheck {
         public var executable: String
         public var prefix: [String]  // interpreter flags or `uv run ... python`
         public var environment: [String: String]
+        /// The Rustfall brain: `-m freefall.cli` is dropped from each command.
+        public var native = false
         public init(executable: String, prefix: [String], environment: [String: String] = ProcessInfo.processInfo.environment) {
             self.executable = executable
             self.prefix = prefix
@@ -200,6 +202,11 @@ public enum UpdateCheck {
 
         /// From BrainLaunch's interpreter search: `-I` keeps the user's Python setup out.
         public init(command: BrainLaunch.Command, environment: [String: String] = ProcessInfo.processInfo.environment) {
+            if command.native {
+                self.init(executable: command.executable, prefix: [], environment: environment)
+                native = true
+                return
+            }
             let python = command.arguments.prefix { $0 != "-m" }
             var flags = Array(python)
             if !flags.contains("-I") && command.arguments.first != "run" { flags.insert("-I", at: 0) }
@@ -210,7 +217,7 @@ public enum UpdateCheck {
                         progress: @escaping (Int64, Int64) -> Void = { _, _ in }) -> Data? {
             let p = Process()
             p.executableURL = URL(fileURLWithPath: executable)
-            p.arguments = prefix + arguments
+            p.arguments = prefix + (native ? BrainLaunch.nativeArguments(arguments) : arguments)
             var env = environment
             env["PYTHONUNBUFFERED"] = "1"
             p.environment = env

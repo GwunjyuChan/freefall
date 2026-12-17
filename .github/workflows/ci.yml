@@ -154,7 +154,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb at-spi2-core dbus dbus-x11 \
-            python3-gi gir1.2-gtk-3.0 libpipewire-0.3-dev clang
+            python3-gi gir1.2-gtk-3.0 libpipewire-0.3-dev clang libssl-dev
       - name: Install the brain for the client run
         run: |
           python -m pip install --disable-pip-version-check -e ".[dev]"
@@ -167,7 +167,7 @@ jobs:
         run: clients/linux/scripts/e2e.sh
       - name: Wayland capture build (PipeWire)
         run: cargo build --locked --manifest-path clients/Cargo.toml -p freefall-linux --features pipewire
-      - name: AppImage with the bundled brain (built, never uploaded)
+      - name: AppImage with the Rustfall brain (built, never uploaded)
         run: clients/linux/packaging/build-appimage.sh
 
   swift:
@@ -276,13 +276,11 @@ jobs:
           allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, PSF-2.0, Python-2.0, Unicode-3.0, Unlicense, 0BSD, Zlib, CC0-1.0, IJG
           comment-summary-in-pr: never
 
-  # Build only, never published: needs the standalone Python archive and its
-  # SHA-256 as repository variables (FREEFALL_PY_URL, FREEFALL_PY_SHA256).
+  # Build only, never published: the client and the Rustfall brain in one MSI.
   msi:
     name: msi
     runs-on: windows-latest
-    timeout-minutes: 30
-    if: vars.FREEFALL_PY_URL != '' && vars.FREEFALL_PY_SHA256 != ''
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -294,7 +292,9 @@ jobs:
           rustup default "$RUST_TOOLCHAIN"
       - name: Build the MSI
         shell: pwsh
-        env:
-          PY_URL: ${{ vars.FREEFALL_PY_URL }}
-          PY_SHA256: ${{ vars.FREEFALL_PY_SHA256 }}
-        run: clients/windows/packaging/build-msi.ps1 -PythonUrl "$env:PY_URL" -PythonSha256 "$env:PY_SHA256"
+        run: clients/windows/packaging/build-msi.ps1
+      - name: The bundled brain starts
+        shell: pwsh
+        run: |
+          clients/windows/packaging/out/stage/brain/rustfall.exe --version
+          if ($LASTEXITCODE -ne 0) { throw "the bundled brain did not run" }

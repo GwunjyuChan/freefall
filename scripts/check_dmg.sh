@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prove a Freefall.dmg works on this Mac without any outside Python:
+# Prove a Freefall.dmg works on this Mac without any outside Python or Rust:
 # mount it read-only, run the app's own self-test from the mounted volume with
 # a PATH that has no Homebrew, pyenv, uv or system Python, and check that the
 # app started its bundled brain, picked the Demo model and finished a dry run.
@@ -30,8 +30,9 @@ echo "== mount $DMG (read-only)"
 hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$DMG"
 trap 'hdiutil detach -quiet "$MNT" 2>/dev/null || hdiutil detach -quiet -force "$MNT" 2>/dev/null || true' EXIT INT TERM
 APP="$MNT/Freefall.app"
-PY="$APP/Contents/Resources/brain/python/bin/python3"
-[ -x "$PY" ] || fail "no bundled brain at $PY"
+BRAIN="$APP/Contents/Resources/brain/rustfall"
+[ -x "$BRAIN" ] || fail "no bundled brain at $BRAIN"
+[ -f "$APP/Contents/Resources/brain/libonnxruntime.dylib" ] || fail "no ONNX Runtime next to the brain"
 codesign --verify --strict --deep "$APP" || fail "the app's signature does not verify"
 echo "   signature ok: $(codesign -dv "$APP" 2>&1 | grep -E '^(Authority|Signature)=' | head -1)"
 echo "   runtime flags: $(codesign -dv "$APP" 2>&1 | grep -o 'flags=[^ ]*' | head -1)"
@@ -46,23 +47,12 @@ echo "== no build paths inside the app (the build root anywhere, the home folder
 HOME_P="$(cd "$HOME" && pwd -P)"
 LEAKS="$(grep -r -l -a -F -e "$ROOT" "$APP" 2>/dev/null | head -5 || true)"
 [ -z "$LEAKS" ] || fail "the build root inside the app (strip or rebuild): $LEAKS"
-# The home folder is checked in the files we build, as dmg_brain.py does: not
-# in the bundled runtime's prebuilt PyPI wheels, built on their makers'
-# machines (on GitHub's macOS runners every build has the same home folder,
-# theirs and ours). The brain's own package and dist-info inside it are checked on
-# their own, and must be there. find -prune: grep's --exclude-dir matches
-# folder names anywhere, not this one path.
-RUNTIME="$APP/Contents/Resources/brain/python"
-OWN_PKG=""
-OWN_DIST=""
-for d in "$RUNTIME"/lib/python3*/site-packages/freefall; do [ -d "$d" ] && OWN_PKG="$d"; done
-for d in "$RUNTIME"/lib/python3*/site-packages/freefall-*.dist-info; do [ -d "$d" ] && OWN_DIST="$d"; done
-[ -n "$OWN_PKG" ] || fail "no brain package (site-packages/freefall) inside the app"
-[ -n "$OWN_DIST" ] || fail "no freefall dist-info in the app's site-packages"
-LEAKS="$({
-  find "$APP" -path "$RUNTIME" -prune -o -type f -exec grep -l -a -F -e "$HOME" -e "$HOME_P" {} +
-  grep -r -l -a -F -e "$HOME" -e "$HOME_P" "$OWN_PKG" "$OWN_DIST"
-} 2>/dev/null | head -5 || true)"
+# The home folder is checked in the files we build, as dmg_brain.py does:
+# everything but ONNX Runtime, built by Microsoft (on GitHub's macOS runners
+# every build has the same home folder, theirs and ours).
+ORT_DIR="$APP/Contents/Resources/brain"
+LEAKS="$(find "$APP" -type f ! -path "$ORT_DIR/libonnxruntime.dylib" ! -path "$ORT_DIR/onnxruntime-*" \
+  -exec grep -l -a -F -e "$HOME" -e "$HOME_P" {} + 2>/dev/null | head -5 || true)"
 [ -z "$LEAKS" ] || fail "the home folder inside our own files (strip or rebuild): $LEAKS"
 echo "   none"
 
@@ -86,7 +76,7 @@ DEMO="$(field demo)"
 PROVIDER="$(field provider_spec)"
 EXE="$(field brain_executable)"
 BUNDLED="$(field brain_bundled)"
-LINE="$(grep -m1 '^brain python:' "$OUT/brain.log" || true)"
+LINE="$(grep -m1 '^brain: ' "$OUT/brain.log" || true)"
 echo "   provider:  $PROVIDER"
 echo "   disclosure: dry run asked before accepting it held at the gate (no brain, no session, no frame): $GATE"
 echo "   brain:     $EXE (bundled=$BUNDLED)"
@@ -94,24 +84,24 @@ echo "   brain log: $LINE"
 echo "   dry run:   $DEMO, $(field planned_steps) steps planned in $(field seconds) s (self-test total $((END - START)) s)"
 echo "   said:      $(field said)"
 
-# The brain reports sys.executable as it was launched, which can differ from
-# PY by a symlinked folder on the way (/var and /private/var, a symlinked
+# The brain reports its executable as it was launched, which can differ from
+# BRAIN by a symlinked folder on the way (/var and /private/var, a symlinked
 # checkout). Compare folders resolved on both sides; the file name is kept.
 resolve() {
   d="$(dirname -- "$1")"
   if [ -d "$d" ]; then printf '%s/%s\n' "$(cd "$d" && pwd -P)" "$(basename -- "$1")"; else printf '%s\n' "$1"; fi
 }
-PY_R="$(resolve "$PY")"
-LOGGED="${LINE#brain python: }"
-LOGGED="${LOGGED%% (Python *}"
+BRAIN_R="$(resolve "$BRAIN")"
+LOGGED="${LINE#brain: }"
+LOGGED="${LOGGED%% (rustfall *}"
 
 [ "$PROVIDER" = "fake:demo" ] || fail "onboarding did not reach the Demo model"
 [ "$GATE" = "true" ] || fail "something connected before the disclosure was accepted"
-[ "$BUNDLED" = "true" ] && [ "$(resolve "$EXE")" = "$PY_R" ] || fail "the app did not start its bundled brain"
+[ "$BUNDLED" = "true" ] && [ "$(resolve "$EXE")" = "$BRAIN_R" ] || fail "the app did not start its bundled brain"
 case "$LINE" in
-  "brain python: "*" (Python "*", bundled in Freefall.app)") ;;
-  *) fail "the brain's startup log does not name the bundled interpreter" ;;
+  "brain: "*" (rustfall "*", bundled in Freefall.app)") ;;
+  *) fail "the brain's startup log does not name the bundled brain" ;;
 esac
-[ "$(resolve "$LOGGED")" = "$PY_R" ] || fail "the brain's startup log names another interpreter: $LOGGED"
+[ "$(resolve "$LOGGED")" = "$BRAIN_R" ] || fail "the brain's startup log names another brain: $LOGGED"
 [ "$OK" = "true" ] && [ "$DEMO" = "done" ] || fail "the dry run did not finish: $DEMO"
 echo "PASS ($OUT)"

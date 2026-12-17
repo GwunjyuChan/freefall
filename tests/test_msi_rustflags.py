@@ -21,6 +21,11 @@ def test_msi_restores_rustflags(tmp_path, original, outcome):
     client = tmp_path / "clients/target/release/freefall-windows.exe"
     client.parent.mkdir(parents=True)
     client.write_bytes(b"fixture")
+    brain = tmp_path / "rustfall/target/release/rustfall.exe"
+    brain.parent.mkdir(parents=True)
+    brain.write_bytes(b"brain fixture")
+    (tmp_path / "LICENSE").write_text("license")
+    (script.parent / "freefall-brain.cmd").write_text("@echo off")
     env = dict(os.environ, CARGO_OUTCOME=outcome)
     if original is None:
         env.pop("RUSTFLAGS", None)
@@ -38,10 +43,10 @@ def test_msi_restores_rustflags(tmp_path, original, outcome):
         @{ reason = 'compiler-artifact'; target = @{ name = 'freefall-windows' }; executable = $exe } |
             ConvertTo-Json -Compress
     }
-    function Invoke-WebRequest { throw 'stopped before download' }
-    $expected = @{ success = 'stopped before download'; failure = 'cargo build failed'; throw = 'cannot start cargo' }
+    function Select-String { throw 'stopped before the path check' }
+    $expected = @{ success = 'stopped before the path check'; failure = 'cargo build failed'; throw = 'cannot start cargo' }
     try {
-        & .\clients\windows\packaging\build-msi.ps1 -PythonUrl offline -PythonSha256 ('0' * 64)
+        & .\clients\windows\packaging\build-msi.ps1
     } catch {
         if ($_.Exception.Message -ne $expected[$env:CARGO_OUTCOME]) { throw }
         if ($observed -notlike '*--remap-path-prefix=*=freefall*--remap-path-prefix=*=cargo*') {

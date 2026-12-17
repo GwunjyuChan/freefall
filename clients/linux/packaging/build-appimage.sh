@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build Freefall-x86_64.AppImage: the Linux client plus the brain on a
-# standalone CPython, in one file. Builds only; never uploads or publishes.
+# Build Freefall-x86_64.AppImage: the Linux client plus the Rustfall brain
+# (one native binary), in one file. Builds only; never uploads or publishes.
 #
 #   clients/linux/packaging/build-appimage.sh [--no-pipewire]
 #
 # Linux x86_64 only. Needs: cargo (pinned toolchain), libpipewire-0.3-dev and
-# clang (unless --no-pipewire), curl, sha256sum, tar, file. Every download is
-# pinned and checked against its SHA-256 before use; the brain's Python
-# dependencies are the exact pins in pyproject.toml, wheels only.
+# clang (unless --no-pipewire), libssl-dev, curl, sha256sum, file. Every
+# download is pinned and checked against its SHA-256 before use; the brain's
+# crates are the exact versions in rustfall/Cargo.lock (--locked).
 #
 # Output: .scratch/appimage/Freefall-x86_64.AppImage
 set -euo pipefail
@@ -25,7 +25,6 @@ if [ "$(uname -s)-$(uname -m)" != "Linux-x86_64" ]; then
 fi
 
 # name|url|sha256
-PYTHON="cpython-3.12.16+20261124-x86_64-unknown-linux-gnu-install_only.tar.gz|https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.12.16%2B20261124-x86_64-unknown-linux-gnu-install_only.tar.gz|6774c7f49ee21c1723f7ac91961a5bf9f3ee3ae6e4d82ff58bd358958b546461"
 TOOL="appimagetool-1.9.1-x86_64.AppImage|https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage|ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
 RUNTIME="runtime-20251108-x86_64|https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64|2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
 
@@ -45,7 +44,7 @@ fetch() { # spec -> prints the verified local path
   echo "$CACHE/$name"
 }
 
-echo "1/6 client (release$( [ -n "$FEATURES" ] && echo ', pipewire'))"
+echo "1/5 client (release$( [ -n "$FEATURES" ] && echo ', pipewire'))"
 # No build machine paths in the binary (panic locations, debug strings):
 # the repo, the cargo home and the home directory are remapped. Whichever
 # mapping wins for a path under both, neither real prefix stays.
@@ -56,43 +55,30 @@ export CARGO_TARGET_DIR="$OUT/target"
 # shellcheck disable=SC2086
 cargo build --locked --release --manifest-path "$ROOT/clients/Cargo.toml" -p freefall-linux $FEATURES
 
-echo "2/6 AppDir"
+echo "2/5 brain (rustfall, release)"
+cargo build --locked --release --manifest-path "$ROOT/rustfall/Cargo.toml" -p rustfall
+
+echo "3/5 AppDir"
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin"
 install -m 0755 "$CARGO_TARGET_DIR/release/freefall-linux" "$APPDIR/usr/bin/freefall-linux"
+install -m 0755 "$CARGO_TARGET_DIR/release/rustfall" "$APPDIR/usr/bin/rustfall"
 install -m 0755 "$ROOT/clients/linux/packaging/AppRun" "$APPDIR/AppRun"
 install -m 0644 "$ROOT/clients/linux/packaging/freefall.desktop" "$APPDIR/freefall.desktop"
 install -m 0644 "$ROOT/clients/linux/packaging/freefall.svg" "$APPDIR/freefall.svg"
 
-echo "3/6 standalone CPython"
-tar -xzf "$(fetch "$PYTHON")" -C "$APPDIR"   # extracts python/
+"$APPDIR/usr/bin/rustfall" --version
 
-echo "4/6 brain and its pinned dependencies (wheels only)"
-"$APPDIR/python/bin/python3" -I -m pip install --disable-pip-version-check --no-cache-dir --no-compile \
-  --only-binary ':all:' --no-binary freefall "$ROOT"
-# No microphone package, no tests, no caches in the image.
-find "$APPDIR/python" -name '__pycache__' -type d -prune -exec rm -rf {} +
-# pip records where a local project came from (direct_url.json holds the
-# checkout's file:// URL). Drop it, and its line in RECORD.
-for f in "$APPDIR"/python/lib/python3*/site-packages/*.dist-info/direct_url.json; do
-  [ -e "$f" ] || continue
-  dist=$(dirname "$f")
-  rm -f "$f"
-  sed -i "\#^$(basename "$dist")/direct_url.json,#d" "$dist/RECORD"
-done
-
-echo "5/6 no build machine paths in what we ship"
-SITE=$(echo "$APPDIR"/python/lib/python3*/site-packages)
-OURS=("$APPDIR/usr" "$APPDIR/AppRun" "$APPDIR/freefall.desktop" "$SITE/freefall" "$SITE"/freefall-*.dist-info)
-LEAKS=$(grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "${OURS[@]}" || true)
+echo "4/5 no build machine paths in what we ship"
+LEAKS=$(grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "$APPDIR" || true)
 if [ -n "$LEAKS" ]; then
   echo "build machine paths found in:" >&2
   echo "$LEAKS" >&2
   exit 1
 fi
-echo "clean: no $HOME or $ROOT in the client, the brain or its metadata"
+echo "clean: no $HOME or $ROOT in the client or the brain"
 
-echo "6/6 AppImage"
+echo "5/5 AppImage"
 TOOL_PATH=$(fetch "$TOOL")
 RUNTIME_PATH=$(fetch "$RUNTIME")
 chmod +x "$TOOL_PATH"

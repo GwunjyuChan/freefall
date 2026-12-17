@@ -143,6 +143,19 @@ import Testing
                                                  bundlePath: bundle, uvCandidates: [],
                                                  exists: { ["/r/.venv/bin/python", "/r/pyproject.toml"].contains($0) })
         #expect(UpdateCheck.Runner(command: venv, environment: [:]).prefix == ["-I"])
+        // The Rustfall brain takes the subcommand itself.
+        let native = try BrainLaunch.pythonCommand(UpdateCheck.module, install: nil, bundlePath: bundle, uvCandidates: [],
+                                                   exists: { $0 == BrainLaunch.bundledRustfall(bundlePath: bundle) })
+        let rn = UpdateCheck.Runner(command: native, environment: [:])
+        #expect(rn.prefix == [] && rn.native && rn.executable == BrainLaunch.bundledRustfall(bundlePath: bundle))
+    }
+
+    @Test func aNativeRunnerDropsTheModule() throws {
+        // /bin/echo stands in for the brain: it prints the arguments it got.
+        var r = UpdateCheck.Runner(executable: "/bin/echo", prefix: [], environment: [:])
+        r.native = true
+        let out = try #require(r.run(UpdateCheck.checkArguments(current: "0.2.0"), timeout: 10))
+        #expect(String(decoding: out, as: UTF8.self) == "update check --json --current 0.2.0 --platform macos-arm64\n")
     }
 
     @Test func runnerReadsJSONAndProgressFromAProcess() throws {
