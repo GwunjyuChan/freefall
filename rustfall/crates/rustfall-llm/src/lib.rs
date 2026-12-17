@@ -16,6 +16,7 @@ pub mod catalog;
 pub mod chatgpt;
 pub mod frame;
 pub mod http;
+pub mod keys;
 pub mod models;
 pub mod probe;
 pub mod pyre;

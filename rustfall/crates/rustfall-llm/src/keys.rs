@@ -1,4 +1,7 @@
 //! Key names (src/freefall/act/keys.py): canonical names, aliases, modifiers.
+//! Here rather than in rustfall-brain so model adapters that emit key names
+//! (Gemini Computer Use) can check them; the brain re-exports it as
+//! `commands::keys`.
 //! Generated from the Python tables; macOS virtual key codes kept for the
 //! macOS client (M5).
 
@@ -177,9 +180,14 @@ impl KeyHost {
     }
 }
 
+/// Python's `str.strip()`.
+fn py_strip(s: &str) -> &str {
+    s.trim_matches(|c: char| c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}'))
+}
+
 /// The canonical key name, or None if unknown.
 pub fn normalize_key(name: &str, host: KeyHost) -> Option<String> {
-    let k = super::text::py_strip(name).to_lowercase();
+    let k = py_strip(name).to_lowercase();
     if k.is_empty() {
         return None;
     }
@@ -199,7 +207,7 @@ pub fn normalize_key(name: &str, host: KeyHost) -> Option<String> {
 
 /// "cmd+shift+t" -> ["cmd", "shift", "t"]; None if any key is unknown.
 pub fn parse_combo(combo: &str, host: KeyHost) -> Option<Vec<String>> {
-    let text = super::text::py_strip(combo);
+    let text = py_strip(combo);
     if text == "+" {
         return None;
     }
