@@ -22,6 +22,22 @@ use crate::monitor::ChannelMonitor;
 use crate::target;
 
 pub fn build(mode: Mode, private: Option<&str>) -> Result<Real, String> {
+    let layout = if mode.posts_nothing() {
+        None
+    } else {
+        Some(layout::current())
+    };
+    build_with_layout(mode, private, layout)
+}
+
+/// [`build`] with the keyboard layout read beforehand: Text Input Sources
+/// must be read on the main thread, and an app builds its backends on the
+/// session's thread.
+pub fn build_with_layout(
+    mode: Mode,
+    private: Option<&str>,
+    layout: Option<crate::keys::Layout>,
+) -> Result<Real, String> {
     if !CGPreflightScreenCaptureAccess() {
         // Shows the system prompt the first time; the permission applies on the next start.
         CGRequestScreenCaptureAccess();
@@ -55,7 +71,7 @@ pub fn build(mode: Mode, private: Option<&str>) -> Result<Real, String> {
             mode.as_str()
         ));
     } else {
-        Box::new(input::MacInput::new(layout::current()))
+        Box::new(input::MacInput::new(layout.unwrap_or_default()))
     };
     let (monitor, tx) = ChannelMonitor::new();
     let monitor = tap::start(tx).ok().map(|_| monitor);

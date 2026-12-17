@@ -1,8 +1,9 @@
 # Freefall clients for Windows, Linux and macOS (Rust)
 
-Rust workspace: `core` (shared, OS-neutral), `windows`, `linux`, `macos`.
-The shipping macOS client is still the Swift package in `app/`; `macos` is
-its Rust core (Rustfall M5), which the Rust macOS app (M6) will build on.
+Rust workspace: `core` (shared, OS-neutral), `windows`, `linux`, `macos`,
+`macos-app`. The shipping macOS client is still the Swift package in `app/`;
+`macos` is its Rust core (Rustfall M5) and `macos-app` the Rust menu-bar app
+on top of it (M6, in progress).
 Layout, technology choice and first tasks: `MONOREPO.md`.
 
 ```
@@ -105,6 +106,29 @@ masking, the accessibility walk over a scripted tree, target resolution) is
 unit-tested on Linux; `make check-macos` type-checks and lints the real
 backends from Linux, and CI builds and tests the crate on macOS. The real
 backends have not yet run against a live macOS desktop.
+
+## macOS app (Rust, `macos-app`)
+
+`freefall-app` is a menu-bar app (no Dock icon) on the `macos` crate:
+
+- Starts the Rustfall brain itself (`Contents/Resources/brain/rustfall` in
+  the app, then `~/.freefall/bin/rustfall`, then PATH) on a free loopback
+  port with `--exit-with-stdin`, and keeps one session open. A brain you
+  run yourself can be set as `brain_url` in the settings file.
+- Model menu: Ollama, LM Studio, vLLM or any OpenAI-compatible server, each
+  with its own server address and any model name, or a cloud API (its key
+  from the environment). Changing the model or address restarts the brain.
+- Mode (dry run, Guide, background) and sharing (full screen, or only one
+  app; background needs one shared app).
+- Language: English, 中文, or the system's; the menu switches at once, and
+  the brain gets it as `ui_language` with the next session.
+- Settings: `~/Library/Application Support/Freefall/rust-app.json`.
+
+Everything but the AppKit shell (`mac.rs`) is tested on any OS, including a
+task run end to end against the real Rustfall brain with the scripted model
+(`make e2e-rustfall`). Not yet in the Rust app: the overlay, push to talk,
+onboarding and permission screens, the settings window, Keychain keys,
+packaging and signing (M6b, M6c).
 
 The AppImage bundles the Rustfall brain (`usr/bin/rustfall`, one native
 binary; no Python). The script remaps build paths in both binaries
