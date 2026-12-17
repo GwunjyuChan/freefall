@@ -175,13 +175,31 @@ struct SettingsView: View {
                     Picker("", selection: Binding(get: { state.provider }, set: { name in
                         state.provider = name
                         state.model = BrainLaunch.provider(named: name).defaultModel
+                        baseURLDraft = nil
                         state.brainSettingsChanged()
                     })) {
                         ForEach(BrainLaunch.providers, id: \.name) { Text($0.name).tag($0.name) }
-                    }.labelsHidden().frame(width: 110)
-                    TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 130)
+                    }.labelsHidden().frame(width: 160)
+                    TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 170)
                         .onSubmit { state.brainSettingsChanged() }
                 }
+            }
+            if let server = BrainLaunch.provider(named: state.provider).defaultBaseURL {
+                LabeledContent("Server address") {
+                    TextField(server, text: Binding(get: { baseURLDraft ?? state.baseURL }, set: { baseURLDraft = $0 }))
+                        .font(T.mono).textFieldStyle(.roundedBorder).frame(width: 336)
+                        .onSubmit {
+                            if let draft = baseURLDraft, BrainLaunch.checkBaseURL(draft) != nil {
+                                state.setBaseURL(draft)
+                                baseURLDraft = nil
+                            }
+                        }
+                }
+                if let note = BrainLaunch.baseURLNote(baseURLDraft ?? state.baseURL) {
+                    Text(note).font(T.callout).foregroundStyle(P.ink2)
+                }
+                Text("\(BrainLaunch.provider(named: state.provider).keyHint). Any model name the server offers works; a model that can see images works best. Empty address: \(server). Press Return to apply: Freefall restarts its brain with it.")
+                    .font(T.callout).foregroundStyle(P.ink2)
             }
             ChatGPTPlanRow(state: state)
         }
@@ -203,6 +221,8 @@ struct SettingsView: View {
     }
 
     @ViewState var keyDraft = KeychainDraft()
+    /// The server address being typed; nil shows the saved one.
+    @ViewState var baseURLDraft: String? = nil
     @ViewState var keyAccount = "OPENAI_API_KEY"
 
     var models: some View {

@@ -64,7 +64,7 @@ public enum Disclosure {
         var out: [String] = []
         func add(_ name: String?) { if let name, !out.contains(name) { out.append(name) } }
         add(plannerName(provider: provider, model: model))
-        if BrainLaunch.provider(named: provider).vendor == "ollama" { add(localServer(baseURL: localBaseURL)) }
+        if BrainLaunch.provider(named: provider).local { add(localServer(baseURL: localBaseURL, server: serverName(provider))) }
         if !voiceLocal, let live = liveProvider, let vendor = live.split(separator: ":").first {
             add(company(vendor: String(vendor)))
         }
@@ -83,10 +83,17 @@ public enum Disclosure {
 
     /// The Local model's server when it is not on this Mac ("the Ollama
     /// server at gpu-box.lan"); nil for the default or a loopback address.
-    public static func localServer(baseURL: String?) -> String? {
+    public static func localServer(baseURL: String?, server: String = "Ollama") -> String? {
         guard let raw = baseURL?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
-        guard let host = URL(string: raw)?.host, !host.isEmpty else { return "the Ollama server at \(raw)" }
-        return isLoopback(host: host) ? nil : "the Ollama server at \(host)"
+        guard let host = URL(string: raw)?.host, !host.isEmpty else { return "the \(server) server at \(raw)" }
+        return isLoopback(host: host) ? nil : "the \(server) server at \(host)"
+    }
+
+    /// How a model server is named in "the … server at host": Ollama for the
+    /// Local provider, else the provider's own name.
+    static func serverName(_ provider: String) -> String {
+        let p = BrainLaunch.provider(named: provider)
+        return p.vendor == "ollama" ? "Ollama" : p.name
     }
 
     /// The Ollama base URL the brain the app starts will use: the
@@ -149,7 +156,9 @@ public enum Disclosure {
     /// named as in `recipients`; for the Local model, its server when that is
     /// not on this Mac. nil: they stay on this Mac.
     public static func notesRecipient(provider: String, model: String?, localBaseURL: String?) -> String? {
-        if BrainLaunch.provider(named: provider).vendor == "ollama" { return localServer(baseURL: localBaseURL) }
+        if BrainLaunch.provider(named: provider).local {
+            return localServer(baseURL: localBaseURL, server: serverName(provider))
+        }
         return plannerName(provider: provider, model: model)
     }
 

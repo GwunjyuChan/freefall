@@ -153,6 +153,9 @@ final class AppState: ObservableObject {
     @Published var brainURL: String { didSet { defaults.set(brainURL, forKey: "brainURL") } }
     @Published var provider: String { didSet { defaults.set(provider, forKey: "provider") } }
     @Published var model: String { didSet { defaults.set(model, forKey: "model") } }
+    /// Model server addresses the user set, by brain vendor (`lmstudio`:
+    /// `http://localhost:4321/v1`); a vendor not listed uses its default.
+    @Published var baseURLs: [String: String] { didSet { defaults.set(baseURLs, forKey: "baseURLs") } }
     @Published var driveConsent: Bool { didSet { defaults.set(driveConsent, forKey: "driveConsent"); if !driveConsent && mode == .drive { mode = .background } } }
     /// Ask before sending, deleting, paying or entering credentials (default
     /// on). Off: Freefall never asks. Sent to the brain in session.create.
@@ -382,6 +385,7 @@ final class AppState: ObservableObject {
         brainURL = d.string(forKey: "brainURL") ?? Freefall.defaultBrainURL
         provider = d.string(forKey: "provider") ?? "OpenAI"
         model = d.string(forKey: "model") ?? "gpt-6-luna"
+        baseURLs = d.dictionary(forKey: "baseURLs") as? [String: String] ?? [:]
         driveConsent = d.bool(forKey: "driveConsent")
         confirmRisky = d.object(forKey: "confirmRisky") as? Bool ?? true
         let storedCountdown = d.object(forKey: "countdown") as? Int ?? 3
@@ -471,13 +475,35 @@ final class AppState: ObservableObject {
                               voiceLocal: voiceStaysLocal)
     }
 
-    /// Where the Local (Ollama) model runs, as the brain will read it.
-    var localBaseURL: String? { brainBaseURL(vendor: "ollama") }
+    /// Where the selected model server runs (Ollama for a cloud provider),
+    /// as the brain will read it.
+    var localBaseURL: String? {
+        let p = BrainLaunch.provider(named: provider)
+        return brainBaseURL(vendor: p.local ? p.vendor : "ollama")
+    }
 
-    /// A vendor's custom base URL as the brain will read it (environment, then
-    /// its config file); nil for the company's own API. The onboarding key
-    /// check sends the key there, as the brain will.
+    /// The address set in Settings > Models for the selected model server
+    /// ("" = its default).
+    var baseURL: String { baseURLs[BrainLaunch.provider(named: provider).vendor] ?? "" }
+
+    /// Settings > Models changed the server address: keep it (only a valid
+    /// one) and restart our brain with it.
+    func setBaseURL(_ value: String) {
+        guard let v = BrainLaunch.checkBaseURL(value) else { return }
+        let vendor = BrainLaunch.provider(named: provider).vendor
+        if v.isEmpty { baseURLs[vendor] = nil } else { baseURLs[vendor] = v }
+        brainSettingsChanged()
+    }
+
+    /// Extra environment for the brain the app starts: the server address.
+    var brainEnvironment: [String: String] { BrainLaunch.brainEnvironment(provider: provider, baseURL: baseURL) }
+
+    /// A vendor's custom base URL as the brain will read it (the address set
+    /// in Settings > Models, then the environment, then its config file); nil
+    /// for the company's own API. The onboarding key check sends the key
+    /// there, as the brain will.
     func brainBaseURL(vendor: String) -> String? {
+        if let v = baseURLs[vendor], !v.isEmpty { return v }
         let config = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/freefall/config.toml")
         return Disclosure.baseURL(vendor: vendor, env: ProcessInfo.processInfo.environment,
                                   configText: try? String(contentsOf: config, encoding: .utf8))
@@ -632,7 +658,7 @@ final class AppState: ObservableObject {
         let accounts = self.keyAccountsForBrain
         let read = self.brainKeys
         self.brain.ensure(brainURL: url, providerSpec: self.providerSpec, arguments: self.brainArguments,
-                          keys: { read(accounts) }, done: done)
+                          environment: self.brainEnvironment, keys: { read(accounts) }, done: done)
     }
 
     /// No session can open (the brain did not start, for example after a

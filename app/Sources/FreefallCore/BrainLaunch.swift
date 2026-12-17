@@ -11,8 +11,17 @@ public enum BrainLaunch {
         public let keyAccount: String?  // Keychain account = env var name
         public let defaultModel: String
         public let keyHint: String  // where to get a key, plain words
+        /// A model server the user runs (Ollama, LM Studio, vLLM, any
+        /// OpenAI-compatible server): where it listens unless the user sets
+        /// another address in Settings > Models. nil for cloud providers.
+        public var defaultBaseURL: String? = nil
+        /// A key the server may want but does not need (an OpenAI-compatible
+        /// gateway): saved and handed over like any key, never required.
+        public var optionalKeyAccount: String? = nil
         /// Replays a fixed script without looking at the screen: dry run only.
         public var scripted: Bool { vendor == "fake" }
+        /// A model server with an address the user can change.
+        public var local: Bool { defaultBaseURL != nil }
     }
 
     /// What a change of provider, model or key does to a running setup.
@@ -51,7 +60,17 @@ public enum BrainLaunch {
         Provider(name: "DeepSeek", vendor: "deepseek", keyAccount: "DEEPSEEK_API_KEY",
                  defaultModel: "deepseek-flash", keyHint: "platform.deepseek.com/api_keys"),
         Provider(name: "Local", vendor: "ollama", keyAccount: nil,
-                 defaultModel: "qwen2.5vl:7b", keyHint: "Runs on this Mac with Ollama, no key needed"),
+                 defaultModel: "qwen2.5vl:7b", keyHint: "Runs on this Mac with Ollama, no key needed",
+                 defaultBaseURL: "http://localhost:11434/v1"),
+        Provider(name: "LM Studio", vendor: "lmstudio", keyAccount: nil,
+                 defaultModel: "qwen2.5-vl-7b-instruct", keyHint: "LM Studio's local server (Developer tab), no key needed",
+                 defaultBaseURL: "http://localhost:1234/v1"),
+        Provider(name: "vLLM", vendor: "vllm", keyAccount: nil,
+                 defaultModel: "Qwen/Qwen2.5-VL-7B-Instruct", keyHint: "A vLLM server (vllm serve), no key needed",
+                 defaultBaseURL: "http://localhost:8000/v1"),
+        Provider(name: "OpenAI-compatible", vendor: "openai-compatible", keyAccount: nil,
+                 defaultModel: "local-model", keyHint: "Any server with an OpenAI-style /v1 API; a key only if it asks for one",
+                 defaultBaseURL: "http://localhost:8000/v1", optionalKeyAccount: "OPENAI_COMPATIBLE_API_KEY"),
         Provider(name: ChatGPTPlan.providerName, vendor: "chatgpt", keyAccount: nil,
                  defaultModel: "default", keyHint: "Uses your own Codex CLI (codex login), no API key"),
         Provider(name: "Demo", vendor: "fake", keyAccount: nil,
@@ -59,7 +78,7 @@ public enum BrainLaunch {
     ]
 
     /// Every Keychain account the app can store (Settings > Models > API keys).
-    public static var keyAccounts: [String] { providers.compactMap(\.keyAccount) }
+    public static var keyAccounts: [String] { providers.compactMap(\.keyAccount) + providers.compactMap(\.optionalKeyAccount) }
 
     /// The accounts handed to the brain the app starts: the selected
     /// provider's key, the Live model's key, and the OpenAI key, which the
@@ -72,7 +91,8 @@ public enum BrainLaunch {
                        "openai-realtime": "OPENAI_API_KEY", "realtime": "OPENAI_API_KEY",
                        "openai": "OPENAI_API_KEY"][liveVendor]
         var out: [String] = []
-        for a in [provider(named: name).keyAccount, liveKey, "OPENAI_API_KEY"].compactMap({ $0 }) where !out.contains(a) {
+        let p = provider(named: name)
+        for a in [p.keyAccount, p.optionalKeyAccount, liveKey, "OPENAI_API_KEY"].compactMap({ $0 }) where !out.contains(a) {
             out.append(a)
         }
         return out
@@ -92,6 +112,47 @@ public enum BrainLaunch {
         env["FREEFALL_EXIT_WITH_APP"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         return env
+    }
+
+    /// The variable the brain reads a vendor's address from:
+    /// `FREEFALL_LMSTUDIO_BASE_URL`, `FREEFALL_OPENAI_COMPATIBLE_BASE_URL`.
+    public static func baseURLVariable(vendor: String) -> String {
+        "FREEFALL_\(vendor.uppercased().replacingOccurrences(of: "-", with: "_"))_BASE_URL"
+    }
+
+    /// A server address as typed: trimmed, http or https with a host and no
+    /// user or password in it. "" (use the default) passes; nil is refused.
+    public static func checkBaseURL(_ value: String) -> String? {
+        let v = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if v.isEmpty { return "" }
+        guard let c = URLComponents(string: v), let scheme = c.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = c.host, !host.isEmpty, c.user == nil, c.password == nil,
+              !v.contains(where: { $0.isWhitespace })
+        else { return nil }
+        return v
+    }
+
+    /// What to tell the user about an address the brain will refuse or that
+    /// sends frames off this Mac; nil when it stays on this Mac.
+    public static func baseURLNote(_ value: String) -> String? {
+        guard let v = checkBaseURL(value) else {
+            return "Not an address: use http:// or https:// and a host, for example http://localhost:1234/v1."
+        }
+        guard !v.isEmpty, let c = URLComponents(string: v), let host = c.host else { return nil }
+        if Disclosure.isLoopback(host: host) { return nil }
+        if c.scheme?.lowercased() == "http" {
+            return "The brain refuses unencrypted http to another machine: use https://, or an SSH tunnel to a local port."
+        }
+        return "Screenshots go to \(host), not only this Mac."
+    }
+
+    /// The address the brain the app starts gets for the selected provider,
+    /// as its environment: only for a model server, only a valid address
+    /// other than the default. A changed address restarts that brain.
+    public static func brainEnvironment(provider name: String, baseURL: String) -> [String: String] {
+        let p = provider(named: name)
+        guard p.local, let v = checkBaseURL(baseURL), !v.isEmpty, v != p.defaultBaseURL else { return [:] }
+        return [baseURLVariable(vendor: p.vendor): v]
     }
 
     /// In-memory fingerprint of the keys a brain was started with, so a
