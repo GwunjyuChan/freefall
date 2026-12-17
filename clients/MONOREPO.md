@@ -16,6 +16,7 @@ clients/
   windows/                 Rust: Windows backends and the freefall-windows binary
   linux/                   Rust: Linux backends and the freefall-linux binary
   macos/                   Rust: macOS backends and the freefall-macos binary (core of the Rust app)
+  macos-app/               Rust: the macOS menu-bar app (freefall-app), in progress
   scripts/fake_brain.py    the real brain with the scripted fake model, for client tests
   Cargo.toml, Cargo.lock   Rust workspace, every dependency pinned
 protocol/

@@ -141,10 +141,10 @@ test-macos:
 # The macOS client in Rust (clients/macos): pure rules on any OS; check-macos
 # type-checks and lints its real backends for Apple silicon from any OS.
 test-macos-rust:
-	cargo test --locked --manifest-path $(CLIENTS) -p freefall-macos
+	cargo test --locked --manifest-path $(CLIENTS) -p freefall-macos -p freefall-mac-app
 
 check-macos:
-	$(CARGO) clippy --locked --manifest-path $(CLIENTS) -p freefall-macos --all-targets --target $(MACOS_TARGET) -- -D warnings
+	$(CARGO) clippy --locked --manifest-path $(CLIENTS) -p freefall-macos -p freefall-mac-app --all-targets --target $(MACOS_TARGET) -- -D warnings
 
 build-clients:
 	cargo build --locked --release --manifest-path $(CLIENTS)
@@ -161,6 +161,8 @@ e2e-rustfall:
 	cargo build --locked --manifest-path $(RUSTFALL) -p rustfall
 	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) FREEFALL_PYTHON=$(abspath rustfall/scripts/fake_brain.sh) \
 		cargo test --locked --manifest-path $(CLIENTS) -p freefall-client-core --test brain_e2e
+	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) \
+		cargo test --locked --manifest-path $(CLIENTS) -p freefall-mac-app end_to_end
 
 build-rustfall:
 	cargo build --locked --release --manifest-path $(RUSTFALL)
@@ -281,6 +283,8 @@ ci-rust: venv
 	$(CARGO) build --locked --manifest-path $(RUSTFALL) -p rustfall
 	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) FREEFALL_PYTHON=$(abspath rustfall/scripts/fake_brain.sh) \
 		$(CARGO) test --locked --manifest-path $(CLIENTS) -p freefall-client-core --test brain_e2e
+	RUSTFALL_BIN=$(abspath rustfall/target/debug/rustfall) \
+		$(CARGO) test --locked --manifest-path $(CLIENTS) -p freefall-mac-app end_to_end
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
 	$(PY) rustfall/scripts/gen_command_fixtures.py
 	$(PY) rustfall/scripts/gen_safety_rules.py
