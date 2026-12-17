@@ -96,6 +96,15 @@ pub const CATALOG: &[(&str, &str)] = &[
         "No key for {vendor}. Add it in Settings > Models, or set {env}.",
         "没有 {vendor} 的密钥。请在 Settings > Models 中添加，或设置环境变量 {env}。",
     ),
+    // model catalogs
+    (
+        "could not fetch the {vendor} catalog ({reason}) and there is no cached copy",
+        "无法获取 {vendor} 的模型目录（{reason}），也没有缓存的副本",
+    ),
+    (
+        "--vision, --tools, --json and --refresh work with --provider openrouter or vercel only",
+        "--vision、--tools、--json 和 --refresh 只能和 --provider openrouter 或 vercel 一起用",
+    ),
     // voice
     ("No speech heard", "没听到说话"),
     ("Still transcribing, try again", "还在转写，请再试一次"),

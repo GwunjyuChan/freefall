@@ -25,7 +25,7 @@ use rustfall_brain::safety::gate::Action;
 use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env, ProcessEnv, load_config, split_spec};
 use rustfall_llm::registry::{VENDORS, resolve_vendor};
-use rustfall_llm::{Frame, Provider, get_provider};
+use rustfall_llm::{Frame, Provider, catalog, get_provider};
 
 #[derive(Parser)]
 #[command(
@@ -75,10 +75,23 @@ enum Cmd {
         max_tokens: Option<u32>,
     },
     /// List the models a provider actually has (Ollama also says which read images).
+    /// For openrouter and vercel: their public catalog, no key sent, cached 24 h.
     Models {
-        /// A vendor (ollama, lmstudio, openrouter, a [providers.NAME] name) or a vendor:model spec.
+        /// A vendor (ollama, lmstudio, openrouter, vercel, a [providers.NAME] name) or a vendor:model spec.
         #[arg(long)]
         provider: Option<String>,
+        /// Only models that take images (openrouter, vercel).
+        #[arg(long)]
+        vision: bool,
+        /// Only models that call tools (openrouter, vercel).
+        #[arg(long)]
+        tools: bool,
+        /// Machine-readable output, for the app's model picker (openrouter, vercel).
+        #[arg(long)]
+        json: bool,
+        /// Fetch now instead of using the cache (openrouter, vercel).
+        #[arg(long)]
+        refresh: bool,
     },
     /// List every provider: built in and from [providers.NAME] in config.
     Providers,
@@ -266,7 +279,27 @@ fn main() -> ExitCode {
                 )
                 .await
             }
-            Cmd::Models { provider } => models(&cfg, &env, lang, provider).await,
+            Cmd::Models {
+                provider,
+                vision,
+                tools,
+                json,
+                refresh,
+            } => {
+                models(
+                    &cfg,
+                    &env,
+                    lang,
+                    provider,
+                    CatalogFlags {
+                        vision,
+                        tools,
+                        json,
+                        refresh,
+                    },
+                )
+                .await
+            }
             Cmd::Providers => providers(&cfg, &env),
             Cmd::Doctor { provider, offline } => doctor(&cfg, &env, lang, &loaded, provider, offline).await,
             Cmd::Serve {
@@ -543,9 +576,33 @@ async fn run(
     }
 }
 
-async fn models(cfg: &Config, env: &dyn Env, lang: Lang, provider: Option<String>) -> Res {
+struct CatalogFlags {
+    vision: bool,
+    tools: bool,
+    json: bool,
+    refresh: bool,
+}
+
+async fn models(cfg: &Config, env: &dyn Env, lang: Lang, provider: Option<String>, flags: CatalogFlags) -> Res {
     let spec = provider.unwrap_or_else(|| cfg.provider.clone());
     let (vendor, _) = split_spec(&spec);
+    if catalog::VENDORS.contains(&vendor.as_str()) {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs_f64())
+            .unwrap_or(0.0);
+        let cat = catalog::load(&vendor, cfg, env, flags.refresh, now, catalog::builtin_tested())
+            .await
+            .map_err(|e| e.to_string())?;
+        print!("{}", catalog::render(&cat, flags.vision, flags.tools, flags.json, lang));
+        return Ok(ExitCode::SUCCESS);
+    }
+    if flags.vision || flags.tools || flags.json || flags.refresh {
+        return Err(format!(
+            "--vision, --tools, --json and --refresh work with --provider {} only",
+            catalog::VENDORS.join(" or ")
+        ));
+    }
     let list = rustfall_llm::models::list_models(&vendor, cfg, env)
         .await
         .map_err(|e| e.to_string())?;
