@@ -3,12 +3,15 @@
 #
 #   scripts/install.sh            Python brain in .venv + Freefall.app (release build)
 #   scripts/install.sh --debug    faster debug build of the app
-#   scripts/install.sh --brain    only the Python brain (no Swift build)
+#   scripts/install.sh --brain    only the brain (no Swift build)
+#   scripts/install.sh --python   skip Rustfall: the app runs the Python brain
 #   scripts/install.sh --open     open Freefall.app when done
 #
 # Needs macOS 14+, the Command Line Tools (Swift 6) and Python 3.11+ (or uv,
-# which fetches Python for you). Installs pinned dependencies only, into
-# .venv inside this folder. Writes one small file that tells the app where
+# which fetches Python for you). With cargo (https://rustup.rs) it also builds
+# the Rustfall brain (rustfall/, --locked), which the app then runs instead
+# of the Python one. Installs pinned dependencies only, into .venv and
+# rustfall/target inside this folder. Writes one small file that tells the app where
 # its brain lives: ~/Library/Application Support/Freefall/brain.json.
 # Nothing is installed system-wide and no key is asked for here.
 set -eu
@@ -17,12 +20,14 @@ cd "$ROOT"
 
 APP_BUILD=1
 OPEN=0
+RUSTFALL=1
 for arg in "$@"; do
   case "$arg" in
     --debug) FREEFALL_CONFIG=debug; export FREEFALL_CONFIG ;;
     --brain) APP_BUILD=0 ;;
+    --python) RUSTFALL=0 ;;
     --open) OPEN=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg (see --help)"; exit 2 ;;
   esac
 done
@@ -76,11 +81,32 @@ fi
 "$VENV/bin/python" -m freefall.cli --version >/dev/null || fail "the brain did not import; see the pip output above"
 echo "    brain installed (pinned dependencies)"
 
+# ---------------------------------------------------------------- Rustfall brain
+RUST_BIN=""
+if [ "$RUSTFALL" = 1 ]; then
+  step "Rustfall brain (rustfall/, release)"
+  if command -v cargo >/dev/null 2>&1; then
+    cargo build --quiet --locked --release --manifest-path "$ROOT/rustfall/Cargo.toml" -p rustfall \
+      || fail "the Rustfall build failed (see above); scripts/install.sh --python skips it"
+    RUST_BIN="$ROOT/rustfall/target/release/rustfall"
+    # On-device speech: ONNX Runtime from the venv's pinned wheel, next to the binary.
+    ORT_LIB="$(find "$VENV/lib" -path '*/onnxruntime/capi/libonnxruntime.*.dylib' 2>/dev/null | head -1)"
+    if [ -n "$ORT_LIB" ]; then
+      ln -sf "$ORT_LIB" "$ROOT/rustfall/target/release/libonnxruntime.dylib"
+    fi
+    echo "    $("$RUST_BIN" --version) at $RUST_BIN"
+  else
+    echo "    cargo not found: the app runs the Python brain (install Rust from https://rustup.rs for Rustfall)"
+  fi
+fi
+
 # Tell the app where its brain is. Paths only, never keys.
 SUPPORT="$HOME/Library/Application Support/Freefall"
 mkdir -p "$SUPPORT"
-"$VENV/bin/python" -c 'import json, sys; json.dump({"python": sys.argv[1], "root": sys.argv[2]}, open(sys.argv[3], "w"), indent=2)' \
-  "$VENV/bin/python" "$ROOT" "$SUPPORT/brain.json"
+"$VENV/bin/python" -c 'import json, sys; d = {"python": sys.argv[1], "root": sys.argv[2]}
+if sys.argv[4]: d["rustfall"] = sys.argv[4]
+json.dump(d, open(sys.argv[3], "w"), indent=2)' \
+  "$VENV/bin/python" "$ROOT" "$SUPPORT/brain.json" "$RUST_BIN"
 echo "    recorded in $SUPPORT/brain.json"
 
 # ---------------------------------------------------------------- Swift app

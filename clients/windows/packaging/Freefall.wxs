@@ -1,6 +1,6 @@
 <!--
-  Freefall for Windows: the client binary and the bundled brain (a standalone
-  CPython with the brain and its pinned dependencies). WiX Toolset 5, built by
+  Freefall for Windows: the client binary and the bundled brain (Rustfall,
+  one native binary in brain\). WiX Toolset 5, built by
   build-msi.ps1, which stages the files and passes the two variables below.
   Per-machine install into Program Files; bin\ goes on PATH.
 

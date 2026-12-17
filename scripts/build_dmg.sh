@@ -1,13 +1,15 @@
 #!/bin/sh
-# Build dist/Freefall.dmg: Freefall.app with its brain inside, for a Mac with
-# no Command Line Tools, no Python and no clone (macOS 14+, Apple silicon).
+# Build dist/Freefall.dmg: Freefall.app with its brain (Rustfall, one native
+# binary) inside, for a Mac with no Command Line Tools, no Python and no clone
+# (macOS 14+, Apple silicon).
 #
 #   scripts/build_dmg.sh             build, sign, and notarize when credentials are set
 #   scripts/build_dmg.sh --check     then run scripts/check_dmg.sh on the result
 #
 # The build machine needs what `make app` needs (Command Line Tools with
-# Swift 6, Python 3.11+ to run the helper) plus network for the pinned runtime
-# and the pinned wheels. Signing and notarization are driven by environment
+# Swift 6, Python 3.11+ to run the helper), cargo for the brain (CI pins
+# the toolchain in RUST_TOOLCHAIN), plus network for the crates and the
+# pinned ONNX Runtime wheel. Signing and notarization are driven by environment
 # variables (names only below, values never printed):
 #
 #   FREEFALL_SIGN_ID          "Developer ID Application: Name (TEAMID)", in the login keychain
@@ -37,8 +39,9 @@ fail() { printf '\nerror: %s\n' "$1" >&2; exit 1; }
 START=$(date +%s)
 
 [ "$(uname -s)" = Darwin ] || fail "the DMG is built on macOS"
-[ "$(uname -m)" = arm64 ] || fail "the bundled runtime is Apple silicon only for now; build on an Apple silicon Mac"
+[ "$(uname -m)" = arm64 ] || fail "the DMG is Apple silicon only for now; build on an Apple silicon Mac"
 command -v swift >/dev/null 2>&1 || fail "Swift is missing on this build machine: xcode-select --install"
+command -v cargo >/dev/null 2>&1 || fail "cargo is missing on this build machine: https://rustup.rs"
 
 pick_python() {
   for p in "$ROOT/.venv/bin/python" "$(command -v python3.13 || true)" "$(command -v python3.12 || true)" \
@@ -73,8 +76,15 @@ APP="$STAGE/Freefall.app"
 strip -S "$APP/Contents/MacOS/Freefall"
 
 # ---------------------------------------------------------------- brain
-step "Bundled brain (pinned runtime and dependencies)"
-"$HOST_PY" "$HELPER" stage --app "$APP" --cache "$WORK/cache"
+step "Bundled brain (Rustfall, release; pinned ONNX Runtime)"
+# No build machine paths in the binary (panic locations, debug strings): the
+# repo, the cargo home and the home folder are remapped. Its own target dir:
+# other RUSTFLAGS would rebuild the normal one.
+CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
+RUSTFLAGS="--remap-path-prefix=$HOME=/build-home --remap-path-prefix=$CARGO_HOME_DIR=/cargo --remap-path-prefix=$ROOT=/freefall" \
+  CARGO_TARGET_DIR="$WORK/target" \
+  cargo build --locked --release --manifest-path "$ROOT/rustfall/Cargo.toml" -p rustfall
+"$HOST_PY" "$HELPER" stage --app "$APP" --cache "$WORK/cache" --rustfall "$WORK/target/release/rustfall"
 
 step "Signature"
 "$HOST_PY" "$HELPER" sign --app "$APP" --identity "$IDENTITY" --work "$WORK"

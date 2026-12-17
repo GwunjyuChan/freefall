@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Freefall AppImage entry point.
 #
 #   Freefall.AppImage [client flags]   start the brain on 127.0.0.1:8765 if
@@ -10,16 +10,15 @@
 # screen is the default capture, --private NAME binds one app instead.
 set -eu
 HERE="$(dirname "$(readlink -f "$0")")"
-PY="$HERE/python/bin/python3"
+BRAIN_BIN="$HERE/usr/bin/rustfall"
 CLIENT="$HERE/usr/bin/freefall-linux"
-export PYTHONNOUSERSITE=1
 
 brain() {
-  exec "$PY" -I -c 'import sys; from freefall.cli import main; sys.argv[0] = "freefall-brain"; sys.exit(main())' serve --host 127.0.0.1 "$@"
+  exec "$BRAIN_BIN" serve --host 127.0.0.1 "$@"
 }
 
 listening() {
-  "$PY" -I -c 'import socket, sys; s = socket.socket(); s.settimeout(0.3); sys.exit(s.connect_ex(("127.0.0.1", 8765)))'
+  (exec 3<>/dev/tcp/127.0.0.1/8765) 2>/dev/null
 }
 
 case "${1:-}" in

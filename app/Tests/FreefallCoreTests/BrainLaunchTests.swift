@@ -114,6 +114,37 @@ import Testing
         #expect(venv.executable == "/x/.venv/bin/python" && !venv.bundled && venv.arguments.first == "-m")
     }
 
+    @Test func prefersTheRustfallBrainBundledInTheApp() throws {
+        let rustfall = BrainLaunch.bundledRustfall(bundlePath: app)
+        #expect(rustfall == "/src/freefall/app/build/Freefall.app/Contents/Resources/brain/rustfall")
+        // Over an older build's Python and any source install: no interpreter flags, no module.
+        let cmd = try command(.init(python: "/x/.venv/bin/python", root: "/x", rustfall: "/x/rustfall"),
+                              files: [rustfall, BrainLaunch.bundledPython(bundlePath: app), "/x/rustfall",
+                                      "/x/.venv/bin/python", "/x/pyproject.toml"])
+        #expect(cmd.executable == rustfall && cmd.bundled && cmd.native)
+        #expect(cmd.arguments == ["serve", "--host", "127.0.0.1", "--port", "8765", "--provider", "fake:demo"])
+        // A source install with Rustfall built runs it before its venv.
+        let built = try command(.init(python: "/x/.venv/bin/python", root: "/x", rustfall: "/x/rustfall"),
+                                files: ["/x/rustfall", "/x/.venv/bin/python", "/x/pyproject.toml"])
+        #expect(built.executable == "/x/rustfall" && built.native && !built.bundled)
+        #expect(built.arguments.first == "serve")
+        // Recorded but not built (or removed): the venv as before.
+        let venv = try command(.init(python: "/x/.venv/bin/python", root: "/x", rustfall: "/x/rustfall"),
+                               files: ["/x/.venv/bin/python", "/x/pyproject.toml"])
+        #expect(venv.executable == "/x/.venv/bin/python" && !venv.native)
+        #expect(BrainLaunch.nativeArguments(["-m", "freefall.cli", "notes", "--json"]) == ["notes", "--json"])
+        #expect(BrainLaunch.nativeArguments(["speech-model", "status"]) == ["speech-model", "status"])
+    }
+
+    @Test func theRustfallBrainGetsTheVoiceArguments() throws {
+        let rustfall = BrainLaunch.bundledRustfall(bundlePath: app)
+        let cmd = try BrainLaunch.command(
+            install: nil, bundlePath: app, uvCandidates: [], host: "127.0.0.1", port: 8765, providerSpec: "fake:demo",
+            extraArguments: BrainLaunch.Voice(local: true, language: "es").serveArguments, exists: { $0 == rustfall })
+        #expect(cmd.native && cmd.arguments.first == "serve")
+        #expect(Array(cmd.arguments.suffix(4)) == ["--stt", "whisper-local", "--stt-language", "es"])
+    }
+
     @Test func aDamagedBundledBrainAsksForAFreshDownload() {
         let tail = "ModuleNotFoundError: No module named 'websockets'"
         #expect(BrainLaunch.explain(logTail: tail, port: 8765, bundled: true).contains("Download Freefall again"))

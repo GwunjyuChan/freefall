@@ -11,7 +11,7 @@ make check-windows      # type-check the real Windows backends from any OS (need
 make test-linux         # Linux crate only
 make check-linux        # type-check the Linux backends for x86_64 Linux from any OS (rustup target)
 make e2e-linux          # Linux only: real backends against Xvfb, at-spi2-core and GTK windows
-make appimage-linux     # Linux x86_64 only: AppImage with the bundled brain (never published)
+make appimage-linux     # Linux x86_64 only: AppImage with the Rustfall brain (never published)
 make build-clients      # release binaries
 ```
 
@@ -72,9 +72,10 @@ What has run where:
 - Wayland Private mode: the portal does not say which process owns the
   window the user picked, so the binding is the user's pick in the dialog.
 
-The AppImage script remaps build paths in the binary (`--remap-path-prefix`),
-drops pip's `direct_url.json`, and fails if the home or repo path appears in
-the client, the brain or its metadata.
+The AppImage bundles the Rustfall brain (`usr/bin/rustfall`, one native
+binary; no Python). The script remaps build paths in both binaries
+(`--remap-path-prefix`) and fails if the home or repo path appears anywhere
+in the AppDir. The brain links the system OpenSSL 3 (libssl.so.3).
 
 Dependencies are pinned exactly in `Cargo.toml` and fixed with checksums in
 `Cargo.lock`; build with `--locked`. Add one only pinned, with a reason.

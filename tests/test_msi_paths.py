@@ -21,6 +21,11 @@ def test_msi_uses_literal_checkout_paths(tmp_path, checkout):
     exe = root / "clients/target/release/freefall-windows.exe"
     exe.parent.mkdir(parents=True)
     exe.write_bytes(b"fixture")
+    brain = root / "rustfall/target/release/rustfall.exe"
+    brain.parent.mkdir(parents=True)
+    brain.write_bytes(b"brain fixture")
+    (root / "LICENSE").write_text("license")
+    (script.parent / "freefall-brain.cmd").write_text("@echo off")
     stage = script.parent / "out/stage"
     stage.mkdir(parents=True)
     stale = stage / "stale.txt"
@@ -34,12 +39,12 @@ def test_msi_uses_literal_checkout_paths(tmp_path, checkout):
         @{ reason = 'compiler-artifact'; target = @{ name = 'freefall-windows' }; executable = $exe } |
             ConvertTo-Json -Compress
     }
-    function Invoke-WebRequest { throw 'stopped before download' }
+    function Select-String { throw 'stopped before the path check' }
     try {
         $script = Join-Path $env:CHECKOUT 'clients\windows\packaging\build-msi.ps1'
-        & $script -PythonUrl offline -PythonSha256 ('0' * 64)
+        & $script
     } catch {
-        if ($_.Exception.Message -ne 'stopped before download') { throw }
+        if ($_.Exception.Message -ne 'stopped before the path check') { throw }
         exit 0
     }
     exit 1
@@ -53,3 +58,4 @@ def test_msi_uses_literal_checkout_paths(tmp_path, checkout):
     )
     assert not stale.exists()
     assert (stage / "bin" / exe.name).read_bytes() == b"fixture"
+    assert (stage / "brain" / brain.name).read_bytes() == b"brain fixture"

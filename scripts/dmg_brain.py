@@ -3,19 +3,19 @@
 Called by scripts/build_dmg.sh; each step is a subcommand so it can be run
 and tested on its own:
 
-    python3 scripts/dmg_brain.py fetch  --cache DIR            download + verify the pinned runtime
-    python3 scripts/dmg_brain.py stage  --app APP --cache DIR  runtime + pinned brain into APP/Contents/Resources/brain
-    python3 scripts/dmg_brain.py sign   --app APP [--identity ID]  sign the brain inside out, then the app
-    python3 scripts/dmg_brain.py plan                          which release steps the environment allows
-    python3 scripts/dmg_brain.py lock                          regenerate scripts/brain-lock.txt (needs uv)
-    python3 scripts/dmg_brain.py leaks  --app APP              fail if the build root or home folder is inside APP
+    python3 scripts/dmg_brain.py fetch  --cache DIR                       download + verify ONNX Runtime
+    python3 scripts/dmg_brain.py stage  --app APP --cache DIR --rustfall BIN   the brain into APP/Contents/Resources/brain
+    python3 scripts/dmg_brain.py sign   --app APP [--identity ID]         sign the brain inside out, then the app
+    python3 scripts/dmg_brain.py plan                                     which release steps the environment allows
+    python3 scripts/dmg_brain.py lock                                     regenerate scripts/brain-lock.txt (needs uv)
+    python3 scripts/dmg_brain.py leaks  --app APP                         fail if the build root or home folder is inside APP
 
-The runtime is a relocatable CPython from python-build-standalone, pinned by
-exact release, version and SHA-256 below. The brain's dependencies are the
-exact pins in pyproject.toml, installed from scripts/brain-lock.txt with
---require-hashes --no-deps from PyPI only; staging fails if the lock and the
-pins differ. Nothing here uploads anything; notarization runs only from
-build_dmg.sh and only when its credentials are set.
+The brain is Rustfall (rustfall/), one native binary built by build_dmg.sh
+with --locked. Next to it goes ONNX Runtime for on-device speech: the
+library from the pinned onnxruntime wheel on PyPI, checked by SHA-256 (the
+same wheel scripts/brain-lock.txt hashes). No Python ships in the app.
+Nothing here uploads anything; notarization runs only from build_dmg.sh and
+only when its credentials are set.
 """
 
 from __future__ import annotations
@@ -29,47 +29,29 @@ import re
 import shutil
 import subprocess
 import sys
-import tarfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- the pin
-# Bump deliberately: change all four together (the release's SHA256SUMS has
-# the checksum), then rebuild and run scripts/check_dmg.sh.
-RUNTIME = {
-    "python": "3.13.18",
-    "release": "20261124",
-    "asset": "cpython-3.13.18+20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
-    "sha256": "296f0903cccda15a5c9d3d8393cd2204718aeffd9b095a00f812d75c7b1c0967",
+# ONNX Runtime for on-device speech, from the onnxruntime wheel pinned in
+# pyproject.toml (local-stt). Bump with that pin: the hash must be one that
+# scripts/brain-lock.txt lists for it.
+ORT = {
+    "version": "1.23.2",
+    "wheel": "onnxruntime-1.23.2-cp313-cp313-macosx_13_0_arm64.whl",
+    "sha256": "2ff531ad8496281b4297f32b83b01cdd719617e2351ffe0dba5684fb283afa1f",
+    "url": "https://files.pythonhosted.org/packages/3d/41/fba0cabccecefe4a1b5fc8020c44febb334637f133acefc7ec492029dd2c/"
+    "onnxruntime-1.23.2-cp313-cp313-macosx_13_0_arm64.whl",
+    "member": "onnxruntime/capi/libonnxruntime.1.23.2.dylib",
 }
-RUNTIME_URL = (
-    "https://github.com/astral-sh/python-build-standalone/releases/download/"
-    f"{RUNTIME['release']}/{RUNTIME['asset'].replace('+', '%2B')}"
-)
 
-LOCK = ROOT / "scripts" / "brain-lock.txt"  # every wheel the brain installs, by SHA-256
-INDEX_URL = "https://pypi.org/simple"
+LOCK = ROOT / "scripts" / "brain-lock.txt"  # every wheel the Python brain installs, by SHA-256
 BRAIN_DIR = "Contents/Resources/brain"  # inside Freefall.app
-PY_REL = "python/bin/python3"  # inside BRAIN_DIR; BrainLaunch.swift uses the same path
-PY_MINOR = ".".join(RUNTIME["python"].split(".")[:2])
-
-# Parts of the runtime the brain never uses: GUI toolkits, test suites,
-# headers, the static library, installers, and their command-line tools.
-PRUNE_STDLIB = [
-    "test",
-    "idlelib",
-    "tkinter",
-    "turtledemo",
-    "ensurepip",
-    "lib2to3",
-    "pydoc_data",
-    f"config-{PY_MINOR}-darwin",
-]
-PRUNE_TOP = ["include", "share"]
-PRUNE_BIN = re.compile(r"^(idle3.*|pydoc3.*|pip3?.*|2to3.*|python3.*-config)$")
-PRUNE_LIB = re.compile(r"^(lib)?(tcl|tk|itcl|thread|Tix|tdbc)\d.*|^pkgconfig$")
-PRUNE_SITE = ["pip", "setuptools", "_distutils_hack", "distutils-precedence.pth"]
+BRAIN_EXE = "rustfall"  # inside BRAIN_DIR; BrainLaunch.swift uses the same path
+ORT_LIB = "libonnxruntime.dylib"  # next to the brain, where Rustfall looks for it
+PY_MINOR = "3.13"  # the Python the lock is resolved for
 
 
 def log(msg: str) -> None:
@@ -86,15 +68,14 @@ def sha256(path: Path) -> str:
 
 # ---------------------------------------------------------------- fetch
 def fetch(cache: Path) -> Path:
-    """The pinned runtime tarball, downloaded once into `cache` and verified
+    """The pinned onnxruntime wheel, downloaded once into `cache` and verified
     on every use. A mismatch deletes the file and stops the build."""
     cache.mkdir(parents=True, exist_ok=True)
-    dest = cache / RUNTIME["asset"]
+    dest = cache / ORT["wheel"]
     if not dest.exists():
-        log(f"downloading {RUNTIME['asset']}")
+        log(f"downloading {ORT['wheel']}")
         tmp = dest.with_suffix(".part")
-        # macOS curl uses the system trust store (a python.org or pyenv Python
-        # may have no CA bundle); https only, redirects to GitHub's CDN allowed.
+        # macOS curl uses the system trust store; https only.
         subprocess.run(
             [
                 "curl",
@@ -107,17 +88,27 @@ def fetch(cache: Path) -> Path:
                 "2",
                 "-o",
                 str(tmp),
-                RUNTIME_URL,
+                ORT["url"],
             ],
             check=True,
         )
         tmp.rename(dest)
     got = sha256(dest)
-    if got != RUNTIME["sha256"]:
+    if got != ORT["sha256"]:
         dest.unlink()
-        raise SystemExit(f"error: {RUNTIME['asset']} has SHA-256 {got}, expected {RUNTIME['sha256']}; deleted it")
-    log(f"runtime CPython {RUNTIME['python']} ({RUNTIME['release']}) sha256 ok")
+        raise SystemExit(f"error: {ORT['wheel']} has SHA-256 {got}, expected {ORT['sha256']}; deleted it")
+    log(f"ONNX Runtime {ORT['version']} wheel sha256 ok")
     return dest
+
+
+def check_ort_pin(lock_text: str) -> None:
+    """The wheel is the one the hash lock pins for onnxruntime."""
+    version, hashes = parse_lock(lock_text).get("onnxruntime", ("", []))
+    if version != ORT["version"] or ORT["sha256"] not in hashes:
+        raise SystemExit(
+            f"error: ORT in scripts/dmg_brain.py ({ORT['version']}) is not the onnxruntime wheel "
+            f"{LOCK.name} pins ({version or 'none'}): bump them together"
+        )
 
 
 # ---------------------------------------------------------------- pins
@@ -128,9 +119,6 @@ def _norm(name: str) -> str:
 # Extras the DMG brain ships with. local-stt: on-device speech (public #115);
 # shipped here, hashed in the lock, so nothing installs packages at runtime.
 BRAIN_EXTRAS = ("local-stt",)
-# What each shipped extra must import in the staged brain (smoke): a broken
-# speech engine then fails the build instead of the first on-device request.
-EXTRA_IMPORTS = {"local-stt": ("onnxruntime", "onnx_asr", "numpy")}
 
 
 def pinned(pyproject: Path, build: bool = False) -> dict[str, str]:
@@ -228,72 +216,7 @@ def write_lock(root: Path = ROOT) -> None:
     log(f"wrote {LOCK.relative_to(root)} ({len(pins)} packages with hashes)")
 
 
-def check_report(report: dict, pins: dict[str, str], project: str = "freefall") -> list[dict]:
-    """Every distribution pip installed must be an exact pin (or the brain
-    itself). Returns name, version and archive hash for the manifest."""
-    rows, bad = [], []
-    for item in report.get("install", []):
-        meta = item["metadata"]
-        name, version = _norm(meta["name"]), meta["version"]
-        if name == project:
-            continue
-        if pins.get(name) != version:
-            bad.append(f"{name}=={version} (pinned: {pins.get(name, 'not pinned')})")
-            continue
-        hashes = ((item.get("download_info") or {}).get("archive_info") or {}).get("hashes", {})
-        rows.append({"name": name, "version": version, "sha256": hashes.get("sha256", "")})
-    if bad:
-        raise SystemExit("error: pip resolved packages that are not exact pins in pyproject.toml: " + ", ".join(bad))
-    return sorted(rows, key=lambda r: r["name"])
-
-
 # ---------------------------------------------------------------- stage
-def _safe_members(tar: tarfile.TarFile):
-    for m in tar.getmembers():
-        p = Path(m.name)
-        if p.is_absolute() or ".." in p.parts or not p.parts or p.parts[0] != "python":
-            raise SystemExit(f"error: unexpected path in runtime tarball: {m.name}")
-        yield m
-
-
-def prune(py: Path) -> None:
-    lib = py / "lib"
-    stdlib = lib / f"python{PY_MINOR}"
-    for name in PRUNE_STDLIB:
-        shutil.rmtree(stdlib / name, ignore_errors=True)
-    for so in (stdlib / "lib-dynload").glob("_tkinter*.so"):
-        so.unlink()
-    for name in PRUNE_TOP:
-        shutil.rmtree(py / name, ignore_errors=True)
-    for f in (py / "bin").iterdir():
-        if PRUNE_BIN.match(f.name):
-            f.unlink()
-    for f in lib.iterdir():
-        if PRUNE_LIB.match(f.name):
-            shutil.rmtree(f) if f.is_dir() else f.unlink()
-    site = stdlib / "site-packages"
-    for name in PRUNE_SITE:
-        for p in site.glob(name + "*"):
-            shutil.rmtree(p) if p.is_dir() else p.unlink()
-    for cache in py.rglob("__pycache__"):
-        shutil.rmtree(cache, ignore_errors=True)
-
-
-def strip_install_paths(py: Path) -> None:
-    """pip records where a local project came from in direct_url.json (an
-    absolute path in this build folder). Remove it and its RECORD line."""
-    for direct in py.glob("lib/python*/site-packages/*.dist-info/direct_url.json"):
-        record = direct.parent / "RECORD"
-        if record.exists():
-            keep = [
-                ln
-                for ln in record.read_text().splitlines(keepends=True)
-                if not ln.startswith(f"{direct.parent.name}/direct_url.json,")
-            ]
-            record.write_text("".join(keep))
-        direct.unlink()
-
-
 def git_head(root: Path) -> str:
     try:
         return subprocess.run(
@@ -303,121 +226,28 @@ def git_head(root: Path) -> str:
         return ""
 
 
-def stage(app: Path, cache: Path, root: Path = ROOT) -> Path:
-    tarball = fetch(cache)
+def stage(app: Path, cache: Path, rustfall: Path, root: Path = ROOT) -> Path:
+    """The brain into the app: the Rustfall binary and ONNX Runtime next to it."""
+    check_ort_pin(LOCK.read_text())
+    wheel = fetch(cache)
     brain = app / BRAIN_DIR
     shutil.rmtree(brain, ignore_errors=True)
     brain.mkdir(parents=True)
-    with tarfile.open(tarball) as tar:
-        members = list(_safe_members(tar))
-        if hasattr(tarfile, "data_filter"):
-            tar.extractall(brain, members=members, filter="data")
-        else:
-            tar.extractall(brain, members=members)  # noqa: S202 (members checked above)
-    py = brain / PY_REL
-    log(f"runtime unpacked: {subprocess.run([py, '--version'], capture_output=True, text=True).stdout.strip()}")
-
-    work = cache.parent / "pip"
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
-    report_path = work / "report.json"
-    # Build from a clean copy: setuptools writes build/ next to pyproject.toml,
-    # and a stale build/lib in the checkout could leak old modules into the brain.
-    project = work / "project"
-    shutil.copytree(root / "src", project / "src", ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info"))
-    for name in ("pyproject.toml", "README.md", "LICENSE"):
-        shutil.copy2(root / name, project / name)
-    # Dependencies: exactly the wheels in the hash lock (--require-hashes,
-    # --no-deps), from PyPI only, with no pip config file or PIP_* variable
-    # from this machine. Then the brain itself, offline, built with the
-    # setuptools the lock just installed (--no-build-isolation).
-    runtime_pins = pinned(root / "pyproject.toml")
-    pins = runtime_pins | pinned(root / "pyproject.toml", build=True)
-    check_lock(parse_lock(LOCK.read_text()), pins)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("PIP_", "PYTHON"))}
-    env.update(PIP_CONFIG_FILE=os.devnull, PIP_NO_INPUT="1", TMPDIR=str(work))  # scratch stays in the build folder
-    common = [
-        "-I",
-        "-m",
-        "pip",
-        "install",
-        "--quiet",
-        "--disable-pip-version-check",
-        "--no-cache-dir",
-        "--no-compile",
-        "--no-warn-script-location",
-        "--no-deps",
-    ]
-
-    def pip(args: list, what: str) -> None:
-        out = subprocess.run([py, *args], env=env, cwd=work, capture_output=True, text=True)
-        if out.returncode != 0:
-            raise SystemExit(f"error: pip could not {what}:\n{out.stdout[-2000:]}{out.stderr[-4000:]}")
-
-    pip(
-        common
-        + [
-            "--require-hashes",
-            "--only-binary",
-            ":all:",
-            "--index-url",
-            INDEX_URL,
-            "--report",
-            str(report_path),
-            "-r",
-            str(LOCK),
-        ],
-        "install the locked wheels",
-    )
-    rows = [r for r in check_report(json.loads(report_path.read_text()), pins) if r["name"] in runtime_pins]
-    pip(common + ["--no-build-isolation", "--no-index", str(project)], "install the brain")
-    pip(["-I", "-m", "pip", "check"], "confirm every dependency is installed")
-    log(f"brain installed with {len(rows)} hash-locked dependencies")
-    strip_install_paths(brain / "python")
-
-    prune(brain / "python")
-    # Byte-compile once at build time. unchecked-hash: the cache stays valid
-    # wherever the app is copied, and the brain runs with -B so it never
-    # writes inside the signed bundle. -s/-p: the .pyc files record paths
-    # relative to the runtime, never this build folder. -B and -f: modules the
-    # compiler imports itself would otherwise be cached with full paths first
-    # and then skipped as up to date.
-    subprocess.run(
-        [
-            py,
-            "-I",
-            "-B",
-            "-m",
-            "compileall",
-            "-f",
-            "-q",
-            "-j",
-            "0",
-            "--invalidation-mode",
-            "unchecked-hash",
-            "-s",
-            str(brain / "python"),
-            "-p",
-            "/",
-            str(brain / "python" / "lib"),
-        ],
-        check=True,
-        env=env,
-        stdout=subprocess.DEVNULL,
-    )
-    for script in (brain / "python" / "bin").iterdir():
-        if script.is_file() and not script.is_symlink() and script.name not in ("python3", f"python{PY_MINOR}"):
-            script.unlink()  # console scripts carry this build machine's absolute path
-
+    exe = brain / BRAIN_EXE
+    shutil.copyfile(rustfall, exe)
+    exe.chmod(0o755)
+    with zipfile.ZipFile(wheel) as z:
+        (brain / ORT_LIB).write_bytes(z.read(ORT["member"]))
+        # Its license and notices ship with it.
+        (brain / "onnxruntime-LICENSE.txt").write_bytes(z.read("onnxruntime/LICENSE"))
+        (brain / "onnxruntime-ThirdPartyNotices.txt").write_bytes(z.read("onnxruntime/ThirdPartyNotices.txt"))
     manifest = {
-        "runtime": dict(RUNTIME, url=RUNTIME_URL),
-        "python": PY_REL,
+        "brain": BRAIN_EXE,
         "freefall": {"version": _project_version(root), "commit": git_head(root)},
-        "dependencies": rows,
+        "onnxruntime": {k: ORT[k] for k in ("version", "wheel", "sha256", "url")},
     }
     (brain / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    shutil.rmtree(work, ignore_errors=True)  # manifest.json keeps what the pip report said
-    smoke(py)
+    smoke(exe)
     return brain
 
 
@@ -453,40 +283,28 @@ def leak_needles(root: Path = ROOT, home: str | None = None) -> list[bytes]:
     return root_needles(root) + [n for n in home_needles(home) if n not in root_needles(root)]
 
 
-# The brain's own import package inside the bundled runtime's site-packages.
-PACKAGE = "freefall"
-
-
 def _files(top: Path) -> list[Path]:
     return [p for p in top.rglob("*") if p.is_file() and not p.is_symlink()] if top.is_dir() else []
 
 
 def own_files(app: Path) -> list[Path]:
-    """The files we build: everything in the app outside the bundled Python
-    runtime (the app binaries, resources, the brain manifest), plus the brain's
-    own package and its dist-info inside it. Not the runtime or the prebuilt
-    PyPI wheels: those are built on their makers' machines, and on GitHub's
-    macOS runners every build has the same home folder, theirs and ours.
-    Stops when a group is missing, so a renamed folder cannot empty the check."""
+    """The files we build: everything in the app but ONNX Runtime and its
+    texts (built by Microsoft, on machines whose home folder may match a CI
+    runner's). Stops when a group is missing, so a renamed folder cannot
+    empty the check."""
     contents = app / "Contents"
-    runtime = app / BRAIN_DIR / "python"
-    outside = [p for p in _files(contents) if runtime not in p.parents]
-    binaries = [p for p in outside if contents / "MacOS" in p.parents]
-    sites = sorted(runtime.glob("lib/python*/site-packages"))
-    package = [p for s in sites for p in _files(s / PACKAGE)]
-    dist = [p for s in sites for d in sorted(s.glob("freefall-*.dist-info")) for p in _files(d)]
+    brain = app / BRAIN_DIR
+    theirs = {brain / ORT_LIB, brain / "onnxruntime-LICENSE.txt", brain / "onnxruntime-ThirdPartyNotices.txt"}
+    files = [p for p in _files(contents) if p not in theirs]
+    binaries = [p for p in files if contents / "MacOS" in p.parents]
     missing = [
         name
-        for name, group in (
-            ("app binaries in Contents/MacOS", binaries),
-            (f"the brain package {PACKAGE}", package),
-            ("its dist-info", dist),
-        )
-        if not group
+        for name, group in (("app binaries in Contents/MacOS", binaries), ("the brain", [brain / BRAIN_EXE]))
+        if not all(p.is_file() for p in group) or not group
     ]
     if missing:
         raise SystemExit(f"error: leak check cannot find our own files in {app}: " + ", ".join(missing))
-    return outside + package + dist
+    return files
 
 
 def leaks(app: Path, needles: list[bytes], own_needles: list[bytes] | None = None) -> list[str]:
@@ -503,39 +321,16 @@ def leaks(app: Path, needles: list[bytes], own_needles: list[bytes] | None = Non
     return found
 
 
-SMOKE_IMPORTS = (
-    "sys",
-    "freefall.cli",
-    "freefall.server",
-    "websockets",
-    "PIL",
-    "mss",
-    "objc",
-    "Quartz",
-    "AppKit",
-    "ScreenCaptureKit",
-    "mcp",
-    "cryptography",
-    "pydantic_core",
-) + tuple(m for name in BRAIN_EXTRAS for m in EXTRA_IMPORTS[name])
-
-
-def smoke_code() -> str:
-    return (
-        f"import {', '.join(SMOKE_IMPORTS)}; "
-        "assert sys.prefix.endswith('/brain/python'), sys.prefix; print(sys.version.split()[0])"
-    )
-
-
-def smoke(py: Path) -> None:
-    """The staged brain imports everything it needs with no outside Python,
-    the shipped extras included."""
+def smoke(exe: Path) -> None:
+    """The staged brain runs with no outside tools and finds its ONNX Runtime."""
     env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/")}
-    code = smoke_code()
-    out = subprocess.run([py, "-I", "-B", "-c", code], capture_output=True, text=True, env=env, cwd="/")
+    out = subprocess.run([exe, "--version"], capture_output=True, text=True, env=env, cwd="/")
     if out.returncode != 0:
-        raise SystemExit(f"error: the staged brain did not import:\n{out.stderr[-2000:]}")
-    log(f"smoke import ok (Python {out.stdout.strip()}, no outside interpreter)")
+        raise SystemExit(f"error: the staged brain did not run:\n{out.stderr[-2000:]}")
+    found = subprocess.run([exe, "speech-model", "status"], capture_output=True, text=True, env=env, cwd="/")
+    if "needs-runtime" in found.stdout:
+        raise SystemExit(f"error: the staged brain does not find {ORT_LIB} next to it:\n{found.stdout[-2000:]}")
+    log(f"smoke ok ({out.stdout.strip()}, ONNX Runtime found)")
 
 
 # ---------------------------------------------------------------- sign
@@ -556,7 +351,7 @@ def macho_files(brain: Path) -> tuple[list[Path], list[Path]]:
     for p in sorted(brain.rglob("*"), key=lambda p: (-len(p.parts), str(p))):
         if not is_macho(p):
             continue
-        (exes if p.parent.name == "bin" else libs).append(p)
+        (libs if p.suffix in (".dylib", ".so") else exes).append(p)
     return libs, exes
 
 
@@ -665,6 +460,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stage")
     s.add_argument("--app", type=Path, required=True)
     s.add_argument("--cache", type=Path, required=True)
+    s.add_argument("--rustfall", type=Path, required=True)
     g = sub.add_parser("sign")
     g.add_argument("--app", type=Path, required=True)
     g.add_argument("--identity", default="")
@@ -675,13 +471,13 @@ def main(argv: list[str] | None = None) -> int:
     k = sub.add_parser("leaks")
     k.add_argument("--app", type=Path, required=True)
     a = ap.parse_args(argv)
-    for name in ("app", "cache", "work"):
+    for name in ("app", "cache", "work", "rustfall"):
         if getattr(a, name, None) is not None:
             setattr(a, name, getattr(a, name).resolve())
     if a.cmd == "fetch":
         fetch(a.cache)
     elif a.cmd == "stage":
-        stage(a.app, a.cache)
+        stage(a.app, a.cache, a.rustfall)
     elif a.cmd == "sign":
         sign(a.app, a.identity or None, a.work)
     elif a.cmd == "lock":

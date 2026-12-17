@@ -118,6 +118,9 @@ enum Cmd {
         decider: Option<String>,
         #[arg(long)]
         stt: Option<String>,
+        /// The spoken language as an ISO 639-1 code (es, zh); default: detect.
+        #[arg(long, value_name = "CODE")]
+        stt_language: Option<String>,
         /// Pointer lane for `point` lines: dexter or dexter:ws://host:port/ws.
         #[arg(long)]
         pointer: Option<String>,
@@ -352,6 +355,7 @@ fn main() -> ExitCode {
                 provider,
                 decider,
                 stt,
+                stt_language,
                 pointer,
                 exit_with_stdin,
                 runs_dir,
@@ -370,6 +374,7 @@ fn main() -> ExitCode {
                 cfg.provider = provider.unwrap_or(cfg.provider);
                 cfg.decider = decider.unwrap_or(cfg.decider);
                 cfg.stt = stt.unwrap_or(cfg.stt);
+                cfg.stt_language = normalize_language(&stt_language.unwrap_or(cfg.stt_language))?;
                 let with_app = env.get("FREEFALL_EXIT_WITH_APP").as_deref() == Some("1");
                 serve(cfg, &host, port, exit_with_stdin || with_app).await
             }
@@ -407,6 +412,25 @@ fn main() -> ExitCode {
 
 type Res = Result<ExitCode, String>;
 
+/// One startup line naming the brain binary, so a log shows whether the app
+/// ran the brain bundled in Freefall.app (`brain/` with its manifest) or
+/// another one. Like Python's `brain python: ...` line.
+fn brain_line() -> String {
+    let exe = std::env::current_exe().unwrap_or_default();
+    let dir = exe.parent();
+    let bundled = dir.is_some_and(|d| d.file_name().is_some_and(|n| n == "brain") && d.join("manifest.json").is_file());
+    let origin = if bundled {
+        "bundled in Freefall.app"
+    } else {
+        "not bundled"
+    };
+    format!(
+        "brain: {} (rustfall {}, {origin})",
+        exe.display(),
+        env!("CARGO_PKG_VERSION")
+    )
+}
+
 async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res {
     let pointer = if rustfall_point::is_off(&cfg.pointer) {
         None
@@ -439,6 +463,7 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     use std::io::Write;
     let mut out = std::io::stdout();
     let _ = writeln!(out, "PORT {port}");
+    let _ = writeln!(out, "{}", brain_line());
     if split_spec(&cfg.stt).0 == rustfall_voice::stt::LOCAL_VENDOR {
         let _ = match rustfall_voice::stt::loopback_url(
             &cfg.base_url_unchecked(rustfall_voice::stt::LOCAL_VENDOR, &ProcessEnv),
