@@ -1,11 +1,20 @@
 //! The AppKit shell: a menu-bar item whose menu is [`app::menu`], text
-//! fields in alerts for what [`App::act`] asks, and a timer that takes in
-//! session events. Everything runs on the main thread; the session runs on
-//! its own (see `worker`).
+//! fields in alerts for what [`App::act`] asks, global hot keys (hold to
+//! talk, press to type a task), the microphone, the overlay, the permission
+//! guide, and a timer that takes in session events. Everything runs on the
+//! main thread; the session runs on its own (see `worker`), the microphone
+//! tap on AVFoundation's audio thread.
+
+mod hotkey;
+mod mic;
+mod overlay;
+mod perms;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
+use std::process::{Command, Stdio};
 use std::ptr::NonNull;
+use std::time::Instant;
 
 use block2::RcBlock;
 use objc2::rc::Retained;
@@ -20,7 +29,9 @@ use objc2_foundation::{NSLocale, NSPoint, NSRect, NSSize, NSString, NSTimer};
 use crate::app::{self, Action, App, Ask, BackendsFactory, Item, Platform};
 use crate::brain;
 use crate::i18n::{Lang, Text, t};
+use crate::permissions::Permission;
 use crate::settings::{self, Settings};
+use crate::shortcut::{self, Shortcut};
 
 struct Shell {
     app: App,
@@ -28,10 +39,28 @@ struct Shell {
     target: Retained<MenuTarget>,
     /// The action behind each menu item's tag.
     actions: Vec<Action>,
+    overlay: overlay::Overlay,
+    mic: Option<mic::Mic>,
+    level: mic::Level,
+    talk_key: Option<hotkey::HotKey>,
+    open_key: Option<hotkey::HotKey>,
+    ticks: u32,
 }
+
+const TALK_ID: u32 = 1;
+const OPEN_ID: u32 = 2;
 
 thread_local! {
     static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
+    /// An alert is open: the type-a-task hot key does not open a second one.
+    static MODAL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+fn run_modal(alert: &NSAlert) -> objc2_app_kit::NSModalResponse {
+    MODAL.set(true);
+    let r = alert.runModal();
+    MODAL.set(false);
+    r
 }
 
 define_class!(
@@ -136,14 +165,14 @@ fn ask_text(lang: Lang, title: Text, hint: &str, current: &str) -> Option<String
     alert.setAccessoryView(Some(&field));
     alert.window().setInitialFirstResponder(Some(&field));
     NSApplication::sharedApplication(mtm).activate();
-    (alert.runModal() == NSAlertFirstButtonReturn).then(|| field.stringValue().to_string())
+    (run_modal(&alert) == NSAlertFirstButtonReturn).then(|| field.stringValue().to_string())
 }
 
 fn show_error(lang: Lang, text: &str) {
     let alert = NSAlert::new(mtm());
     alert.setMessageText(&NSString::from_str(t(Text::AppName, lang)));
     alert.setInformativeText(&NSString::from_str(text));
-    alert.runModal();
+    run_modal(&alert);
 }
 
 /// Run a menu action, asking the user for text where it needs some.
@@ -170,6 +199,19 @@ fn perform(action: Action) {
                 t(Text::BaseUrlHint, lang).to_string(),
                 current.clone(),
             ),
+            Ask::Speech { current } => (
+                Text::SpeechTitle,
+                t(Text::SpeechHint, lang).to_string(),
+                current.clone(),
+            ),
+            Ask::Permission(p) => {
+                perms::request(*p);
+                return after_action();
+            }
+            Ask::Setup(missing) => {
+                show_setup(lang, missing);
+                return after_action();
+            }
         };
         // The modal runs outside the borrow: the timer may fire meanwhile.
         if let Some(value) = ask_text(lang, title, &hint, &current) {
@@ -179,15 +221,139 @@ fn perform(action: Action) {
             }
         }
     }
+    after_action();
+}
+
+/// Redraw, follow a changed talk shortcut, and quit when asked.
+fn after_action() {
     let quit = SHELL.with(|s| {
         let mut b = s.borrow_mut();
         let sh = b.as_mut()?;
+        sync_hot_keys(sh);
         redraw(sh);
         Some(sh.app.quit)
     });
     if quit == Some(true) {
         NSApplication::sharedApplication(mtm()).terminate(None::<&AnyObject>);
     }
+}
+
+/// The permission guide: what is missing and why, with a button to the
+/// first one's System Settings pane.
+fn show_setup(lang: Lang, missing: &[Permission]) {
+    let alert = NSAlert::new(mtm());
+    alert.setMessageText(&NSString::from_str(t(Text::SetupTitle, lang)));
+    let body = if missing.is_empty() {
+        t(Text::SetupDone, lang).to_string()
+    } else {
+        let lines: Vec<String> = missing
+            .iter()
+            .map(|p| format!("• {}: {}", t(p.name(), lang), t(p.why(), lang)))
+            .collect();
+        format!("{}\n\n{}", t(Text::SetupBody, lang), lines.join("\n"))
+    };
+    alert.setInformativeText(&NSString::from_str(&body));
+    if let Some(first) = missing.first() {
+        alert.addButtonWithTitle(&NSString::from_str(t(Text::OpenSettings, lang)));
+        alert.addButtonWithTitle(&NSString::from_str(t(Text::Later, lang)));
+        NSApplication::sharedApplication(mtm()).activate();
+        if run_modal(&alert) == NSAlertFirstButtonReturn {
+            perms::request(*first);
+        }
+    } else {
+        NSApplication::sharedApplication(mtm()).activate();
+        run_modal(&alert);
+    }
+}
+
+/// Register the hot keys the settings ask for (again when they changed).
+fn sync_hot_keys(sh: &mut Shell) {
+    let want = sh.app.talk_shortcut();
+    if sh.talk_key.as_ref().map(|k| k.shortcut) != Some(want) {
+        sh.talk_key = None; // unregister the old one first
+        sh.talk_key = register(&mut sh.app, TALK_ID, want);
+    }
+    if sh.open_key.is_none() {
+        sh.open_key = register(&mut sh.app, OPEN_ID, shortcut::OPEN_BOX);
+    }
+}
+
+fn register(app: &mut App, id: u32, s: Shortcut) -> Option<hotkey::HotKey> {
+    match hotkey::register(id, s) {
+        Ok(k) => Some(k),
+        Err(taken) => {
+            let why = if taken {
+                s.display()
+            } else {
+                format!("{} (?)", s.display())
+            };
+            app.note = Some(format!("{}{why}", app.text(Text::HotkeyTaken)));
+            None
+        }
+    }
+}
+
+/// A hot key went down or up.
+fn on_hot_key(id: u32, down: bool) {
+    if id == OPEN_ID {
+        if down && !MODAL.get() {
+            perform(Action::NewTask);
+        }
+        return;
+    }
+    SHELL.with(|s| {
+        let Ok(mut b) = s.try_borrow_mut() else { return };
+        let Some(sh) = b.as_mut() else { return };
+        if down {
+            if sh.app.listening || sh.mic.is_some() {
+                return; // key repeat
+            }
+            if sh.app.talk_start() {
+                match mic::start(sh.app.audio_sink(), sh.level.clone()) {
+                    Ok(m) => sh.mic = Some(m),
+                    Err(e) => sh.app.talk_failed(&e),
+                }
+            }
+        } else {
+            if let Some(m) = sh.mic.take() {
+                m.stop();
+            }
+            sh.app.talk_end();
+        }
+        let text = sh.app.overlay(Instant::now());
+        sh.overlay.set(text, mtm());
+        redraw(sh);
+    });
+}
+
+/// One value from the user's preferences, as `plutil -extract KEY raw`
+/// prints it (see [`shortcut::system_holds`]).
+fn read_pref(key: &str) -> Option<String> {
+    let (domain, path) = key.split_once(':')?;
+    let file = match domain {
+        "symbolichotkeys" => "com.apple.symbolichotkeys.plist",
+        "hitoolbox" => "com.apple.HIToolbox.plist",
+        _ => return None,
+    };
+    let plist = PathBuf::from(std::env::var_os("HOME")?)
+        .join("Library/Preferences")
+        .join(file);
+    let out = Command::new("/usr/bin/plutil")
+        .args(["-extract", path, "raw", "-o", "-"])
+        .arg(plist)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+fn system_lang_of_shell() -> Lang {
+    SHELL
+        .with(|s| s.borrow().as_ref().map(|sh| sh.app.lang()))
+        .unwrap_or(Lang::En)
 }
 
 fn system_lang() -> Lang {
@@ -222,34 +388,62 @@ pub fn run() {
         p.is_file()
     });
     let env: Vec<(String, String)> = std::env::vars().collect();
-    let app = App::new(settings, path, system_lang(), platform(), brain_exe, env);
+    let mut app = App::new(settings, path, system_lang(), platform(), brain_exe, env);
+    app.talk_auto = shortcut::default_talk(&read_pref);
+    app.granted = perms::read();
     let status = NSStatusBar::systemStatusBar().statusItemWithLength(NSVariableStatusItemLength);
     let mut shell = Shell {
         app,
         status,
         target: MenuTarget::new(mtm),
         actions: Vec::new(),
+        overlay: overlay::Overlay::new(mtm),
+        mic: None,
+        level: Default::default(),
+        talk_key: None,
+        open_key: None,
+        ticks: 0,
     };
+    if let Err(e) = hotkey::install(Box::new(on_hot_key)) {
+        shell.app.note = Some(e);
+    } else {
+        sync_hot_keys(&mut shell);
+    }
     redraw(&mut shell);
     SHELL.with(|s| *s.borrow_mut() = Some(shell));
     let tick = RcBlock::new(|_timer: NonNull<NSTimer>| {
         SHELL.with(|s| {
-            if let Ok(mut b) = s.try_borrow_mut()
-                && let Some(sh) = b.as_mut()
-                && sh.app.tick()
-            {
+            let Ok(mut b) = s.try_borrow_mut() else { return };
+            let Some(sh) = b.as_mut() else { return };
+            sh.app.level = mic::level_of(&sh.level);
+            let mut changed = sh.app.tick();
+            // Permissions change in System Settings: read them every 2 s.
+            sh.ticks = sh.ticks.wrapping_add(1);
+            if sh.ticks % 20 == 0 {
+                let now = perms::read();
+                changed |= now != sh.app.granted;
+                sh.app.granted = now;
+            }
+            let text = sh.app.overlay(Instant::now());
+            sh.overlay.set(text, self::mtm());
+            if changed {
                 redraw(sh);
             }
         });
     });
     // SAFETY: the block lives for the process (the timer repeats until exit).
-    let _timer = unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(0.25, true, &tick) };
+    let _timer = unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(0.1, true, &tick) };
     // Open a session at start, so the first task does not wait for the brain.
-    SHELL.with(|s| {
-        if let Some(sh) = s.borrow_mut().as_mut() {
-            sh.app.connect();
-            redraw(sh);
-        }
+    let setup = SHELL.with(|s| {
+        let mut b = s.borrow_mut();
+        let sh = b.as_mut()?;
+        sh.app.connect();
+        redraw(sh);
+        sh.app.onboarding()
     });
+    // First launch: the permission guide, if anything is missing.
+    if let Some(Ask::Setup(missing)) = setup {
+        show_setup(system_lang_of_shell(), &missing);
+    }
     ns_app.run();
 }

@@ -122,13 +122,32 @@ backends have not yet run against a live macOS desktop.
   app; background needs one shared app).
 - Language: English, 中文, or the system's; the menu switches at once, and
   the brain gets it as `ui_language` with the next session.
+- Push to talk: hold ⌃Space (⌃⇧Space where macOS switches input sources on
+  ⌃Space, read from the user's preferences as the Swift app does; either can
+  be picked in the Voice menu) and speak; letting go sends it. The
+  microphone (AVAudioEngine) is resampled to PCM16 24 kHz mono in 40 ms
+  chunks, sent as `audio_in` media frames, then `input.audio.end`. Audio
+  said while the brain still starts waits for the session. Speech to text is
+  the brain's (`--stt`, settable in the Voice menu). ⇧⌘Space opens the task
+  box from any app. Hot keys use Carbon `RegisterEventHotKey`: no permission
+  and the key never reaches the app in front.
+- Overlay: a click-through pill near the bottom of the screen with the
+  microphone meter while listening, then "Transcribing…", what the agent
+  is doing, and its last reply for a few seconds. Full-screen capture leaves
+  it out.
+- Permissions: the menu shows which of Screen Recording, Microphone,
+  Accessibility and Input Monitoring the current mode needs and whether each
+  is on (read again every 2 s); picking one asks macOS or opens its System
+  Settings pane. The first launch shows a guide with what is missing and why.
 - Settings: `~/Library/Application Support/Freefall/rust-app.json`.
 
-Everything but the AppKit shell (`mac.rs`) is tested on any OS, including a
-task run end to end against the real Rustfall brain with the scripted model
-(`make e2e-rustfall`). Not yet in the Rust app: the overlay, push to talk,
-onboarding and permission screens, the settings window, Keychain keys,
-packaging and signing (M6b, M6c).
+Everything but the AppKit shell (`mac.rs`, `mac/`) is tested on any OS,
+including a typed task and a spoken one (push to talk with a scripted
+speech-to-text) run end to end against the real Rustfall brain
+(`make e2e-rustfall`). Not yet in the Rust app: the settings window,
+Keychain keys, packaging (with the usage strings macOS shows for the
+microphone and screen) and signing (M6c). Run unbundled, macOS attributes
+the permissions to the terminal that started the app.
 
 The AppImage bundles the Rustfall brain (`usr/bin/rustfall`, one native
 binary; no Python). The script remaps build paths in both binaries

@@ -120,6 +120,35 @@ texts! {
     BadUrl => "The address must start with http:// or https://.", "地址必须以 http:// 或 https:// 开头。";
     NoBrain => "No Rustfall brain found (looked in the app and on PATH).", "没有找到 Rustfall 大脑（已在应用内和 PATH 中查找）。";
     Disclosure => "Freefall sends what it sees to the brain and the model you chose. Press Esc twice to stop everything.", "Freefall 会把看到的画面发给大脑和你选的模型。按两次 Esc 可随时全部停止。";
+    Listening => "Listening… let go to send", "正在听…松开即发送";
+    Transcribing => "Transcribing…", "正在识别语音…";
+    VoiceMenu => "Voice", "语音";
+    TalkKey => "Hold to talk", "按住说话";
+    TalkAuto => "Automatic", "自动";
+    OpenBoxKey => "Type a task: ", "输入任务：";
+    SpeechChoose => "Speech to Text…", "语音识别…";
+    SpeechTitle => "Speech to text", "语音识别";
+    SpeechHint => "A speech model, for example whisper-local:base or openai:gpt-4o-mini-transcribe. Leave empty for the brain's default.", "语音识别模型，例如 whisper-local:base 或 openai:gpt-4o-mini-transcribe。留空则用大脑默认设置。";
+    SpeechDefault => "brain default", "大脑默认";
+    BadSpeech => "The speech model can not start with \"-\" or contain spaces.", "语音模型不能以“-”开头，也不能包含空格。";
+    PermissionsMenu => "Permissions", "权限";
+    PermScreen => "Screen Recording", "屏幕录制";
+    PermMic => "Microphone", "麦克风";
+    PermAccessibility => "Accessibility", "辅助功能";
+    PermInput => "Input Monitoring", "输入监控";
+    PermScreenWhy => "to see the screen or the shared app", "用来看屏幕或共享的应用";
+    PermMicWhy => "to hear you while you hold the talk key", "按住说话键时听你说话";
+    PermAccessibilityWhy => "to read the shared app's controls and act in it", "读取共享应用的控件并在里面操作";
+    PermInputWhy => "to notice your own typing and Esc twice", "察觉你自己的输入和两次 Esc";
+    SetupMenu => "Set Up Permissions…", "设置权限…";
+    SetupTitle => "Welcome to Freefall", "欢迎使用 Freefall";
+    SetupBody => "For what you picked, Freefall needs these permissions. Turn each on in System Settings, then come back:", "按你现在的设置，Freefall 需要以下权限。请在系统设置里逐个打开，然后回到这里：";
+    SetupDone => "Every permission your settings need is on.", "当前设置需要的权限都已打开。";
+    OpenSettings => "Open System Settings", "打开系统设置";
+    Later => "Later", "稍后";
+    NoMic => "No microphone access. Allow Freefall in System Settings > Privacy & Security > Microphone.", "没有麦克风权限。请在“系统设置 > 隐私与安全性 > 麦克风”里允许 Freefall。";
+    MicFailed => "The microphone did not start: ", "麦克风无法启动：";
+    HotkeyTaken => "Another app uses this shortcut: ", "这个快捷键已被其他应用占用：";
 }
 
 pub fn t(key: Text, lang: Lang) -> &'static str {
