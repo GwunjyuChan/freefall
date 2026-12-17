@@ -555,11 +555,38 @@ public final class Executor {
             return fm.fileExists(atPath: p, isDirectory: &dir) && dir.boolValue && !NSWorkspace.shared.isFilePackage(atPath: p)
         }
         if let t = OpenTarget.resolve(name, home: fm.homeDirectoryForCurrentUser.path, isFolder: isFolder,
-                                      list: { (try? fm.contentsOfDirectory(atPath: $0)) ?? [] }) {
+                                      list: { (try? fm.contentsOfDirectory(atPath: $0)) ?? [] },
+                                      aliases: Executor.appNames) {
             return t
         }
         if !name.hasPrefix("/"), !name.hasPrefix("~"), let url = Apps.find(name)?.bundleURL { return .app(path: url.path) }
+        // A bundle id ("com.tencent.QQMusicMac") of an app that is not running.
+        let id = name.trimmingCharacters(in: .whitespaces)
+        if id.range(of: #"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+){2,}$"#, options: .regularExpression) != nil,
+           let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+            return .app(path: url.path)
+        }
         return nil
+    }
+
+    /// Every name an app goes by: Finder's name in the system language, and
+    /// CFBundleDisplayName / CFBundleName from Info.plist and from each
+    /// language's InfoPlist.strings, so "QQ音乐" finds QQMusic.app on an
+    /// English Mac too.
+    static func appNames(_ path: String) -> [String] {
+        var names = [FileManager.default.displayName(atPath: path)]
+        let keys = ["CFBundleDisplayName", "CFBundleName"]
+        let contents = path + "/Contents"
+        if let info = NSDictionary(contentsOfFile: contents + "/Info.plist") {
+            names += keys.compactMap { info[$0] as? String }
+        }
+        let resources = contents + "/Resources"
+        for entry in (try? FileManager.default.contentsOfDirectory(atPath: resources)) ?? [] where entry.hasSuffix(".lproj") {
+            if let strings = NSDictionary(contentsOfFile: resources + "/" + entry + "/InfoPlist.strings") {
+                names += keys.compactMap { strings[$0] as? String }
+            }
+        }
+        return names
     }
 
     /// Opens the app (NSWorkspace) or the folder (in Finder). `activate`:
