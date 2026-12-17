@@ -9,6 +9,8 @@ pub mod chat;
 pub mod computer_use;
 pub mod fake;
 pub mod gemini;
+pub mod gemini_live;
+pub mod openai_realtime;
 pub mod responses;
 
 use futures_util::StreamExt;

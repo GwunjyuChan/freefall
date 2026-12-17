@@ -16,7 +16,7 @@ pub mod fake;
 pub mod gemini;
 pub mod openai;
 pub mod resolve;
-pub mod ws;
+pub use rustfall_llm::ws;
 
 use std::sync::Arc;
 

@@ -21,6 +21,7 @@ rustfall-voice.workspace = true
 rustfall-mcp.workspace = true
 rustfall-update.workspace = true
 clap.workspace = true
+futures-util.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 

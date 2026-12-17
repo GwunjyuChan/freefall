@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Cursor;
+use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
@@ -23,6 +24,7 @@ use rustfall_brain::routines::{Recording, Routine};
 use rustfall_brain::safety::gate::{GateOptions, Keys, MODIFIER_KEYS, SafetyGate, Verdict};
 use rustfall_brain::screen::{FrameRing, FrameSource, ScreenFrame};
 use rustfall_brain::tasks::{Task, TaskStore};
+use rustfall_brain::telemetry::Telemetry;
 use rustfall_config::i18n::Lang;
 use rustfall_config::{Config, Env, split_spec};
 use rustfall_live::LiveAgent;
@@ -316,6 +318,8 @@ pub struct Session {
     held: Arc<Mutex<Keys>>,
     /// Accessibility element tables (ax.elements) from a target-app client.
     pub elements: Arc<ElementStore>,
+    /// The session's JSONL timing log (config `log_sessions`, `serve --runs-dir`).
+    pub telemetry: Option<Arc<Telemetry>>,
     out: mpsc::UnboundedSender<Out>,
     pending: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     st: Mutex<St>,
@@ -459,12 +463,24 @@ impl Session {
             lang: cfg.cfg.ui_lang(cfg.env.as_ref()),
             ..St::default()
         };
+        let id = format!("s_{}", hex_id());
+        let clock = SessionClock::new();
+        let telemetry = cfg.cfg.log_sessions.then(|| {
+            match Telemetry::open(Path::new(&cfg.cfg.runs_dir), clock, Some(id.clone())) {
+                Ok(t) => Some(Arc::new(t)),
+                Err(e) => {
+                    eprintln!("session log off: cannot write to {}: {e}", cfg.cfg.runs_dir);
+                    None
+                }
+            }
+        });
         Arc::new(Self {
-            id: format!("s_{}", hex_id()),
+            id,
             cfg,
-            clock: SessionClock::new(),
+            clock,
             ring,
             elements: Arc::default(),
+            telemetry: telemetry.flatten(),
             tasks: Arc::new(Mutex::new(tasks)),
             held: Arc::default(),
             out,
@@ -1281,6 +1297,7 @@ impl Session {
             bcfg,
         );
         b.tasks = self.tasks.clone();
+        b.telemetry = self.telemetry.clone();
         b.print = Box::new(|_| {});
         b.stops_on_refused_line = false; // the wire dispatch stops or recovers on each line
         b.wire = Some(Arc::new(SessionWire(weak.clone())));
@@ -1648,6 +1665,7 @@ impl Session {
             }
         }
         .ok_or_else(|| bad("unknown task"))?;
+        self.log("task_start", json!({"task_id": t.id, "mode": mode}));
         {
             let mut st = self.st();
             if user {
@@ -1682,6 +1700,11 @@ impl Session {
     /// Run an instant command as a task of its own (instant.rs).
     fn start_instant(self: &Arc<Self>, text: &str, intent: Intent, user: bool) -> Res<Value> {
         let t = lock(&self.tasks).add(text, true).map_err(|e| bad(e.to_string()))?;
+        let mode = self.mode();
+        self.log(
+            "task_start",
+            json!({"task_id": t.id, "mode": mode, "instant": intent.kind}),
+        );
         {
             let mut st = self.st();
             if user {
@@ -2041,6 +2064,15 @@ impl Session {
         }
         self.live_stop(false, false).await;
         self.stop(false).await;
+        if let Some(t) = &self.telemetry {
+            t.close();
+        }
+    }
+
+    fn log(&self, type_: &str, fields: Value) {
+        if let Some(t) = &self.telemetry {
+            t.event(type_, fields);
+        }
     }
 }
 
