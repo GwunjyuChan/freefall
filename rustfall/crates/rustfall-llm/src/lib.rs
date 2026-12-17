@@ -25,6 +25,7 @@ pub mod redact;
 mod redact_rules;
 pub mod registry;
 pub mod sse;
+pub mod ws;
 
 use std::pin::Pin;
 
@@ -143,6 +144,24 @@ pub enum ProviderError {
     /// The provider cannot be built (unknown vendor, missing model, bad URL).
     #[error("{0}")]
     Config(String),
+}
+
+/// How a provider talks, for `doctor` and dry runs: its wire format, or
+/// what stands in for one.
+pub fn format_label(p: &dyn Provider) -> &'static str {
+    if let Some(f) = p.format() {
+        return f.as_str();
+    }
+    let name = p.name();
+    if name.starts_with("chatgpt:") {
+        "Codex CLI"
+    } else if name.starts_with("openai-realtime:") {
+        "OpenAI Realtime WebSocket"
+    } else if name.starts_with("gemini-live:") {
+        "Gemini Live WebSocket"
+    } else {
+        "scripted"
+    }
 }
 
 pub type EventStream = Pin<Box<dyn Stream<Item = Result<StreamEvent, ProviderError>> + Send>>;

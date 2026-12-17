@@ -13,8 +13,10 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
+mod bench;
 mod mcp;
 mod notes;
+mod replay;
 mod speech;
 
 use clap::{Parser, Subcommand};
@@ -123,6 +125,31 @@ enum Cmd {
         /// this brain; FREEFALL_EXIT_WITH_APP=1 does the same).
         #[arg(long)]
         exit_with_stdin: bool,
+        /// Write a JSONL timing log per app session here (local only).
+        #[arg(long)]
+        runs_dir: Option<String>,
+    },
+    /// Print a recorded run (JSONL) with its timing table.
+    Replay {
+        /// Run file, or a runs folder (its newest run).
+        #[arg(default_value = "runs")]
+        run: PathBuf,
+    },
+    /// Time a provider's answers, and the JPEG a screenshot becomes.
+    Bench {
+        /// capture, or live (needs the macOS app).
+        #[arg(default_value = "capture", value_parser = ["capture", "live"])]
+        target: String,
+        #[arg(short, default_value_t = 10)]
+        n: usize,
+        /// A PNG or JPEG screenshot: time decoding, resizing and JPEG encoding.
+        #[arg(long)]
+        frame: Option<PathBuf>,
+        /// Also ping this provider (vendor:model).
+        #[arg(long)]
+        provider: Option<String>,
+        #[arg(long, default_value_t = 3)]
+        provider_n: usize,
     },
     /// Per-app notes: instructions the model follows in one app only.
     Notes {
@@ -230,6 +257,23 @@ fn main() -> ExitCode {
     if let Cmd::Update { cmd } = cli.cmd {
         return update(cmd);
     }
+    if let Cmd::Replay { run } = &cli.cmd {
+        // Needs no config, like Python's.
+        let env = ProcessEnv;
+        let lang = cli
+            .lang
+            .or_else(|| env.get("FREEFALL_UI_LANGUAGE").and_then(|l| Lang::parse(&l)))
+            .or_else(|| Lang::from_locale(&env))
+            .unwrap_or_default();
+        let out = replay::replay(run, lang);
+        for line in &out.stderr {
+            eprintln!("{line}");
+        }
+        for line in &out.stdout {
+            println!("{line}");
+        }
+        return ExitCode::from(out.code);
+    }
     if let Cmd::SpeechModel { action, model } = cli.cmd {
         // Needs no config, like Python's: the app runs it with any config.
         let env = ProcessEnv;
@@ -310,8 +354,18 @@ fn main() -> ExitCode {
                 stt,
                 pointer,
                 exit_with_stdin,
+                runs_dir,
             } => {
                 let mut cfg = cfg.clone();
+                if let Some(dir) = runs_dir {
+                    if dir.trim().is_empty() {
+                        return Err(
+                            "runs_dir cannot be blank (check --runs-dir, FREEFALL_RUNS_DIR or the config file)".into(),
+                        );
+                    }
+                    cfg.runs_dir = dir;
+                    cfg.log_sessions = true;
+                }
                 cfg.pointer = pointer.unwrap_or(cfg.pointer);
                 cfg.provider = provider.unwrap_or(cfg.provider);
                 cfg.decider = decider.unwrap_or(cfg.decider);
@@ -320,8 +374,26 @@ fn main() -> ExitCode {
                 serve(cfg, &host, port, exit_with_stdin || with_app).await
             }
             Cmd::Notes { json, cmd } => Ok(notes::run(&cfg, &env, lang, cmd, json)),
+            Cmd::Bench {
+                target,
+                n,
+                frame,
+                provider,
+                provider_n,
+            } => {
+                let o = bench::Options {
+                    target: &target,
+                    n,
+                    frame: frame.as_deref(),
+                    provider: provider.as_deref(),
+                    provider_n,
+                };
+                bench::run(o, &cfg, &env, lang).await.map(ExitCode::from)
+            }
             Cmd::Mcp { http } => mcp::run(http).await,
-            Cmd::Update { .. } | Cmd::SpeechModel { .. } => unreachable!("handled before the config is read"),
+            Cmd::Update { .. } | Cmd::SpeechModel { .. } | Cmd::Replay { .. } => {
+                unreachable!("handled before the config is read")
+            }
         }
     });
     match result {
@@ -478,14 +550,7 @@ async fn run(
     };
     let (name, format, space) = (
         p.name(),
-        p.format().map_or(
-            if p.name().starts_with("chatgpt:") {
-                "Codex CLI"
-            } else {
-                "scripted"
-            },
-            |f| f.as_str(),
-        ),
+        rustfall_llm::format_label(p.as_ref()),
         p.coordinate_space().as_str(),
     );
     let (w, h) = (o.frame.width, o.frame.height);
@@ -685,19 +750,18 @@ async fn doctor(
         "{}{} ({})",
         t("provider: ", "模型："),
         p.name(),
-        p.format().map_or(
-            if matches!(vendor.as_str(), "chatgpt" | "codex") {
-                "Codex CLI"
-            } else {
-                "scripted"
-            },
-            |f| f.as_str()
-        )
+        rustfall_llm::format_label(p.as_ref())
     );
     if !p.base_url().is_empty() {
         println!("{}{}", t("base URL: ", "接口地址："), p.base_url());
     }
-    if let Some((_, base_vendor)) = resolve_vendor(&vendor, cfg) {
+    // Realtime planners use their vendor's key.
+    let base = match vendor.as_str() {
+        "openai-realtime" | "realtime" => Some("openai".to_string()),
+        "gemini-live" => Some("gemini".to_string()),
+        _ => resolve_vendor(&vendor, cfg).map(|(_, v)| v),
+    };
+    if let Some(base_vendor) = base {
         let key_vendor = if cfg.key_envs.contains_key(&base_vendor) {
             base_vendor.clone()
         } else {

@@ -6,14 +6,13 @@ use rustfall_config::{Config, Env, WireFormat, split_spec};
 use crate::adapters::computer_use::ComputerUseProvider;
 use crate::adapters::fake::FakeProvider;
 use crate::adapters::gemini::default_thinking;
+use crate::adapters::gemini_live::GeminiLiveProvider;
+use crate::adapters::openai_realtime::OpenAiRealtimeProvider;
 use crate::adapters::{ChatQuirks, HttpProvider};
 use crate::chatgpt::ChatGptProvider;
 use crate::{CoordinateSpace, Provider, ProviderError, model_space};
 
 pub const OLLAMA_PORT: u16 = 11434;
-
-/// Vendors of the Python brain that Rustfall does not speak yet.
-const NOT_PORTED: &[&str] = &["openai-realtime", "realtime", "gemini-live", "gemini-computer-use"];
 
 /// Every vendor name `get_provider` takes, built in.
 pub const VENDORS: &[&str] = &[
@@ -25,13 +24,16 @@ pub const VENDORS: &[&str] = &[
     "fake",
     "gemini",
     "gemini-computer-use",
+    "gemini-live",
     "google",
     "lmstudio",
     "ollama",
     "openai",
     "openai-compatible",
+    "openai-realtime",
     "openai-responses",
     "openrouter",
+    "realtime",
     "vercel",
     "vllm",
 ];
@@ -86,9 +88,26 @@ pub fn get_provider(spec: &str, cfg: &Config, env: &dyn Env) -> Result<Box<dyn P
         // chatgpt: = Codex's default model; no key, no base URL.
         return Ok(Box::new(ChatGptProvider::new(&model, cfg, env)));
     }
-    if NOT_PORTED.contains(&vendor.as_str()) {
-        return Err(cfg_err(format!(
-            "provider {vendor:?} is not in Rustfall yet; run it with the Python brain (freefall run)"
+    if matches!(vendor.as_str(), "openai-realtime" | "realtime" | "gemini-live") {
+        if model.is_empty() {
+            return Err(cfg_err(format!(
+                "provider spec {spec:?} needs a model, e.g. {vendor}:<model>"
+            )));
+        }
+        // Realtime models as the planner, one turn per WebSocket.
+        if vendor == "gemini-live" {
+            let base_url = cfg.base_url("gemini", env).map_err(cfg_err)?;
+            return Ok(Box::new(GeminiLiveProvider::new(
+                &model,
+                cfg.api_key("gemini", env),
+                &base_url,
+            )));
+        }
+        let base_url = cfg.base_url("openai", env).map_err(cfg_err)?;
+        return Ok(Box::new(OpenAiRealtimeProvider::new(
+            &model,
+            cfg.api_key("openai", env),
+            &base_url,
         )));
     }
     let Some((format, base_vendor)) = resolve_vendor(&vendor, cfg) else {
@@ -233,7 +252,14 @@ mod tests {
         let err = |s: &str| get_provider(s, &cfg, &e).err().unwrap().to_string();
         assert!(err("nope:x").contains("[providers.NAME]"));
         assert!(err("ollama").contains("needs a model"));
-        assert!(err("gemini-live:x").contains("Python brain"));
+        assert!(err("gemini-live:").contains("needs a model"));
+        // Realtime models plan too: Gemini Live points on the 0-1000 grid.
+        let live = get_provider("gemini-live:models/gemini-4-live", &cfg, &e).unwrap();
+        assert_eq!(live.name(), "gemini-live:gemini-4-live");
+        assert_eq!(live.coordinate_space(), CoordinateSpace::Norm1000);
+        let rt = get_provider("realtime:gpt-realtime-2.1", &cfg, &e).unwrap();
+        assert_eq!(rt.name(), "openai-realtime:gpt-realtime-2.1");
+        assert_eq!(rt.format(), None);
         // The ChatGPT plan needs no model and no key.
         assert_eq!(get_provider("chatgpt:", &cfg, &e).unwrap().name(), "chatgpt:default");
         assert_eq!(get_provider("codex:gpt-6", &cfg, &e).unwrap().name(), "chatgpt:gpt-6");

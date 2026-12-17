@@ -1,0 +1,188 @@
+[
+ {
+  "name": "full run",
+  "files": [
+   {
+    "name": "run.jsonl",
+    "hex": "7b2274223a20302e302c202274797065223a202273657373696f6e222c202270726f7669646572223a20226f6c6c616d613a7177656e322e35766c3a3762222c202264656369646572223a20226c6f63616c222c20226c697665223a2066616c73657d0a7b2274223a20302e303031322c202274797065223a20227461736b5f7374617274222c20227461736b5f6964223a20312c20226d6f6465223a20226472697665227d0a7b2274223a20302e32352c202274797065223a20227475726e222c20227475726e223a20312c20226672616d655f736571223a20337d0a7b2274223a20312e352c202274797065223a20227475726e5f646f6e65222c20227475726e223a20312c202274657874223a2022434c49434b2031302032305c725c6e5c6e20205c6e54595045205c22685c75303065396c6c6f5c225c7532303238444f4e455c753030316378227d0a7b2274223a20312e362c202274797065223a202274696d696e67222c20227475726e223a20312c2022696e646578223a20302c2022636f6d6d616e64223a2022636c69636b203130203230222c20226672616d655f74223a20302e322c2022726571756573745f74223a20302e32352c2022686561646572735f74223a20302e342c20226c696e655f73746172745f74223a20312e312c20226c696e655f646f6e655f74223a20312e322c2022646973706174636865645f74223a20312e323132352c20226170705f726573706f6e73655f74223a20312e332c2022666565646261636b5f74223a206e756c6c2c20226578747261223a207b2278223a20317d7d0a7b2274223a20312e372c202274797065223a202274696d696e67222c20227475726e223a20312c2022696e646578223a2031322c2022636f6d6d616e64223a2022747970652027612076657279206c6f6e67207465787420746861742077696c6c206e6f742066697420696e2074686520636f6c756d6e27222c20226672616d655f74223a20302e322c2022726571756573745f74223a20302e32352c20226c696e655f73746172745f74223a20312e313030352c20226c696e655f646f6e655f74223a20312e327d0a7b2274223a20312e382c202274797065223a202274696d696e67222c20227475726e223a20322c2022696e646578223a20312c2022636f6d6d616e64223a20225c7536333039205c75353664655c7538663636222c2022646973706174636865645f74223a20322e307d0a7b2274223a2031323334352e363738392c202274797065223a20227475726e222c20227475726e223a20322c20226672616d655f736571223a2031307d0a7b2274223a2039392e302c202274797065223a202272756e5f646f6e65222c2022737461747573223a2022646f6e65222c202273756d6d617279223a20226f70656e6564206e6f746573227d0a7b2274223a203130302c202274797065223a202272756e5f646f6e65222c2022737461747573223a202273746f70706564222c202273756d6d617279223a206e756c6c7d0a7b2274223a203130312c202274797065223a202272756e5f646f6e65222c2022737461747573223a20226661696c6564227d0a7b2274223a20312c202274797065223a2022736f6d657468696e675f6e6577222c20226e6f7465223a202269676e6f726564227d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "run.jsonl",
+  "stdout": "replay run.jsonl\nsession: provider=ollama:qwen2.5vl:7b decider=local live=False\n[  0.250] turn 1 frame #3\n           | CLICK 10 20\n           | TYPE \"héllo\"\n           | DONE\n           | x\n[12345.679] turn 2 frame #10\n[ 99.000] done: opened notes\n[100.000] stopped: None\n[101.000] failed: \n\n    #  command                               obs    net    inf   line   disp    app     fb  total\n-------------------------------------------------------------------------------------------------\n1.0    click 10 20                            50    150    700    100     12     88      -   1012\n1.12   type 'a very long text that wil...     50      -    850    100      -      -      -      -\n2.1    按 回车                                    -      -      -      -      -      -      -      -\n",
+  "stderr": "",
+  "code": 0
+ },
+ {
+  "name": "bom and blank lines",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "efbbbf7b2274223a20302c202274797065223a202273657373696f6e222c202270726f7669646572223a206e756c6c2c202264656369646572223a202266616b65222c20226c697665223a20747275657d0a0a2020200a7b2274223a20322e303030343939392c202274797065223a202272756e5f646f6e65222c2022737461747573223a2022646f6e65222c202273756d6d617279223a2022227d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "replay r.jsonl\nsession: provider=None decider=fake live=True\n[  2.000] done: \n",
+  "stderr": "",
+  "code": 0
+ },
+ {
+  "name": "no events",
+  "files": [
+   {
+    "name": "empty.jsonl",
+    "hex": "",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "empty.jsonl",
+  "stdout": "replay empty.jsonl\n",
+  "stderr": "",
+  "code": 0
+ },
+ {
+  "name": "cut last record",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20302e352c202274797065223a20227475726e222c20227475726e223a20312c20226672616d655f736571223a20317d0a7b2274223a20312c202274797065223a20227475",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "replay r.jsonl\n[  0.500] turn 1 frame #1\n",
+  "stderr": "warning: r.jsonl: line 2: invalid JSON record at the end of the log; showing complete records only\n",
+  "code": 1
+ },
+ {
+  "name": "cut character",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20302e352c202274797065223a20227475726e222c20227475726e223a20312c20226672616d655f736571223a20317d0a7b2274797065223a202278222c202273223a2022c3",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "replay r.jsonl\n[  0.500] turn 1 frame #1\n",
+  "stderr": "warning: r.jsonl: line 2: invalid UTF-8 at the end of the log; showing complete records only\n",
+  "code": 1
+ },
+ {
+  "name": "only a cut record",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20312c20227479",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay r.jsonl: line 1: invalid JSON record\n",
+  "code": 1
+ },
+ {
+  "name": "bad record inside",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20302c202274797065223a20227475726e222c20227475726e223a20312c20226672616d655f736571223a20317d0a7b6e6f70650a7b2274223a20312c202274797065223a202272756e5f646f6e65222c2022737461747573223a2022646f6e65227d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay r.jsonl: line 2: invalid JSON record\n",
+  "code": 1
+ },
+ {
+  "name": "not an event",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20302c202274797065223a20227475726e222c20227475726e223a20312c20226672616d655f736571223a20317d0a5b312c20325d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay r.jsonl: line 2: expected an event object with a string type\n",
+  "code": 1
+ },
+ {
+  "name": "type not a string",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274223a20302c202274797065223a20357d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay r.jsonl: line 1: expected an event object with a string type\n",
+  "code": 1
+ },
+ {
+  "name": "bad UTF-8 inside",
+  "files": [
+   {
+    "name": "r.jsonl",
+    "hex": "7b2274797065223a202278ff227d0a7b2274223a20302c202274797065223a202278227d0a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "r.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay r.jsonl: line 1: invalid UTF-8\n",
+  "code": 1
+ },
+ {
+  "name": "newest in a folder",
+  "files": [
+   {
+    "name": "runs/old.jsonl",
+    "hex": "7b2274223a20302c202274797065223a202272756e5f646f6e65222c2022737461747573223a20226f6c64227d0a",
+    "mtime": 1700000010
+   },
+   {
+    "name": "runs/new.jsonl",
+    "hex": "7b2274223a20302c202274797065223a202272756e5f646f6e65222c2022737461747573223a20226e6577227d0a",
+    "mtime": 1700000020
+   },
+   {
+    "name": "runs/notes.txt",
+    "hex": "6e6f7420612072756e0a",
+    "mtime": 1700000030
+   }
+  ],
+  "arg": "runs",
+  "stdout": "replay runs/new.jsonl\n[  0.000] new: \n",
+  "stderr": "",
+  "code": 0
+ },
+ {
+  "name": "empty folder",
+  "files": [
+   {
+    "name": "runs/readme.txt",
+    "hex": "780a",
+    "mtime": 1700000000
+   }
+  ],
+  "arg": "runs",
+  "stdout": "no runs in runs\n",
+  "stderr": "",
+  "code": 1
+ },
+ {
+  "name": "missing file",
+  "files": [],
+  "arg": "nope.jsonl",
+  "stdout": "",
+  "stderr": "cannot replay nope.jsonl: No such file or directory\n",
+  "code": 1
+ }
+]

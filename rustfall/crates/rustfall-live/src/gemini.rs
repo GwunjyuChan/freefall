@@ -31,31 +31,7 @@ pub const RESUMPTION_HANDLE_TTL: Duration = Duration::from_secs(2 * 60 * 60);
 const AUDIO_RATE: u32 = 16_000;
 
 /// The `BidiGenerateContent` WebSocket URL for a Gemini REST base URL.
-pub fn build_ws_url(base_url: &str) -> String {
-    let base = if base_url.is_empty() {
-        DEFAULT_BASE_URL
-    } else {
-        base_url
-    };
-    let (scheme, rest) = base.split_once("://").unwrap_or(("", base));
-    let (netloc, path) = match rest.find('/') {
-        Some(i) => (&rest[..i], &rest[i..]),
-        None => (rest, ""),
-    };
-    let path = path.split(['?', '#']).next().unwrap_or("");
-    if matches!(scheme, "ws" | "wss") && path.contains("BidiGenerateContent") {
-        return base.to_string();
-    }
-    let ws = if matches!(scheme, "http" | "ws") { "ws" } else { "wss" };
-    let host = if netloc.is_empty() {
-        "generativelanguage.googleapis.com"
-    } else {
-        netloc
-    };
-    let first = path.split('/').find(|s| !s.is_empty());
-    let version = first.filter(|s| s.starts_with('v')).unwrap_or("v1beta");
-    format!("{ws}://{host}/ws/google.ai.generativelanguage.{version}.GenerativeService.BidiGenerateContent")
-}
+pub use rustfall_llm::adapters::gemini_live::build_ws_url;
 
 /// A Gemini Live session's settings (LiveSessionConfig).
 #[derive(Clone, Debug)]

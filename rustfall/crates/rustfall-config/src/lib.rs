@@ -213,6 +213,10 @@ pub struct Config {
     pub dexter_allow_cleartext: bool,
     /// Where notes, tasks and the control endpoint live (`~` is expanded).
     pub data_dir: String,
+    /// Run records (JSONL timing logs, `rustfall replay`).
+    pub runs_dir: String,
+    /// serve: write one JSONL timing log per app session to runs_dir.
+    pub log_sessions: bool,
     /// Per-app notes (data_dir/app-notes.json, `rustfall notes`) go to the
     /// model; a client can turn them off per session.
     pub app_notes: bool,
@@ -274,6 +278,8 @@ impl Default for Config {
             pointer_guard_box: String::new(),
             dexter_allow_cleartext: false,
             data_dir: "~/.freefall".into(),
+            runs_dir: "runs".into(),
+            log_sessions: false,
             app_notes: true,
             ui_language: "auto".into(),
         }
@@ -651,6 +657,8 @@ fn apply(cfg: &mut Config, data: &Table) -> Result<(), ConfigError> {
             "pointer_guard_box" => cfg.pointer_guard_box = as_str(&key, value)?,
             "dexter_allow_cleartext" => cfg.dexter_allow_cleartext = as_bool(&key, value)?,
             "data_dir" => cfg.data_dir = as_str(&key, value)?,
+            "runs_dir" => cfg.runs_dir = as_str(&key, value)?,
+            "log_sessions" => cfg.log_sessions = as_bool(&key, value)?,
             "app_notes" => cfg.app_notes = as_bool(&key, value)?,
             "ui_language" => cfg.ui_language = checked_language(&key, as_str(&key, value)?)?,
             // Every other key belongs to a part of the Python brain that is
@@ -794,6 +802,11 @@ pub fn load_config(path: Option<&Path>, cwd: Option<&Path>, env: &dyn Env) -> Re
             "data_dir cannot be blank (check FREEFALL_DATA_DIR or the config file)",
         ));
     }
+    if cfg.runs_dir.trim().is_empty() {
+        return Err(invalid(
+            "runs_dir cannot be blank (check --runs-dir, FREEFALL_RUNS_DIR or the config file)",
+        ));
+    }
     // A zero-length ring drops every frame; a turn needs at least one.
     if cfg.ring_size < 1 {
         return Err(invalid(
@@ -891,6 +904,12 @@ fn apply_env(cfg: &mut Config, env: &dyn Env) -> Result<(), ConfigError> {
     }
     if let Some(v) = env.get("FREEFALL_DATA_DIR") {
         cfg.data_dir = v;
+    }
+    if let Some(v) = env.get("FREEFALL_RUNS_DIR") {
+        cfg.runs_dir = v;
+    }
+    if let Some(v) = env.get("FREEFALL_LOG_SESSIONS") {
+        cfg.log_sessions = flag(&v);
     }
     if let Some(v) = env.get("FREEFALL_APP_NOTES") {
         cfg.app_notes = flag(&v);

@@ -163,7 +163,8 @@ RUSTFALL_GENERATED := rustfall/crates/rustfall-brain/tests/fixtures rustfall/cra
 	rustfall/crates/rustfall-mcp/src/tools.json rustfall/crates/rustfall-live/tests/fixtures \
 	rustfall/crates/rustfall-update/tests/fixtures rustfall/crates/rustfall-voice/src/speech_models.json \
 	rustfall/crates/rustfall-voice/src/speech_fbanks.json rustfall/crates/rustfall-llm/tests/fixtures \
-	rustfall/crates/rustfall-brain/src/safety/rules.rs rustfall/crates/rustfall-llm/src/redact_rules.rs
+	rustfall/crates/rustfall-brain/src/safety/rules.rs rustfall/crates/rustfall-llm/src/redact_rules.rs \
+	rustfall/crates/rustfall/tests/fixtures
 rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_prompt_fixtures.py
 	$(PY) rustfall/scripts/gen_command_fixtures.py
@@ -185,6 +186,8 @@ rustfall-fixtures: venv
 	$(PY) rustfall/scripts/gen_speech_fixtures.py
 	$(PY) rustfall/scripts/gen_catalog_fixtures.py
 	$(PY) rustfall/scripts/gen_computer_use_fixtures.py
+	$(PY) rustfall/scripts/gen_realtime_planner_fixtures.py
+	$(PY) rustfall/scripts/gen_replay_fixtures.py
 
 # ---------------------------------------------------------------- CI gate (CONTRIBUTING.md: The merge gate)
 # `make ci` runs what CI runs, in this order, and stops at the first problem.
@@ -284,6 +287,8 @@ ci-rust: venv
 	$(PY) rustfall/scripts/gen_speech_fixtures.py
 	$(PY) rustfall/scripts/gen_catalog_fixtures.py
 	$(PY) rustfall/scripts/gen_computer_use_fixtures.py
+	$(PY) rustfall/scripts/gen_realtime_planner_fixtures.py
+	$(PY) rustfall/scripts/gen_replay_fixtures.py
 	git diff --exit-code $(RUSTFALL_GENERATED) || \
 		(echo "Rustfall parity fixtures are out of date: run make rustfall-fixtures"; exit 1)
 

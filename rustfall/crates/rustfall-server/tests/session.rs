@@ -1432,3 +1432,31 @@ async fn the_codex_app_server_starts_when_the_session_opens() {
     assert!(!entries().iter().any(|e| e["in"]["method"] == "thread/start"));
     rustfall_llm::chatgpt::client::close_all().await;
 }
+
+#[tokio::test]
+async fn log_sessions_writes_a_run_log_that_replay_reads() {
+    let runs = tempfile::tempdir().unwrap();
+    let cfg = Config {
+        runs_dir: runs.path().to_string_lossy().into_owned(),
+        log_sessions: true,
+        ..config()
+    };
+    let provider = scripted(&["click 4 6\ndone \"ok\"\n"]);
+    let mut c = client_with(server_config(cfg, &[], provider), "dry-run", json!({})).await;
+    send(&mut c.ws, "input.text.append", json!({"text": "search"})).await;
+    let cmd = command(&mut c.ws).await;
+    ack(&mut c.ws, &cmd, true).await;
+    let done = command(&mut c.ws).await;
+    ack(&mut c.ws, &done, true).await;
+    until(&mut c.ws, "task.updated", json!({"state": "done"})).await;
+    c.s.close().await;
+    let path = runs.path().join(format!("{}.jsonl", c.s.id));
+    let (events, err) = rustfall_brain::telemetry::read_run(&std::fs::read(&path).unwrap());
+    assert_eq!(err, None);
+    let types: Vec<&str> = events.iter().map(|e| e["type"].as_str().unwrap()).collect();
+    assert_eq!(types[0], "task_start", "{types:?}");
+    assert_eq!(events[0]["mode"], "dry-run");
+    for t in ["turn", "turn_done", "timing", "run_done"] {
+        assert!(types.contains(&t), "{t} in {types:?}");
+    }
+}

@@ -1,0 +1,1493 @@
+{
+ "key": "test-key",
+ "openai": [
+  {
+   "name": "text",
+   "base_url": "https://api.openai.com/v1/",
+   "messages": [
+    {
+     "role": "system",
+     "content": "You plan clicks."
+    },
+    {
+     "role": "system",
+     "content": "Second rule."
+    },
+    {
+     "role": "user",
+     "content": "open notes"
+    },
+    {
+     "role": "assistant",
+     "content": "CLICK 10 20"
+    },
+    {
+     "role": "user",
+     "content": "now type hi"
+    }
+   ],
+   "images": [
+    {
+     "jpeg": [
+      255,
+      216,
+      97
+     ],
+     "width": 1440,
+     "height": 900
+    },
+    {
+     "jpeg": [
+      255,
+      216,
+      98
+     ],
+     "width": 320,
+     "height": 200
+    }
+   ],
+   "max_tokens": 300,
+   "connections": [
+    {
+     "url": "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+     "headers": {
+      "Authorization": "Bearer test-key"
+     },
+     "sent": [
+      {
+       "type": "session.update",
+       "session": {
+        "type": "realtime",
+        "output_modalities": [
+         "text"
+        ],
+        "max_output_tokens": 300,
+        "audio": {
+         "input": {
+          "turn_detection": null,
+          "format": {
+           "type": "audio/pcm",
+           "rate": 24000
+          }
+         }
+        },
+        "instructions": "You plan clicks.\nSecond rule."
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "open notes"
+         }
+        ]
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+         {
+          "type": "output_text",
+          "text": "CLICK 10 20"
+         }
+        ]
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "now type hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_image",
+          "image_url": "data:image/jpeg;base64,/9hh"
+         }
+        ]
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_image",
+          "image_url": "data:image/jpeg;base64,/9hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "response.create"
+      }
+     ],
+     "messages": [
+      {
+       "message": {
+        "type": "session.created"
+       },
+       "after": 7
+      },
+      {
+       "message": {
+        "type": "response.output_text.delta",
+        "delta": "CLICK "
+       },
+       "after": 7
+      },
+      {
+       "message": {
+        "type": "response.output_text.delta",
+        "delta": ""
+       },
+       "after": 7
+      },
+      {
+       "message": {
+        "type": "response.output_text.delta",
+        "delta": "5 6\nDONE"
+       },
+       "after": 7
+      },
+      {
+       "message": {
+        "type": "response.done",
+        "response": {
+         "status": "completed"
+        }
+       },
+       "after": 7
+      }
+     ],
+     "close": null
+    }
+   ],
+   "out": [
+    "CLICK ",
+    "",
+    "5 6\nDONE"
+   ],
+   "error": null
+  },
+  {
+   "name": "no system, local http",
+   "base_url": "http://127.0.0.1:9/v1",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "images": [],
+   "max_tokens": 50,
+   "connections": [
+    {
+     "url": "http://127.0.0.1:9/v1/realtime?model=gpt-realtime-2.1",
+     "headers": {
+      "Authorization": "Bearer test-key"
+     },
+     "sent": [
+      {
+       "type": "session.update",
+       "session": {
+        "type": "realtime",
+        "output_modalities": [
+         "text"
+        ],
+        "max_output_tokens": 50,
+        "audio": {
+         "input": {
+          "turn_detection": null,
+          "format": {
+           "type": "audio/pcm",
+           "rate": 24000
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "response.create"
+      }
+     ],
+     "messages": [
+      {
+       "message": {
+        "type": "response.done",
+        "response": {
+         "status": "completed"
+        }
+       },
+       "after": 3
+      }
+     ],
+     "close": null
+    }
+   ],
+   "out": [],
+   "error": null
+  },
+  {
+   "name": "error",
+   "base_url": "https://api.openai.com/v1",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "images": [
+    {
+     "jpeg": [
+      255,
+      216,
+      97
+     ],
+     "width": 1440,
+     "height": 900
+    }
+   ],
+   "max_tokens": 800,
+   "connections": [
+    {
+     "url": "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+     "headers": {
+      "Authorization": "Bearer test-key"
+     },
+     "sent": [
+      {
+       "type": "session.update",
+       "session": {
+        "type": "realtime",
+        "output_modalities": [
+         "text"
+        ],
+        "max_output_tokens": 800,
+        "audio": {
+         "input": {
+          "turn_detection": null,
+          "format": {
+           "type": "audio/pcm",
+           "rate": 24000
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_image",
+          "image_url": "data:image/jpeg;base64,/9hh"
+         }
+        ]
+       }
+      },
+      {
+       "type": "response.create"
+      }
+     ],
+     "messages": [
+      {
+       "message": {
+        "type": "error",
+        "error": {
+         "code": "rate_limit_exceeded",
+         "message": "slow down"
+        }
+       },
+       "after": 4
+      }
+     ],
+     "close": null
+    }
+   ],
+   "out": [],
+   "error": "Realtime error: rate_limit_exceeded"
+  },
+  {
+   "name": "error without code",
+   "base_url": "https://api.openai.com/v1",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "images": [],
+   "max_tokens": 800,
+   "connections": [
+    {
+     "url": "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+     "headers": {
+      "Authorization": "Bearer test-key"
+     },
+     "sent": [
+      {
+       "type": "session.update",
+       "session": {
+        "type": "realtime",
+        "output_modalities": [
+         "text"
+        ],
+        "max_output_tokens": 800,
+        "audio": {
+         "input": {
+          "turn_detection": null,
+          "format": {
+           "type": "audio/pcm",
+           "rate": 24000
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "response.create"
+      }
+     ],
+     "messages": [
+      {
+       "message": {
+        "type": "error",
+        "error": {}
+       },
+       "after": 3
+      }
+     ],
+     "close": null
+    }
+   ],
+   "out": [],
+   "error": "Realtime error: None"
+  },
+  {
+   "name": "incomplete",
+   "base_url": "https://api.openai.com/v1",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "images": [],
+   "max_tokens": 800,
+   "connections": [
+    {
+     "url": "wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+     "headers": {
+      "Authorization": "Bearer test-key"
+     },
+     "sent": [
+      {
+       "type": "session.update",
+       "session": {
+        "type": "realtime",
+        "output_modalities": [
+         "text"
+        ],
+        "max_output_tokens": 800,
+        "audio": {
+         "input": {
+          "turn_detection": null,
+          "format": {
+           "type": "audio/pcm",
+           "rate": 24000
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "conversation.item.create",
+       "item": {
+        "type": "message",
+        "role": "user",
+        "content": [
+         {
+          "type": "input_text",
+          "text": "hi"
+         }
+        ]
+       }
+      },
+      {
+       "type": "response.create"
+      }
+     ],
+     "messages": [
+      {
+       "message": {
+        "type": "response.output_text.delta",
+        "delta": "CLI"
+       },
+       "after": 3
+      },
+      {
+       "message": {
+        "type": "response.done",
+        "response": {
+         "status": "incomplete"
+        }
+       },
+       "after": 3
+      }
+     ],
+     "close": null
+    }
+   ],
+   "out": [
+    "CLI"
+   ],
+   "error": "Realtime response: incomplete"
+  }
+ ],
+ "gemini": [
+  {
+   "name": "turn and resume",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You plan clicks."
+      },
+      {
+       "role": "system",
+       "content": "Second rule."
+      },
+      {
+       "role": "user",
+       "content": "open notes"
+      },
+      {
+       "role": "assistant",
+       "content": "CLICK 10 20"
+      },
+      {
+       "role": "user",
+       "content": "now type hi"
+      }
+     ],
+     "images": [
+      {
+       "jpeg": [
+        255,
+        216,
+        97
+       ],
+       "width": 1440,
+       "height": 900
+      },
+      {
+       "jpeg": [
+        255,
+        216,
+        98
+       ],
+       "width": 320,
+       "height": 200
+      }
+     ],
+     "max_tokens": 400,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 400
+          },
+          "systemInstruction": {
+           "parts": [
+            {
+             "text": "You plan clicks.\n\nSecond rule."
+            }
+           ]
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "realtimeInput": {
+          "video": {
+           "mimeType": "image/jpeg",
+           "data": "/9hh"
+          }
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "open notes"
+             }
+            ]
+           },
+           {
+            "role": "model",
+            "parts": [
+             {
+              "text": "CLICK 10 20"
+             }
+            ]
+           },
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "now type hi"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "sessionResumptionUpdate": {
+           "resumable": true,
+           "newHandle": "h-1"
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "modelTurn": {
+            "parts": [
+             {
+              "text": "hidden",
+              "thought": true
+             },
+             {
+              "text": "CLICK 500 "
+             },
+             "junk",
+             {
+              "inlineData": {
+               "data": "AAAA"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "outputTranscription": {
+            "text": "250"
+           }
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "usageMetadata": {
+           "promptTokenCount": 12,
+           "responseTokenCount": 3
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "turnComplete": true,
+           "interactionStatus": "IN_PROGRESS"
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "output_transcription": {
+            "text": "\nDONE"
+           }
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "turnComplete": true
+          }
+         },
+         "after": 3
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [
+      "CLICK 500 ",
+      "250",
+      "\nDONE"
+     ],
+     "error": null
+    },
+    {
+     "messages": [
+      {
+       "role": "system",
+       "content": "rules"
+      },
+      {
+       "role": "user",
+       "content": "again"
+      }
+     ],
+     "images": [],
+     "max_tokens": 0,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ]
+          },
+          "systemInstruction": {
+           "parts": [
+            {
+             "text": "rules"
+            }
+           ]
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {
+           "handle": "h-1"
+          }
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "again"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "turnComplete": true
+          }
+         },
+         "after": 2
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [],
+     "error": null
+    }
+   ]
+  },
+  {
+   "name": "only system",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "system",
+       "content": "rules"
+      }
+     ],
+     "images": [
+      {
+       "jpeg": [
+        255,
+        216,
+        98
+       ],
+       "width": 320,
+       "height": 200
+      }
+     ],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "systemInstruction": {
+           "parts": [
+            {
+             "text": "rules"
+            }
+           ]
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "realtimeInput": {
+          "video": {
+           "mimeType": "image/jpeg",
+           "data": "/9hi"
+          }
+         }
+        },
+        {
+         "realtimeInput": {
+          "text": "Describe what is on screen and suggest the next step."
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "interrupted": true
+          }
+         },
+         "after": 3
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [],
+     "error": null
+    }
+   ]
+  },
+  {
+   "name": "setup error",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "error": {
+           "status": "PERMISSION_DENIED"
+          }
+         },
+         "after": 1
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [],
+     "error": "Gemini Live setup error: PERMISSION_DENIED"
+    }
+   ]
+  },
+  {
+   "name": "turn error",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "hi"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "error": {
+           "code": 429
+          }
+         },
+         "after": 2
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [],
+     "error": "Gemini Live error: 429"
+    }
+   ]
+  },
+  {
+   "name": "closed without a handle",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "hi"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        }
+       ],
+       "close": {
+        "code": 1011,
+        "reason": " overloaded ",
+        "after": 2
+       }
+      }
+     ],
+     "out": [],
+     "error": "Gemini Live WebSocket closed (code=1011, reason=overloaded)"
+    }
+   ]
+  },
+  {
+   "name": "closed during setup",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        }
+       ],
+       "messages": [],
+       "close": {
+        "code": 1008,
+        "reason": "",
+        "after": 1
+       }
+      }
+     ],
+     "out": [],
+     "error": "Gemini Live WebSocket closed (code=1008)"
+    }
+   ]
+  },
+  {
+   "name": "dropped and resumed",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [
+      {
+       "jpeg": [
+        255,
+        216,
+        97
+       ],
+       "width": 1440,
+       "height": 900
+      }
+     ],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "realtimeInput": {
+          "video": {
+           "mimeType": "image/jpeg",
+           "data": "/9hh"
+          }
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "hi"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "sessionResumptionUpdate": {
+           "resumable": true,
+           "newHandle": "h-1"
+          }
+         },
+         "after": 3
+        },
+        {
+         "message": {
+          "serverContent": {
+           "modelTurn": {
+            "parts": [
+             {
+              "text": "CLICK"
+             }
+            ]
+           }
+          }
+         },
+         "after": 3
+        }
+       ],
+       "close": {
+        "code": 1001,
+        "reason": "going away",
+        "after": 3
+       }
+      },
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {
+           "handle": "h-1"
+          }
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "modelTurn": {
+            "parts": [
+             {
+              "text": " 1 2"
+             }
+            ]
+           }
+          }
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "turnComplete": true
+          }
+         },
+         "after": 1
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [
+      "CLICK",
+      " 1 2"
+     ],
+     "error": null
+    }
+   ]
+  },
+  {
+   "name": "goAway between messages",
+   "turns": [
+    {
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ],
+     "images": [],
+     "max_tokens": 800,
+     "connections": [
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {}
+         }
+        },
+        {
+         "clientContent": {
+          "turns": [
+           {
+            "role": "user",
+            "parts": [
+             {
+              "text": "hi"
+             }
+            ]
+           }
+          ],
+          "turnComplete": true
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "sessionResumptionUpdate": {
+           "resumable": true,
+           "newHandle": "h-1"
+          }
+         },
+         "after": 2
+        },
+        {
+         "message": {
+          "goAway": {
+           "timeLeft": "5s"
+          }
+         },
+         "after": 2
+        }
+       ],
+       "close": null
+      },
+      {
+       "url": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+       "headers": {
+        "x-goog-api-key": "test-key"
+       },
+       "sent": [
+        {
+         "setup": {
+          "model": "models/gemini-4-live",
+          "generationConfig": {
+           "responseModalities": [
+            "AUDIO"
+           ],
+           "maxOutputTokens": 800
+          },
+          "outputAudioTranscription": {},
+          "realtimeInputConfig": {
+           "activityHandling": "START_OF_ACTIVITY_INTERRUPTS"
+          },
+          "contextWindowCompression": {
+           "slidingWindow": {}
+          },
+          "sessionResumption": {
+           "handle": "h-1"
+          }
+         }
+        }
+       ],
+       "messages": [
+        {
+         "message": {
+          "setupComplete": {}
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "outputTranscription": {
+            "text": "ok"
+           }
+          }
+         },
+         "after": 1
+        },
+        {
+         "message": {
+          "serverContent": {
+           "turnComplete": true
+          }
+         },
+         "after": 1
+        }
+       ],
+       "close": null
+      }
+     ],
+     "out": [
+      "ok"
+     ],
+     "error": null
+    }
+   ]
+  }
+ ]
+}

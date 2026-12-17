@@ -115,6 +115,65 @@ impl Telemetry {
     }
 }
 
+/// A run record that cannot be read (`RunRecordError`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RunRecordError {
+    pub line: usize,
+    pub message: &'static str,
+    /// The last line has no newline: a write the run never finished.
+    pub unterminated: bool,
+}
+
+impl std::fmt::Display for RunRecordError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "line {}: {}", self.line, self.message)
+    }
+}
+
+/// Every event of a run log in order, then the error that stopped reading,
+/// if one did (`iter_run`): a half-written last line can still show the
+/// records before it.
+pub fn read_run(bytes: &[u8]) -> (Vec<Map<String, Value>>, Option<RunRecordError>) {
+    let mut events = Vec::new();
+    let mut rest = bytes;
+    let mut lineno = 0;
+    while !rest.is_empty() {
+        lineno += 1;
+        let end = rest.iter().position(|&b| b == b'\n').map_or(rest.len(), |i| i + 1);
+        let mut row = &rest[..end];
+        rest = &rest[end..];
+        // Windows PowerShell may put a BOM before the file, never before each record.
+        if lineno == 1 {
+            row = row.strip_prefix(b"\xef\xbb\xbf").unwrap_or(row);
+        }
+        if row.trim_ascii().is_empty() {
+            continue;
+        }
+        let unterminated = !row.ends_with(b"\n");
+        let err = |message, unterminated| RunRecordError {
+            line: lineno,
+            message,
+            unterminated,
+        };
+        let line = match std::str::from_utf8(row) {
+            Ok(l) => l,
+            // A multi-byte character cut at the end of the file.
+            Err(e) => {
+                return (
+                    events,
+                    Some(err("invalid UTF-8", unterminated && e.error_len().is_none())),
+                );
+            }
+        };
+        match serde_json::from_str::<Value>(line) {
+            Ok(Value::Object(m)) if m.get("type").is_some_and(Value::is_string) => events.push(m),
+            Ok(_) => return (events, Some(err("expected an event object with a string type", false))),
+            Err(_) => return (events, Some(err("invalid JSON record", unterminated))),
+        }
+    }
+    (events, None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
