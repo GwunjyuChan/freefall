@@ -1,8 +1,9 @@
-# Freefall clients for Windows and Linux
+# Freefall clients for Windows, Linux and macOS (Rust)
 
-Rust workspace: `core` (shared, OS-neutral), `windows`, `linux`. The macOS
-client is the Swift package in `app/` (moving to `clients/macos/`). Layout,
-technology choice and first tasks: `MONOREPO.md`.
+Rust workspace: `core` (shared, OS-neutral), `windows`, `linux`, `macos`.
+The shipping macOS client is still the Swift package in `app/`; `macos` is
+its Rust core (Rustfall M5), which the Rust macOS app (M6) will build on.
+Layout, technology choice and first tasks: `MONOREPO.md`.
 
 ```
 make test-clients       # every Rust test, plus end-to-end runs against the real brain with the fake model
@@ -10,6 +11,8 @@ make test-windows       # Windows crate only
 make check-windows      # type-check the real Windows backends from any OS (needs the msvc target in rustup)
 make test-linux         # Linux crate only
 make check-linux        # type-check the Linux backends for x86_64 Linux from any OS (rustup target)
+make test-macos-rust    # macOS crate only (pure rules, any OS)
+make check-macos        # type-check and lint the real macOS backends for Apple silicon from any OS (rustup target)
 make e2e-linux          # Linux only: real backends against Xvfb, at-spi2-core and GTK windows
 make appimage-linux     # Linux x86_64 only: AppImage with the Rustfall brain (never published)
 make build-clients      # release binaries
@@ -71,6 +74,37 @@ What has run where:
   at runtime have not run; the AppImage script has run there (see the PR).
 - Wayland Private mode: the portal does not say which process owns the
   window the user picked, so the binding is the user's pick in the dialog.
+
+## macOS client (Rust)
+
+```
+freefall-macos [--brain URL] [--text TEXT] [--mode dry-run|background|guide] [--private NAME|pid:N]
+```
+
+macOS 14 or later. The terminal (or app) running it needs Screen Recording;
+Private mode and background mode also need Accessibility, and the input tap
+Accessibility or Input Monitoring.
+
+| Part | How |
+|---|---|
+| Full screen (default) | ScreenCaptureKit screenshot of display 1 (`SCScreenshotManager`), Freefall's own windows left out by the filter |
+| Private mode (fail closed) | a filter that includes only the bound app instance (`includingApplications:`, pid plus kernel start time checked before every frame), then masked to the target's normal on-screen windows; no window means no frame |
+| Accessibility (Private mode only) | AXUIElement walk of the target's windows; a child of another process is skipped with its subtree; password fields (AXSecureTextField) never listed and their value never read |
+| Background mode | CGEvent posted to the target process only (`CGEventPostToPid`, window number in fields 91/92 so clicks route), held modifiers carried as flags; elements through AXPress, AXFocused, AXSelectedText / AXValue |
+| Drive mode | CGEvent to the HID stream (refused by the headless binary, as on Windows and Linux) |
+| Keys | the user's layout from Text Input Sources and UCKeyTranslate (AZERTY "a" is not code 0), ANSI positions as fallback; text as Unicode key events |
+| Esc twice | listen-only CGEventTap on its own thread; the agent's events carry `EVENT_TAG` in kCGEventSourceUserData and are ignored |
+
+`--private NAME` matches the app name, bundle identifier or executable
+name ScreenCaptureKit and `proc_pidpath` report. The client sends
+`platform: "macos"`.
+
+What has run where: every pure part (key maps and layouts, event planning
+including double clicks and drags, tap event mapping, windows, pixels and
+masking, the accessibility walk over a scripted tree, target resolution) is
+unit-tested on Linux; `make check-macos` type-checks and lints the real
+backends from Linux, and CI builds and tests the crate on macOS. The real
+backends have not yet run against a live macOS desktop.
 
 The AppImage bundles the Rustfall brain (`usr/bin/rustfall`, one native
 binary; no Python). The script remaps build paths in both binaries

@@ -75,12 +75,15 @@ clean:
 # .venv for tests only.
 CLIENTS := clients/Cargo.toml
 
-.PHONY: venv test-all test-brain test-protocol test-clients test-windows check-windows test-linux test-macos build-clients check-linux e2e-linux appimage-linux
+.PHONY: venv test-all test-brain test-protocol test-clients test-windows check-windows test-linux test-macos test-macos-rust check-macos build-clients check-linux e2e-linux appimage-linux
 
 # The Windows backends type-check from any OS: `rustup target add
 # x86_64-pc-windows-msvc` for the pinned toolchain first (no linker needed).
 RUST_TOOLCHAIN := 1.98.1
 WINDOWS_TARGET := x86_64-pc-windows-msvc
+# The macOS client's real backends (clients/macos) type-check from Linux too:
+# `rustup target add aarch64-apple-darwin` for the pinned toolchain (no SDK needed).
+MACOS_TARGET := aarch64-apple-darwin
 
 # The Linux client's real backends compile only for Linux. check-linux
 # type-checks them for x86_64 Linux from macOS or Windows with the pinned
@@ -134,6 +137,14 @@ appimage-linux:
 
 test-macos:
 	app/scripts/test.sh
+
+# The macOS client in Rust (clients/macos): pure rules on any OS; check-macos
+# type-checks and lints its real backends for Apple silicon from any OS.
+test-macos-rust:
+	cargo test --locked --manifest-path $(CLIENTS) -p freefall-macos
+
+check-macos:
+	$(CARGO) clippy --locked --manifest-path $(CLIENTS) -p freefall-macos --all-targets --target $(MACOS_TARGET) -- -D warnings
 
 build-clients:
 	cargo build --locked --release --manifest-path $(CLIENTS)
@@ -261,6 +272,9 @@ ci-rust: venv
 	@if ! rustup target list --toolchain $(RUST_TOOLCHAIN) --installed | grep -qx $(WINDOWS_TARGET); then \
 		echo "missing: rustup target add $(WINDOWS_TARGET) --toolchain $(RUST_TOOLCHAIN)"; exit 1; fi
 	$(CARGO) clippy --locked --manifest-path $(CLIENTS) --workspace --all-targets --target $(WINDOWS_TARGET) -- -D warnings
+	@if ! rustup target list --toolchain $(RUST_TOOLCHAIN) --installed | grep -qx $(MACOS_TARGET); then \
+		echo "missing: rustup target add $(MACOS_TARGET) --toolchain $(RUST_TOOLCHAIN)"; exit 1; fi
+	$(MAKE) --no-print-directory check-macos
 	FREEFALL_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
 	$(CARGO) clippy --locked --manifest-path $(RUSTFALL) --workspace --all-targets -- -D warnings
 	$(CARGO) test --locked --manifest-path $(RUSTFALL)

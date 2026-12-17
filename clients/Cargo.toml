@@ -1,11 +1,11 @@
-# Freefall Windows and Linux clients (Rust). The macOS client is Swift (app/,
-# later clients/macos/). Build and test from the repo root with `make test-clients`.
+# Freefall Windows, Linux and macOS clients (Rust). The shipping macOS client is
+# still Swift (app/); macos/ is its Rust core. Build and test from the repo root with `make test-clients`.
 #
 # Dependencies are pinned exactly here (`=x.y.z`) and every transitive one is
 # fixed with its checksum in Cargo.lock. Build with `--locked`.
 [workspace]
 resolver = "3"
-members = ["core", "windows", "linux"]
+members = ["core", "windows", "linux", "macos"]
 
 [workspace.package]
 version = "0.2.0"

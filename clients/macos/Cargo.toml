@@ -1,0 +1,31 @@
+[package]
+name = "freefall-macos"
+description = "Freefall client for macOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "freefall-macos"
+path = "src/main.rs"
+
+[dependencies]
+freefall-client-core.workspace = true
+# Pure Rust JPEG encoder (no C library), used on every OS so it is tested on Linux.
+jpeg-encoder = "=0.6.1"
+
+# Every dependency is pinned exactly; Cargo.lock fixes the transitive ones.
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "=0.2.191"
+objc2 = "=0.6.5"
+block2 = "=0.6.2"
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSError", "NSString"] }
+objc2-core-foundation = { version = "=0.3.2", default-features = false, features = ["std", "CFArray", "CFBase", "CFCGTypes", "CFData", "CFDate", "CFMachPort", "CFNumber", "CFRunLoop", "CFString"] }
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["std", "CGDataProvider", "CGDirectDisplay", "CGDisplayConfiguration", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "CGImage", "CGRemoteOperation", "CGWindow", "libc"] }
+objc2-screen-capture-kit = { version = "=0.3.2", default-features = false, features = ["std", "SCScreenshotManager", "SCShareableContent", "SCStream", "block2", "libc", "objc2-core-foundation", "objc2-core-graphics"] }
+objc2-application-services = { version = "=0.3.2", default-features = false, features = ["std", "AXError", "AXUIElement", "AXValue", "HIServices", "libc"] }
+
+[dev-dependencies]
+serde_json.workspace = true

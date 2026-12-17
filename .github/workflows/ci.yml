@@ -107,7 +107,7 @@ jobs:
       - name: Rust toolchain (pinned)
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component clippy --no-self-update
-          rustup target add x86_64-pc-windows-msvc --toolchain "$RUST_TOOLCHAIN"
+          rustup target add x86_64-pc-windows-msvc aarch64-apple-darwin --toolchain "$RUST_TOOLCHAIN"
       - name: Clippy (warnings are errors), every client test end to end with the real brain, Rustfall tests
         if: runner.os != 'Windows'
         run: make ci-rust
