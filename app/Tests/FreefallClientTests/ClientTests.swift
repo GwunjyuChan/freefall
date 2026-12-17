@@ -354,14 +354,26 @@ import Testing
         #expect(logged.contains("cmd c1: Blocked by Slack"))
     }
 
-    @Test func keychainInsertOnlyWhenMissing() {
-        var inserts = 0
-        func insert() -> OSStatus { inserts += 1; return errSecSuccess }
-        #expect(!KeychainWrite.save(update: { errSecAuthFailed }, insert: insert))
-        #expect(KeychainWrite.save(update: { errSecSuccess }, insert: insert))
-        #expect(inserts == 0)
-        #expect(KeychainWrite.save(update: { errSecItemNotFound }, insert: insert))
-        #expect(inserts == 1)
+    @Test func keychainSaveReplacesTheItem() {
+        var calls: [String] = []
+        func step(_ name: String, _ status: OSStatus) -> () -> OSStatus { { calls.append(name); return status } }
+        // An existing item is removed and added again, so it trusts this build.
+        #expect(KeychainWrite.save(remove: step("remove", errSecSuccess), insert: step("insert", errSecSuccess),
+                                   update: step("update", errSecSuccess)))
+        #expect(calls == ["remove", "insert"])
+        calls = []
+        #expect(KeychainWrite.save(remove: step("remove", errSecItemNotFound), insert: step("insert", errSecSuccess),
+                                   update: step("update", errSecSuccess)))
+        #expect(calls == ["remove", "insert"])
+        // Removal refused: keep the item, write the new value into it.
+        calls = []
+        #expect(KeychainWrite.save(remove: step("remove", errSecAuthFailed), insert: step("insert", errSecSuccess),
+                                   update: step("update", errSecSuccess)))
+        #expect(calls == ["remove", "update"])
+        #expect(!KeychainWrite.save(remove: step("remove", errSecAuthFailed), insert: step("insert", errSecSuccess),
+                                    update: step("update", errSecAuthFailed)))
+        #expect(!KeychainWrite.save(remove: step("remove", errSecSuccess), insert: step("insert", errSecDuplicateItem),
+                                    update: step("update", errSecSuccess)))
     }
 
     @MainActor @Test func stopCancelsWaitAndQueue() async throws {
