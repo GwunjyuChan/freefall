@@ -15,6 +15,7 @@ clients/
   core/                    Rust: protocol, session, safety, privacy, fakes (Windows and Linux)
   windows/                 Rust: Windows backends and the freefall-windows binary
   linux/                   Rust: Linux backends and the freefall-linux binary
+  macos/                   Rust: macOS backends and the freefall-macos binary (core of the Rust app)
   scripts/fake_brain.py    the real brain with the scripted fake model, for client tests
   Cargo.toml, Cargo.lock   Rust workspace, every dependency pinned
 protocol/
