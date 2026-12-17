@@ -11,7 +11,7 @@ import Testing
         #expect(BrainLaunch.spec(provider: "Demo", model: "") == "fake:demo")
         #expect(BrainLaunch.spec(provider: "openai", model: "gpt-6-luna") == "openai:gpt-6-luna")
         #expect(BrainLaunch.keyAccounts == ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY",
-                                            "DEEPSEEK_API_KEY"])
+                                            "DEEPSEEK_API_KEY", "OPENAI_COMPATIBLE_API_KEY"])
         #expect(BrainLaunch.spec(provider: "DeepSeek", model: "") == "deepseek:deepseek-flash")
         #expect(BrainLaunch.provider(named: "Demo").keyAccount == nil)
     }
@@ -218,5 +218,44 @@ import Testing
         #expect(BrainLaunch.explain(logTail: "PermissionError: ~/.freefall must be private (0700)", port: 1).contains("chmod 700"))
         #expect(BrainLaunch.explain(logTail: "boom\nValueError: bad provider\n\n", port: 1) == "The brain stopped: ValueError: bad provider")
         #expect(BrainLaunch.explain(logTail: "", port: 1).contains("brain.log"))
+    }
+
+    /// Every model server, not only Ollama: LM Studio, vLLM and any
+    /// OpenAI-compatible server, each with an address the user can change.
+    @Test func localModelServersTakeAnyModelAndAddress() {
+        #expect(BrainLaunch.spec(provider: "LM Studio", model: "qwen3-vl-8b") == "lmstudio:qwen3-vl-8b")
+        #expect(BrainLaunch.spec(provider: "vLLM", model: "") == "vllm:Qwen/Qwen2.5-VL-7B-Instruct")
+        #expect(BrainLaunch.spec(provider: "OpenAI-compatible", model: "my-model") == "openai-compatible:my-model")
+        #expect(BrainLaunch.providers.filter(\.local).map(\.name) == ["Local", "LM Studio", "vLLM", "OpenAI-compatible"])
+        #expect(!BrainLaunch.provider(named: "OpenAI").local)
+        // No key needed: never "needs a key" in the popover.
+        #expect(!ModelChoice.needsRealModel(provider: "LM Studio", keySaved: { _ in false }))
+        #expect(!ModelChoice.needsRealModel(provider: "OpenAI-compatible", keySaved: { _ in false }))
+        // A gateway's optional key goes to the brain only for that provider.
+        #expect(BrainLaunch.brainKeyAccounts(provider: "OpenAI-compatible", liveProvider: "")
+            == ["OPENAI_COMPATIBLE_API_KEY", "OPENAI_API_KEY"])
+        #expect(!BrainLaunch.brainKeyAccounts(provider: "LM Studio", liveProvider: "").contains("OPENAI_COMPATIBLE_API_KEY"))
+        // The address reaches the brain as FREEFALL_<VENDOR>_BASE_URL; the default needs nothing.
+        #expect(BrainLaunch.baseURLVariable(vendor: "openai-compatible") == "FREEFALL_OPENAI_COMPATIBLE_BASE_URL")
+        #expect(BrainLaunch.brainEnvironment(provider: "LM Studio", baseURL: " http://127.0.0.1:4321/v1 ")
+            == ["FREEFALL_LMSTUDIO_BASE_URL": "http://127.0.0.1:4321/v1"])
+        #expect(BrainLaunch.brainEnvironment(provider: "LM Studio", baseURL: "http://localhost:1234/v1").isEmpty)
+        #expect(BrainLaunch.brainEnvironment(provider: "LM Studio", baseURL: "").isEmpty)
+        #expect(BrainLaunch.brainEnvironment(provider: "LM Studio", baseURL: "ftp://x").isEmpty)
+        #expect(BrainLaunch.brainEnvironment(provider: "OpenAI", baseURL: "http://127.0.0.1:1/v1").isEmpty)
+        // What the address means, in plain words.
+        #expect(BrainLaunch.checkBaseURL("") == "")
+        #expect(BrainLaunch.checkBaseURL("http://user:pw@host/v1") == nil)
+        #expect(BrainLaunch.checkBaseURL("localhost:1234") == nil)
+        #expect(BrainLaunch.baseURLNote("http://localhost:1234/v1") == nil)
+        #expect(BrainLaunch.baseURLNote("nope")?.hasPrefix("Not an address") == true)
+        #expect(BrainLaunch.baseURLNote("http://192.168.1.20:8000/v1")?.contains("refuses unencrypted") == true)
+        #expect(BrainLaunch.baseURLNote("https://gpu.example.net/v1") == "Screenshots go to gpu.example.net, not only this Mac.")
+        // A server elsewhere is named in what leaves the Mac, by its own name.
+        #expect(Disclosure.recipients(provider: "LM Studio", liveProvider: nil, openAIKey: false,
+                                      localBaseURL: "https://gpu.example.net/v1") == ["the LM Studio server at gpu.example.net"])
+        #expect(Disclosure.recipients(provider: "vLLM", liveProvider: nil, openAIKey: false,
+                                      localBaseURL: "http://127.0.0.1:8000/v1").isEmpty)
+        #expect(Disclosure.notesRecipient(provider: "OpenAI-compatible", model: "x", localBaseURL: nil) == nil)
     }
 }
