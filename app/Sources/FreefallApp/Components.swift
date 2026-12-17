@@ -20,7 +20,7 @@ struct Keycap: View {
     let text: String
     var lit = false
     var body: some View {
-        Text(text)
+        Text(L(text))
             .font(T.mono)
             .foregroundStyle(P.ink2)
             .padding(.horizontal, 6)
@@ -39,7 +39,7 @@ struct ModeSegments: View {
             ForEach(InputMode.allCases, id: \.self) { m in
                 let disabled = m == .drive && !driveAllowed
                 Button { if !disabled { mode = m } } label: {
-                    Text(m.title)
+                    Text(L(m.title))
                         .font(.system(size: 12, weight: mode == m ? .semibold : .regular))
                         .foregroundStyle(disabled ? P.ink3 : P.ink)
                         .frame(maxWidth: .infinity)
@@ -53,8 +53,8 @@ struct ModeSegments: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(disabled ? "Turn on Allow Drive mode in Settings first" : m.note)
-                .accessibilityLabel(m.title)
+                .help(L(disabled ? "Turn on Allow Drive mode in Settings first" : m.note))
+                .accessibilityLabel(L(m.title))
                 .accessibilityAddTraits(mode == m ? .isSelected : [])
             }
         }
@@ -116,7 +116,7 @@ struct SectionHeader: View {
     var trailing: AnyView? = nil
     var body: some View {
         HStack {
-            Text(text).font(T.caption).foregroundStyle(P.ink3)
+            Text(L(text)).font(T.caption).foregroundStyle(P.ink3)
             Spacer()
             trailing
         }
@@ -182,7 +182,7 @@ struct CanopySwitch: ToggleStyle {
 struct FormHeader: View {
     let text: String
     init(_ text: String) { self.text = text }
-    var body: some View { Text(text).font(T.caption).foregroundStyle(P.ink3) }
+    var body: some View { Text(L(text)).font(T.caption).foregroundStyle(P.ink3) }
 }
 
 func formatDuration(_ s: Double) -> String {

@@ -1,3 +1,4 @@
+import FreefallCore
 import SwiftUI
 
 /// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
@@ -164,7 +165,7 @@ public struct LabelPill: View {
                 .frame(width: 18, height: 18)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Stop task")
+            .accessibilityLabel(L("Stop task"))
         }
         .padding(.leading, 10)
         .padding(.trailing, 4)
@@ -172,11 +173,11 @@ public struct LabelPill: View {
         .floatingSurface(Capsule(), material: .ultraThinMaterial)
         .fixedSize()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Freefall, \(text)")
+        .accessibilityLabel(L("Freefall, \(text)"))
     }
 
     @ViewBuilder var labelText: some View {
-        let t = Text(text).font(Theme.Typography.label).foregroundStyle(Theme.Palette.ink)
+        let t = Text(L(text)).font(Theme.Typography.label).foregroundStyle(Theme.Palette.ink)
         if state == .thinking && !Theme.Motion.reduce {
             let phase = time.truncatingRemainder(dividingBy: 1.1) / 1.1
             t.overlay(
@@ -223,13 +224,13 @@ public struct ConfirmPill: View {
                 Text("\(secs)").font(Theme.Typography.monoStrong).foregroundStyle(Theme.Palette.ink)
             }
             .frame(width: 22, height: 22)
-            Text(summary).font(Theme.Typography.label).foregroundStyle(Theme.Palette.ink).lineLimit(1)
-            Text("in \(secs) s").font(Theme.Typography.callout.monospacedDigit()).foregroundStyle(Theme.Palette.ink2)
+            Text(L(summary)).font(Theme.Typography.label).foregroundStyle(Theme.Palette.ink).lineLimit(1)
+            Text(L("in \(secs) s")).font(Theme.Typography.callout.monospacedDigit()).foregroundStyle(Theme.Palette.ink2)
             Rectangle().fill(Theme.Palette.hairlineStrong).frame(width: 0.5, height: 18)
-            Button("Cancel", action: onCancel)
+            Button(L("Cancel"), action: onCancel)
                 .buttonStyle(PillTextButton(color: Theme.Palette.ink, filled: true))
                 .keyboardShortcut(.cancelAction)
-            Button("Now", action: onApprove)
+            Button(L("Now"), action: onApprove)
                 .buttonStyle(PillTextButton(color: Theme.Palette.canopy, filled: false))
                 .keyboardShortcut(.defaultAction)
         }
@@ -239,7 +240,7 @@ public struct ConfirmPill: View {
         .floatingSurface(Capsule(), material: .ultraThinMaterial)
         .fixedSize()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Freefall wants to \(summary.lowercased()) in \(secs) seconds")
+        .accessibilityLabel(L("Freefall wants to \(summary.lowercased()) in \(secs) seconds"))
         .accessibilityAction(named: "Cancel", onCancel)
         .accessibilityAction(named: "Do it now", onApprove)
     }

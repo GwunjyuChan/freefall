@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// Built-in updates (design: src/freefall/update.py): nothing is asked until the user clicks
     /// "Check for Updates…" or turns on the daily check.
     var updates: UpdateController?
-    let updateItem = NSMenuItem(title: "Check for Updates…", action: nil, keyEquivalent: "")
+    let updateItem = NSMenuItem(title: L("Check for Updates…"), action: nil, keyEquivalent: "")
 
     /// An accessory app shows no menu bar, but AppKit still finds the editing shortcuts
     /// (Cmd+V, Cmd+C, Cmd+A, Cmd+Z) through the main menu's key equivalents. Without one,
@@ -45,18 +45,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         updateItem.action = #selector(UpdateController.menuAction)
         appMenu.addItem(updateItem)
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Freefall", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L("Quit Freefall"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: L("Edit"))
+        edit.addItem(withTitle: L("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: L("Redo"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
         NSApp.mainMenu = main
@@ -82,8 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
         popover.behavior = .transient
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: PopoverView(
-            state: state, openSettings: { [weak self] in self?.show("settings") }, openHistory: { [weak self] in self?.show("history") }))
+        popover.contentViewController = NSHostingController(rootView: Localized { PopoverView(
+            state: state, openSettings: { [weak self] in self?.show("settings") }, openHistory: { [weak self] in self?.show("history") }) })
 
         state.overlay.model.visible = state.showBuddy
         state.overlay.model.followPointer = state.followCursor
@@ -100,12 +100,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
 
         state.runOnboarding = { [weak self] in self?.rerunOnboarding() }
+        state.languageChanged = { [weak self] in self?.relocalize() }
         state.shortcutsChanged = { [weak self] in self?.registerShortcuts() }
         registerShortcuts()
         // Look for a signed-in Codex CLI up front, so a user on the Demo model
         // or without a key is offered the ChatGPT plan without opening Settings.
         if state.modelOffer != nil { state.checkChatGPTPlan() }
         if !state.onboarded { show("onboarding") } else { state.connect() }
+    }
+
+    /// Settings > General > Language: the views follow by themselves
+    /// (`Localized`); AppKit's menus, titles and tooltip are set again here.
+    /// An idle session reconnects, so the brain's texts follow too.
+    func relocalize() {
+        installMenu()
+        refreshUpdateItem()
+        refreshIndicator()
+        for (name, w) in windows { w.title = L(AppWindows.title(name)) }
+        commandPanel?.setAccessibilityLabel(L("Freefall command box"))
+        if state.session != nil, state.label == .idle { state.connect() }
     }
 
     /// Settings > General > Run onboarding again: a fresh flow from the welcome.
@@ -157,9 +170,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             p.makeKeyAndOrderFront(nil)
             return
         }
-        let host = NSHostingController(rootView: PopoverView(
+        let host = NSHostingController(rootView: Localized { PopoverView(
             state: state, openSettings: { [weak self] in self?.show("settings") },
-            openHistory: { [weak self] in self?.show("history") }).background(P.surface))
+            openHistory: { [weak self] in self?.show("history") }).background(P.surface) })
         let p = NSPanel(contentViewController: host)
         p.styleMask = [.titled, .closable, .fullSizeContentView]
         p.title = "Freefall"
@@ -169,7 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         p.hidesOnDeactivate = false
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        p.setAccessibilityLabel("Freefall command box")
+        p.setAccessibilityLabel(L("Freefall command box"))
         if let screen = NSScreen.main {
             p.setFrameOrigin(CommandBox.floatingOrigin(size: p.frame.size, visibleFrame: screen.visibleFrame))
         }
@@ -213,7 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         state.openShortcutNote = openProblem
         let held = systemHolds(talk)
         state.shortcutNote = !taken.isEmpty
-            ? "\(taken.joined(separator: " and ")) is already used by another app. Pick another shortcut."
+            ? L("\(taken.joined(separator: " and ")) is already used by another app. Pick another shortcut.")
             : (held ? SystemShortcuts.note(talk) : nil)
     }
 
@@ -229,18 +242,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let activity = state.menuBarActivity
         b.image = StatusIcon.image(running: activity.isActive)
         let label = activity.displayLabel
-        let word = label == .idle ? "" : ", \(label.word)"
+        let word = label == .idle ? "" : ", \(L(label.word))"
         if state.status == .connected {
             item.length = NSStatusItem.variableLength
             b.imagePosition = .imageLeading
-            b.title = " " + state.menuBarTitle
-            b.toolTip = "\(state.sendingText). Hold \(state.companion.talk.display) to talk."
-            b.setAccessibilityLabel("Freefall\(word). \(state.sendingText)")
+            b.title = " " + L(state.menuBarTitle)
+            b.toolTip = L("\(L(state.sendingText)). Hold \(state.companion.talk.display) to talk.")
+            b.setAccessibilityLabel("Freefall\(word). \(L(state.sendingText))")
         } else {
             item.length = NSStatusItem.squareLength
             b.title = ""
             b.imagePosition = .imageOnly
-            b.toolTip = "Freefall: hold \(state.companion.talk.display) to talk. Not sending anything."
+            b.toolTip = L("Freefall: hold \(state.companion.talk.display) to talk. Not sending anything.")
             b.setAccessibilityLabel("Freefall\(word)")
         }
     }
@@ -260,22 +273,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let m = NSMenu()
         m.autoenablesItems = false
         if let u = updates {
-            let check = NSMenuItem(title: u.menuTitle, action: #selector(UpdateController.menuAction), keyEquivalent: "")
+            let check = NSMenuItem(title: L(u.menuTitle), action: #selector(UpdateController.menuAction), keyEquivalent: "")
             check.target = u
             check.isEnabled = u.menuEnabled
             m.addItem(check)
             if let old = u.installer.rollbackVersion {
-                let back = NSMenuItem(title: "Go back to Freefall \(old)…", action: #selector(UpdateController.rollbackAction),
+                let back = NSMenuItem(title: L("Go back to Freefall \(old)…"), action: #selector(UpdateController.rollbackAction),
                                       keyEquivalent: "")
                 back.target = u
                 m.addItem(back)
             }
             m.addItem(.separator())
         }
-        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettingsWindow), keyEquivalent: ",")
+        let settings = NSMenuItem(title: L("Settings…"), action: #selector(openSettingsWindow), keyEquivalent: ",")
         settings.target = self
         m.addItem(settings)
-        m.addItem(withTitle: "Quit Freefall", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: L("Quit Freefall"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
 
@@ -284,7 +297,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// The app menu's update item follows the update phase (title, progress, enabled).
     func refreshUpdateItem() {
         guard let u = updates else { return }
-        updateItem.title = u.menuTitle
+        updateItem.title = L(u.menuTitle)
         updateItem.isEnabled = u.menuEnabled
     }
 
@@ -308,10 +321,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 }
 
 enum AppWindows {
+    /// A window's title, in English (shown through `L`).
+    static func title(_ name: String) -> String {
+        switch name {
+        case "settings": return "Settings"
+        case "history": return "History"
+        case "disclosure": return "What Freefall sends"
+        default: return "Freefall"
+        }
+    }
+
     static func make(_ name: String, state: AppState, onboardingDone: @escaping () -> Void = {}) -> NSWindow {
         let view: AnyView
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable]
-        var title = "Freefall"
+        let title = Self.title(name)
         switch name {
         case "onboarding":
             // A first run picks up where it left off (a relaunch for Screen
@@ -324,22 +347,19 @@ enum AppWindows {
             style.insert(.fullSizeContentView)
         case "settings":
             view = AnyView(SettingsView(state: state))
-            title = "Settings"
             style.insert(.fullSizeContentView)
         case "history":
             view = AnyView(HistoryView(state: state))
-            title = "History"
             style.insert(.fullSizeContentView)
         case "disclosure":
             view = AnyView(DisclosureView(state: state, done: onboardingDone))
-            title = "What Freefall sends"
         default:
             view = AnyView(PopoverView(state: state).background(.regularMaterial))
         }
-        let host = NSHostingController(rootView: view)
+        let host = NSHostingController(rootView: Localized { view })
         let w = NSWindow(contentViewController: host)
         w.styleMask = style
-        w.title = title
+        w.title = L(title)
         if name == "onboarding" {
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden

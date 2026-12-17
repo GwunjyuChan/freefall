@@ -229,6 +229,17 @@ final class AppState: ObservableObject {
     var openUpdate: () -> Void = {}
     /// "Voice stays on this Mac": speech-to-text on a local Whisper server (README: Voice that stays on your Mac).
     @Published var voiceLocal: Bool { didSet { defaults.set(voiceLocal, forKey: "voiceLocal") } }
+    /// Display language (Settings > General): System, English or 中文. A
+    /// change shows at once; the brain's texts follow from the next session.
+    @Published var uiLanguage: UILanguage {
+        didSet {
+            defaults.set(uiLanguage.rawValue, forKey: "uiLanguage")
+            UILanguageModel.shared.apply(uiLanguage)
+            languageChanged()
+        }
+    }
+    /// Re-titles the menus and windows AppKit draws (set by the app delegate).
+    var languageChanged: () -> Void = {}
     /// Spoken language, ISO 639-1 ("" = detect).
     @Published var voiceLanguage: String { didSet { defaults.set(voiceLanguage, forKey: "voiceLanguage") } }
     /// How much pointer motion counts as "you took control" in Drive and Dry-run.
@@ -407,6 +418,10 @@ final class AppState: ObservableObject {
         updateDaily = d.bool(forKey: "updateDailyCheck")  // off unless turned on
         voiceLocal = d.bool(forKey: "voiceLocal")
         voiceLanguage = d.string(forKey: "voiceLanguage") ?? ""
+        let shownLanguage = UILanguage(rawValue: d.string(forKey: "uiLanguage") ?? "") ?? .system
+        uiLanguage = shownLanguage
+        // The app's own settings only: tests and --self-test keep English.
+        if store === UserDefaults.standard { UILanguageModel.shared.apply(shownLanguage) }
         // Answers are written on screen; speaking them is opt-in (off until turned on).
         voiceOn = d.object(forKey: "voiceOn") as? Bool ?? false
         voiceEngine = SpeechSettings.Engine(rawValue: d.string(forKey: "voiceEngine") ?? "") ?? .system  // cloud is opt-in

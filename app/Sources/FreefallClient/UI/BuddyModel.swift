@@ -138,7 +138,7 @@ public final class BuddyModel: ObservableObject {
         labelText = text ?? s.word
         if changed {
             lastStateChange = Self.now
-            Announcer.shared.announce("Freefall is \(labelText.isEmpty ? "idle" : labelText)")
+            Announcer.shared.announce(L("Freefall is \(labelText.isEmpty ? L("idle") : L(labelText))"))
         }
         errorStart = s == .error ? Self.now : nil
         if s == .done { burstStart = Self.now }
@@ -154,13 +154,13 @@ public final class BuddyModel: ObservableObject {
 
     public func showError(_ text: String) { set(state: .error, text: String(text.prefix(40))) }
 
-    public func say(_ text: String) { bubble = Bubble(text: text, style: .say, start: Self.now) }
+    public func say(_ text: String) { bubble = Bubble(text: L(text), style: .say, start: Self.now) }
     public func transcript(_ text: String) { bubble = Bubble(text: text, style: .transcript, start: Self.now) }
 
     public func requestConfirm(id: String, summary: String, countdown: Double) {
         confirm = Confirm(id: id, summary: summary, total: max(1, countdown), start: Self.now)
-        set(state: .waiting, text: "Waiting for you")
-        Announcer.shared.announce("Freefall wants to \(summary.lowercased()) in \(Int(countdown)) seconds", high: true)
+        set(state: .waiting, text: L("Waiting for you"))
+        Announcer.shared.announce(L("Freefall wants to \(summary.lowercased()) in \(Int(countdown)) seconds"), high: true)
     }
 
     public func answerConfirm(_ approved: Bool) {

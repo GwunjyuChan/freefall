@@ -210,6 +210,8 @@ Live mode is a preview. Results with real models are still being measured, and t
 
 Freefall for Mac is a menu-bar app in `app/` (Swift, macOS 14 or later). It captures the screen, streams it with your voice to the Freefall brain, and runs the brain's commands. Build it with the Command Line Tools; Xcode is not needed.
 
+The app speaks English or Simplified Chinese: Settings > General > Language (System, English, 中文) switches every menu, setting and message at once, without a restart, and the brain's own messages follow from the next session. Texts live in `app/Sources/FreefallCore/UICatalog.swift`; `tests/test_app_ui_text.py` checks that every text the app shows has its Chinese.
+
 ```bash
 make app                             # .venv brain + app/build/Freefall.app, ad-hoc signed
 make app-debug                       # same with a faster debug build

@@ -298,9 +298,9 @@ final class UpdateController: NSObject {
     func alert(_ title: String, _ info: String, buttons: [String], safeDefault: Int? = nil) -> NSApplication.ModalResponse {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = title
-        a.informativeText = info
-        for b in buttons { a.addButton(withTitle: b) }
+        a.messageText = L(title)
+        a.informativeText = L(info)
+        for b in buttons { a.addButton(withTitle: L(b)) }
         if let i = safeDefault, a.buttons.indices.contains(i) {
             for b in a.buttons { b.keyEquivalent = "" }
             a.buttons[i].keyEquivalent = "\r"
