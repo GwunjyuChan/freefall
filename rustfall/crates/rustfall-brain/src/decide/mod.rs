@@ -245,6 +245,21 @@ pub const DECIDERS: &[(&str, &str)] = &[
     ("nemotron", "nemotron"),
 ];
 
+/// The decider spec to use: `cfg.decider`, except that the OpenAI
+/// Decisions decider (the default) without an OpenAI key falls back to
+/// `structured:<cfg.provider>`, so the model the user picked answers the
+/// safety and "is it done" questions instead of every check failing for a
+/// missing key (a Claude-only setup then marked finished tasks "stopped").
+pub fn decider_spec(cfg: &rustfall_config::Config, env: &dyn rustfall_config::Env) -> String {
+    let (kind, _) = rustfall_config::split_spec(&cfg.decider);
+    let openai = DECIDERS.iter().any(|(k, m)| *k == kind && *m == "openai_decisions");
+    let (vendor, _) = rustfall_config::split_spec(&cfg.provider);
+    if openai && cfg.api_key("openai", env).is_none() && vendor != "openai" && !cfg.provider.is_empty() {
+        return format!("structured:{}", cfg.provider);
+    }
+    cfg.decider.clone()
+}
+
 /// The decider for a spec: `local`, `openai:gpt-6-luna`,
 /// `structured:<provider spec>`, `jev[:model]`, `jev:openrouter:<model>`,
 /// `nemotron[:model]`, `fake`.
@@ -316,4 +331,40 @@ pub fn get_decider(
             &base("nemotron", "http://127.0.0.1:8000/v1")?,
         )),
     })
+}
+
+#[cfg(test)]
+mod spec_tests {
+    use std::collections::BTreeMap;
+
+    use super::decider_spec;
+
+    fn spec(provider: &str, decider: &str, keys: &[&str]) -> String {
+        let cfg = rustfall_config::Config {
+            provider: provider.into(),
+            decider: decider.into(),
+            ..Default::default()
+        };
+        let env: BTreeMap<String, String> = keys.iter().map(|k| (k.to_string(), "k".to_string())).collect();
+        decider_spec(&cfg, &env)
+    }
+
+    #[test]
+    fn openai_decider_without_an_openai_key_uses_the_picked_model() {
+        let claude = "anthropic:claude-sonnet-5-5";
+        assert_eq!(
+            spec(claude, "openai:gpt-6-luna", &["ANTHROPIC_API_KEY"]),
+            format!("structured:{claude}")
+        );
+        assert_eq!(spec(claude, "decisions", &[]), format!("structured:{claude}"));
+        // With the key, or for any other decider, nothing changes.
+        assert_eq!(
+            spec(claude, "openai:gpt-6-luna", &["OPENAI_API_KEY"]),
+            "openai:gpt-6-luna"
+        );
+        assert_eq!(spec(claude, "local", &[]), "local");
+        assert_eq!(spec(claude, "structured:ollama:qwen", &[]), "structured:ollama:qwen");
+        // An OpenAI planner without a key fails on its own; keep the error there.
+        assert_eq!(spec("openai:gpt-6-luna", "openai:gpt-6-luna", &[]), "openai:gpt-6-luna");
+    }
 }

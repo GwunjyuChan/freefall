@@ -213,7 +213,13 @@ impl Brain {
                     .feedback
                     .push(format!("{} did not run ({code}): {hint}", cmd.raw));
             } else {
-                self.killswitch.trigger("command failed or denied");
+                // Say which line and why, so a stopped run's log shows whether
+                // the person declined it, the safety check refused it, or the
+                // app could not run it.
+                let why = error.clone().unwrap_or_else(|| "denied".into());
+                self.log("command_stopped", json!({"verb": cmd.verb, "why": why}));
+                self.killswitch
+                    .trigger(&format!("command failed or denied: {} ({why})", cmd.verb));
             }
         } else if cmd.verb == "note" {
             w.publish_tasks();

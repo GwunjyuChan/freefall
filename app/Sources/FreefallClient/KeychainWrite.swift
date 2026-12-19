@@ -2,10 +2,15 @@ import Foundation
 import Security
 
 public enum KeychainWrite {
-    public static func save(update: () -> OSStatus, insert: () -> OSStatus) -> Bool {
-        let status = update()
-        if status == errSecItemNotFound { return insert() == errSecSuccess }
-        return status == errSecSuccess
+    /// Saving replaces the item rather than updating it: a new item trusts
+    /// the Freefall that wrote it, while an updated one keeps trusting the
+    /// build that first saved it (a deleted /Applications copy, say), so
+    /// macOS asked for the login password every time the key was read.
+    /// When the old item can't be removed, its value is updated in place.
+    public static func save(remove: () -> OSStatus, insert: () -> OSStatus, update: () -> OSStatus) -> Bool {
+        let removed = remove()
+        if removed == errSecSuccess || removed == errSecItemNotFound { return insert() == errSecSuccess }
+        return update() == errSecSuccess
     }
 }
 
@@ -23,8 +28,9 @@ public enum KeychainStore {
         let attributes: [String: Any] = [kSecValueData as String: Data(value.utf8),
                                          kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlocked]
         return KeychainWrite.save(
-            update: { SecItemUpdate(query as CFDictionary, attributes as CFDictionary) },
-            insert: { SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil) }
+            remove: { SecItemDelete(query as CFDictionary) },
+            insert: { SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil) },
+            update: { SecItemUpdate(query as CFDictionary, attributes as CFDictionary) }
         )
     }
 
