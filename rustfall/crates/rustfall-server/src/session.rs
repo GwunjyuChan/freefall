@@ -16,7 +16,7 @@ use rustfall_brain::clock::SessionClock;
 use rustfall_brain::commands::keys::KeyHost;
 use rustfall_brain::commands::text::{char_printable, clen, py_repr, py_strip, quote, take_chars};
 use rustfall_brain::commands::{Command, MAX_TYPE_CHARS, describe_command, draw};
-use rustfall_brain::decide::{Decider, get_decider};
+use rustfall_brain::decide::{Decider, decider_spec, get_decider};
 use rustfall_brain::elements::ElementStore;
 use rustfall_brain::instant::{self, Intent};
 use rustfall_brain::prompt::{Platform, normalize_language};
@@ -1219,7 +1219,8 @@ impl Session {
                 rustfall_llm::get_provider(&cfg.provider, cfg, env).map_err(|e| failed("provider", e.to_string()))?
             }
         };
-        let decider: Arc<dyn Decider> = get_decider(&cfg.decider, cfg, env).map_err(|e| failed("decider", e))?;
+        let decider: Arc<dyn Decider> =
+            get_decider(&decider_spec(cfg, env), cfg, env).map_err(|e| failed("decider", e))?;
         let (mode, confirmations, platform, capabilities, target, state, draw_notes, memory, earlier) = {
             let mut st = self.st();
             let notes = if planning {

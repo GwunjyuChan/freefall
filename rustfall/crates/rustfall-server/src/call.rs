@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use rustfall_brain::decide::{Answer, DecideInput, Kind, Question, get_decider};
+use rustfall_brain::decide::{Answer, DecideInput, Kind, Question, decider_spec, get_decider};
 use rustfall_brain::screen::FrameSource;
 use rustfall_config::Env;
 use serde_json::{Map, Value, json};
@@ -139,7 +139,7 @@ impl Session {
                     .map(question)
                     .collect::<Result<Vec<_>, _>>()?;
                 let env: &dyn Env = self.cfg.env.as_ref();
-                let decider = get_decider(&self.cfg.cfg.decider, &self.cfg.cfg, env)?;
+                let decider = get_decider(&decider_spec(&self.cfg.cfg, env), &self.cfg.cfg, env)?;
                 // The newest frame goes to the decider's model: the menu bar
                 // shows Thinking meanwhile. A running task keeps its label.
                 let before = self.status();

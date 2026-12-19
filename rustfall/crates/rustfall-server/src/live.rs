@@ -4,7 +4,7 @@
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use rustfall_brain::decide::{Decider, get_decider};
+use rustfall_brain::decide::{Decider, decider_spec, get_decider};
 use rustfall_brain::screen::{FrameRing, FrameSource};
 use rustfall_config::{Env, split_spec};
 use rustfall_live::agent::{LiveAgent, LiveHost};
@@ -166,7 +166,7 @@ impl Session {
             let ax: Option<Arc<dyn AxSource>> = self
                 .has_capability("ax.query")
                 .then(|| Arc::new(SessionAx(Arc::downgrade(self))) as Arc<dyn AxSource>);
-            let decider: Option<Arc<dyn Decider>> = get_decider(&cfg.decider, cfg, env).ok();
+            let decider: Option<Arc<dyn Decider>> = get_decider(&decider_spec(cfg, env), cfg, env).ok();
             let elements = self.target_app().is_some().then(|| self.elements.clone());
             let ring = self.ring.clone();
             let resolver = Resolver::new(ax, grounder, Box::new(move || ring.newest()), decider.clone(), elements);

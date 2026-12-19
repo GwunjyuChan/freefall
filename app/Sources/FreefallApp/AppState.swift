@@ -807,6 +807,25 @@ final class AppState: ObservableObject {
         s.start()
     }
 
+    /// The mode to go back to once History's "Replay in Dry-run" ends. The
+    /// replay used to leave the app in Dry-run for good, so later requests
+    /// were only rehearsed while still reporting "done".
+    var modeAfterReplay: InputMode?
+
+    func replayInDryRun(_ title: String) {
+        if mode != .dryRun { modeAfterReplay = mode }
+        mode = .dryRun
+        ask(title, replay: true)
+    }
+
+    /// Back to the user's mode when the replayed task ends, unless they
+    /// picked another mode meanwhile.
+    func endReplay(_ t: TaskUpdated) {
+        guard let back = modeAfterReplay, t.state == "done" || t.state == "stopped" else { return }
+        modeAfterReplay = nil
+        if mode == .dryRun { mode = back }
+    }
+
     /// `replay`: History's "Replay in Dry-run". The title may have been written
     /// by the model or the Live model, so the brain starts it as a model task
     /// (origin "model") and it never becomes a remembered task or preference.
@@ -1045,6 +1064,7 @@ final class AppState: ObservableObject {
         }
         HistoryStore.save(tasks, session: brainSession)
         demoProgress(t)
+        endReplay(t)
     }
 
     func commandDone(_ c: WireCommand, _ out: ExecOutcome) {
