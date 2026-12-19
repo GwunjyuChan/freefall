@@ -492,7 +492,8 @@ async fn serve(cfg: Config, host: &str, port: u16, exit_with_stdin: bool) -> Res
     let _ = writeln!(
         out,
         "brain listening on ws://{host}:{port}/v1/session (provider={} decider={})",
-        cfg.provider, cfg.decider
+        cfg.provider,
+        rustfall_brain::decide::decider_spec(&cfg, &ProcessEnv)
     );
     let _ = out.flush();
     let hub = rustfall_server::Hub::new(std::sync::Arc::new(rustfall_server::ServerConfig::new(

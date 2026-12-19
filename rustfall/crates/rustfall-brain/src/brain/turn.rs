@@ -310,11 +310,15 @@ impl Brain {
         };
         tokio::pin!(reader, dispatcher, replan);
         let mut dispatched = false;
+        // replan_watch returns once it has decided (a replan asks the reader
+        // to stop); polling the finished future again panicked with "`async
+        // fn` resumed after completion" and left the task active for good.
+        let mut replanned = false;
         let read = loop {
             tokio::select! {
                 r = &mut reader => break r,
                 _ = &mut dispatcher, if !dispatched => dispatched = true,
-                _ = &mut replan => {}
+                _ = &mut replan, if !replanned => replanned = true,
             }
         };
         let out = match read {
@@ -341,7 +345,7 @@ impl Brain {
             loop {
                 tokio::select! {
                     _ = &mut dispatcher => break,
-                    _ = &mut replan => {}
+                    _ = &mut replan, if !replanned => replanned = true,
                 }
             }
         }
