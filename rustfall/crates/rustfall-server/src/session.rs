@@ -1854,6 +1854,23 @@ impl Session {
             self.st().planning = None;
             Ok::<(Arc<Brain>, RunResult), String>(r)
         };
+        // A panic in the run must end the task with a message, not leave it
+        // "active" with no brain behind it.
+        let body = async {
+            use futures_util::FutureExt;
+            match std::panic::AssertUnwindSafe(body).catch_unwind().await {
+                Ok(r) => r,
+                Err(panic) => {
+                    self.st().planning = None;
+                    let what = panic
+                        .downcast_ref::<&str>()
+                        .map(|s| s.to_string())
+                        .or_else(|| panic.downcast_ref::<String>().cloned())
+                        .unwrap_or_else(|| "unknown".into());
+                    Err(format!("internal error: {what}"))
+                }
+            }
+        };
         let limit = Duration::from_secs_f64(self.config().max_seconds.max(0.0));
         let mut candidate = None;
         match tokio::time::timeout(limit, body).await {
