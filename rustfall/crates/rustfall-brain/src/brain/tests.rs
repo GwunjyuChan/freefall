@@ -1130,3 +1130,43 @@ async fn a_declined_point_line_stops_the_lines_after_it() {
         assert_eq!(result.status, RunStatus::Stopped, "{after}");
     }
 }
+
+/// Regression: once needs_replan fired, replan_watch had finished, and the
+/// turn polled it again ("`async fn` resumed after completion"), which
+/// killed the run and left the task active. Only seen with a working
+/// decider, e.g. Claude after the OpenAI-less fallback.
+#[tokio::test]
+async fn a_replan_mid_turn_ends_the_turn_and_the_run_goes_on() {
+    let s = make(
+        &["wait 100\nwait 100\nwait 100\n", "done \"ok\"\n"],
+        Opts {
+            delay: Duration::from_millis(60),
+            ..live(
+                Some(fake(json!({"risk": 0, "step_done": 0.9, "needs_replan": 0.9}))),
+                BrainConfig {
+                    replan_check: Some(true),
+                    ..Default::default()
+                },
+            )
+        },
+    );
+    let ring = s.ring.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        let image = rustfall_llm::Frame {
+            jpeg: Arc::new(vec![0xff, 0xd8, b'n', b'e', b'w']),
+            width: 1280,
+            height: 831,
+        };
+        // After turn 1's request, before its first action and turn 2.
+        let mut f = ScreenFrame::new(image, 0.05);
+        f.display = Some(DISPLAY);
+        f.changed = true;
+        ring.push(f, None);
+    });
+    let result = tokio::time::timeout(Duration::from_secs(10), s.brain.run("t"))
+        .await
+        .expect("the run finishes");
+    assert_eq!(result.status, RunStatus::Done, "{:?}", result.error);
+    assert!(s.contexts().iter().any(|c| c.contains("re-plan")), "{:?}", s.contexts());
+}
